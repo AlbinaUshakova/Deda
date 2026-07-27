@@ -279,6 +279,13 @@ body {
     z-index: 2;
 }
 
+@media (max-width: 560px) {
+    .home-lesson-status-icon {
+        top: 6px;
+        right: 6px;
+    }
+}
+
 .home-lesson-status {
     display: inline-flex;
     align-items: center;
@@ -287,38 +294,44 @@ body {
     height: 24px;
     padding: 0 8px;
     border-radius: 999px;
-    border: 1px solid rgba(148, 163, 184, 0.18);
-    background: rgba(255, 255, 255, 0.8);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+    border: 0;
+    background: transparent;
+    box-shadow: none;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.02em;
     line-height: 1;
     opacity: 0.95;
+    filter: none;
+    text-shadow: none;
 }
 
 .home-lesson-status--mastered {
     color: var(--progress-good) !important;
-    background: color-mix(in srgb, var(--progress-good) 10%, white 90%);
-    border-color: color-mix(in srgb, var(--progress-good) 28%, transparent 72%);
+    background: transparent;
+    box-shadow: none;
+}
+
+.home-lesson-status--mastered-compact {
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 9px;
+    letter-spacing: 0.01em;
 }
 
 .home-lesson-status--current {
     color: #d96428 !important;
-    background: color-mix(in srgb, var(--accent) 12%, white 88%);
-    border-color: color-mix(in srgb, var(--accent) 30%, transparent 70%);
+    background: transparent;
 }
 
 .home-lesson-status--almost {
     color: #7b8796 !important;
-    background: color-mix(in srgb, #cbd5e1 28%, white 72%);
-    border-color: rgba(148, 163, 184, 0.22);
+    background: transparent;
 }
 
 .home-lesson-status--locked {
     color: #8f877b !important;
-    background: color-mix(in srgb, #e7e2d8 78%, white 22%);
-    border-color: rgba(166, 152, 133, 0.16);
+    background: transparent;
 }
 
 .home-lesson-subtitle,
@@ -1007,20 +1020,21 @@ html[data-theme='dark'] .home-lesson-title {
 
 html[data-theme='dark'] .home-lesson-status--current {
     color: #ffb182 !important;
-    background: rgba(255, 133, 67, 0.14);
-    border-color: rgba(255, 133, 67, 0.2);
+    background: transparent;
+}
+
+html[data-theme='dark'] .home-lesson-status--mastered-compact {
+    font-size: 9px;
 }
 
 html[data-theme='dark'] .home-lesson-status--almost {
     color: #b3bccb !important;
-    background: rgba(91, 102, 118, 0.24);
-    border-color: rgba(148, 163, 184, 0.18);
+    background: transparent;
 }
 
 html[data-theme='dark'] .home-lesson-status--locked {
     color: #a79f92 !important;
-    background: rgba(122, 112, 97, 0.22);
-    border-color: rgba(167, 159, 146, 0.18);
+    background: transparent;
 }
 
 html[data-theme='dark'] .home-lesson-subtitle,
@@ -2440,12 +2454,12 @@ html[data-theme='dark'] .blocks-prompt-text {
 @keyframes lockedTooltipIn {
     from {
         opacity: 0;
-        transform: translate(-50%, calc(-50% + 4px));
+        transform: translateY(calc(-50% + 4px));
     }
 
     to {
         opacity: 1;
-        transform: translate(-50%, -50%);
+        transform: translateY(-50%);
     }
 }
 
@@ -2466,13 +2480,17 @@ html[data-theme='dark'] .blocks-prompt-text {
 }
 
 .locked-lesson-tooltip-arrow {
-    border-bottom-color: #ffffff;
+    border-right-color: #ffffff;
 }
 
 @media (max-width: 560px) {
     .locked-lesson-tooltip {
-        width: calc(100% - 12px);
-        max-width: calc(100% - 12px);
+        left: auto !important;
+        right: 0;
+        top: calc(100% + 6px);
+        transform: none;
+        width: min(220px, calc(100vw - 32px));
+        max-width: min(220px, calc(100vw - 32px));
         padding: 4px 6px;
         font-size: 9px;
         line-height: 1.2;
@@ -2480,7 +2498,14 @@ html[data-theme='dark'] .blocks-prompt-text {
     }
 
     .locked-lesson-tooltip-arrow {
-        display: none;
+        left: auto;
+        right: 10px;
+        top: 0;
+        transform: translateY(-5px);
+        border-top: 0;
+        border-bottom: 5px solid #ffffff;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
     }
 }
 
@@ -2492,7 +2517,14 @@ html[data-theme='dark'] .locked-lesson-tooltip {
 }
 
 html[data-theme='dark'] .locked-lesson-tooltip-arrow {
-    border-bottom-color: #2c2c2e;
+    border-right-color: #2c2c2e;
+}
+
+@media (max-width: 560px) {
+    html[data-theme='dark'] .locked-lesson-tooltip-arrow {
+        border-right-color: transparent;
+        border-bottom-color: #2c2c2e;
+    }
 }
 
 body {

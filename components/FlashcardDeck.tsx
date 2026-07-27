@@ -571,7 +571,7 @@ export default function FlashcardDeck({
           <div className="flashcard-counter text-center text-xs max-[900px]:text-[11px] tracking-wide text-[var(--text-secondary)] opacity-70">
             {counter}
           </div>
-          <div className="mx-auto mt-2 h-1.5 w-full max-w-[320px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--button-hover)_76%,transparent)]">
+          <div className="mx-auto mt-2 h-1.5 w-full max-w-[320px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--button-hover)_76%,transparent)] max-[640px]:w-[80%]">
             <div
               className="h-full rounded-full bg-[linear-gradient(90deg,var(--accent),#f6ad55)] transition-all duration-300"
               style={{ width: `${sessionProgressPercent}%` }}
@@ -965,7 +965,7 @@ export default function FlashcardDeck({
               )}
             </button>
 
-            <div className="relative flex items-center justify-center" ref={speedMenuRef}>
+            <div className="relative flex items-center justify-center max-[640px]:hidden" ref={speedMenuRef}>
               <button
                 type="button"
                 onClick={() => setSpeedMenuOpen(v => !v)}

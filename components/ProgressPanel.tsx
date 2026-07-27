@@ -111,19 +111,19 @@ export default function ProgressPanel({
               <div className="flex items-center gap-2">
                 <span className="h-2 w-5 rounded-full bg-[var(--progress-good)]" />
                 <span>Пройдено</span>
-                <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-good)]">Пройдено</span>
+                <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-good)]">✓</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-5 rounded-full bg-[var(--progress-low)]" />
               <span>Открыт</span>
-              <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-low)]">Открыт</span>
+              <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-low)]">○</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-5 rounded-full bg-[var(--progress-current)]" />
                 <span>Сейчас</span>
-                <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-current)]">Сейчас</span>
+                <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-current)]">▶</span>
               </div>
             </div>
             <div className="flex items-center gap-2">

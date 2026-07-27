@@ -17,6 +17,21 @@ type LessonStatus = 'mastered' | 'almost' | 'current' | 'locked';
 type AlphabetLetterStatus = LessonStatus | 'unknown';
 const ALPHABET_STATUS_CACHE_KEY = 'deda:alphabet-letter-status-cache:v1';
 const LOCKED_LESSON_TOOLTIP_DELAY_MS = 240;
+const FAVORITES_KEY = 'deda_fav_ge';
+const OLD_FAVORITES_KEY = 'deda_favorite_words';
+
+function pluralizeRu(count: number, forms: [string, string, string]) {
+  const abs = Math.abs(count) % 100;
+  const last = abs % 10;
+  if (abs >= 11 && abs <= 14) return forms[2];
+  if (last === 1) return forms[0];
+  if (last >= 2 && last <= 4) return forms[1];
+  return forms[2];
+}
+
+function formatRuCount(count: number, forms: [string, string, string]) {
+  return `${count} ${pluralizeRu(count, forms)}`;
+}
 
 const GEORGIAN_ALPHABET = [
   'ა', 'ბ', 'გ', 'დ', 'ე', 'ვ', 'ზ', 'თ', 'ი', 'კ', 'ლ',
@@ -124,6 +139,7 @@ export default function HomePage() {
   const [audioError, setAudioError] = useState('');
   const [progress, setProgress] = useState<ProgressMap>({});
   const [lettersByEp, setLettersByEp] = useState<Record<string, string[]>>({});
+  const [favoritesCount, setFavoritesCount] = useState(0);
   const [lessonTargetScore, setLessonTargetScore] = useState(25);
   const [transliterationMode, setTransliterationMode] = useState<TransliterationMode>('ru');
   const [lockedLessonTooltipEpId, setLockedLessonTooltipEpId] = useState<string | null>(null);
@@ -211,6 +227,59 @@ export default function HomePage() {
         window.clearTimeout(lockedTooltipTimerRef.current);
         lockedTooltipTimerRef.current = null;
       }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const syncFavoritesCount = () => {
+      try {
+        const merged = new Set<string>();
+        const rawNew = window.localStorage.getItem(FAVORITES_KEY);
+        const rawOld = window.localStorage.getItem(OLD_FAVORITES_KEY);
+
+        if (rawNew) {
+          const arr: unknown = JSON.parse(rawNew);
+          if (Array.isArray(arr)) {
+            arr.forEach(value => {
+              if (typeof value === 'string' && value.trim()) merged.add(value);
+            });
+          }
+        }
+
+        if (rawOld) {
+          const arr: unknown = JSON.parse(rawOld);
+          if (Array.isArray(arr)) {
+            arr.forEach(value => {
+              if (typeof value === 'string' && value.trim()) merged.add(value);
+            });
+          }
+        }
+
+        setFavoritesCount(merged.size);
+      } catch {
+        setFavoritesCount(0);
+      }
+    };
+
+    const onStorage = (event: StorageEvent) => {
+      if (
+        event.key === null ||
+        event.key === FAVORITES_KEY ||
+        event.key === OLD_FAVORITES_KEY
+      ) {
+        syncFavoritesCount();
+      }
+    };
+
+    syncFavoritesCount();
+    window.addEventListener('storage', onStorage);
+    window.addEventListener('focus', syncFavoritesCount);
+
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('focus', syncFavoritesCount);
     };
   }, []);
 
@@ -516,7 +585,8 @@ export default function HomePage() {
                           </a>
                         </Link>
                         <div className="text-[14px] font-medium text-[var(--text-secondary)] [@media(max-width:700px)]:w-full [@media(max-width:700px)]:text-[11px]">
-                          ≈ 8 мин · {recommendedLetters.length} новых букв · 9 карточек + игра
+                          {viewportWidth !== null && viewportWidth > 700 ? '≈ 8 мин · ' : ''}
+                          {formatRuCount(recommendedLetters.length, ['новая буква', 'новые буквы', 'новых букв'])} · 9 карточек + игра
                         </div>
                       </div>
 
@@ -634,18 +704,27 @@ export default function HomePage() {
                         </div>
                         <div className="home-lesson-status-icon" aria-hidden="true">
                           {status === 'mastered' && (
-                            <span className="home-lesson-status home-lesson-status--mastered">Пройдено</span>
+                            <span className="home-lesson-status home-lesson-status--mastered home-lesson-status--mastered-compact">
+                              <span className="[@media(max-width:560px)]:hidden">Пройдено</span>
+                              <span className="hidden [@media(max-width:560px)]:inline">✓</span>
+                            </span>
                           )}
                           {status === 'current' && (
-                            <span className="home-lesson-status home-lesson-status--current">Сейчас</span>
+                            <span className="home-lesson-status home-lesson-status--current">
+                              <span className="[@media(max-width:560px)]:hidden">Сейчас</span>
+                              <span className="hidden [@media(max-width:560px)]:inline">▶</span>
+                            </span>
                           )}
                           {status === 'almost' && (
-                            <span className="home-lesson-status home-lesson-status--almost">Открыт</span>
+                            <span className="home-lesson-status home-lesson-status--almost">
+                              <span className="[@media(max-width:560px)]:hidden">Открыт</span>
+                              <span className="hidden [@media(max-width:560px)]:inline">○</span>
+                            </span>
                           )}
                           {status === 'locked' && (
                             <span
                               className={`home-lesson-status home-lesson-status--locked transition-all duration-150 ${
-                                lockedLessonTooltipEpId === ep.id ? 'opacity-100 brightness-110' : 'opacity-90'
+                                lockedLessonTooltipEpId === ep.id ? 'opacity-100' : 'opacity-90'
                               }`}
                             >
                               🔒
@@ -691,26 +770,26 @@ export default function HomePage() {
                             <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">{best}/{lessonTargetScore}</span>
                           </div>
                         </div>
-                        {status === 'locked' && lockedLessonTooltipEpId === ep.id && (
-                          <div
-                            className="locked-lesson-tooltip pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 text-center"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="locked-lesson-tooltip-arrow absolute left-1/2 top-0 h-0 w-0 -translate-x-1/2 -translate-y-[5px] border-l-[5px] border-r-[5px] border-b-[5px] border-l-transparent border-r-transparent"
-                            />
-                            <span>
-                              Наберите <span className="font-semibold text-[var(--progress-current)]">1 очко</span>
-                              <br />
-                              в предыдущем уроке,
-                              <br />
-                              чтобы открыть этот.
-                            </span>
-                          </div>
-                        )}
                         {isRecommended && <span className="sr-only">Рекомендуемый урок</span>}
                       </a>
                     </Link>
+                    {status === 'locked' && lockedLessonTooltipEpId === ep.id && (
+                      <div
+                        className="locked-lesson-tooltip pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-40 -translate-y-1/2 text-center"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="locked-lesson-tooltip-arrow absolute left-0 top-1/2 h-0 w-0 -translate-x-[5px] -translate-y-1/2 border-t-[5px] border-b-[5px] border-r-[5px] border-t-transparent border-b-transparent"
+                        />
+                        <span>
+                          Наберите <span className="font-semibold text-[var(--progress-current)]">1 очко</span>
+                          <br />
+                          в предыдущем уроке,
+                          <br />
+                          чтобы открыть этот.
+                        </span>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -741,11 +820,6 @@ export default function HomePage() {
                     aria-disabled={!allLessonsReady}
                     title={!allLessonsReady ? 'Сначала набери минимум 1 очко в каждом уроке' : undefined}
                   >
-                    <div className="z-10 row-start-1 justify-self-start self-start pl-3 -mt-[1px] text-left">
-                      <span className="home-lesson-title text-[13px] [@media(max-width:900px)]:text-[11px] [@media(max-width:560px)]:text-[10px] font-medium tracking-[-0.01em] text-slate-700">
-                        Режим
-                      </span>
-                    </div>
                     <div className="home-lesson-status-icon" aria-hidden="true">
                       {!allLessonsReady ? (
                         <span className="home-lesson-status home-lesson-status--locked opacity-90">🔒</span>
@@ -759,10 +833,7 @@ export default function HomePage() {
                       </span>
                     </div>
                     <div className="z-10 row-start-3 justify-self-start self-end w-full">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">
-                          Все уроки подряд
-                        </span>
+                      <div className="flex items-center justify-end gap-2">
                         <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">
                           {unlockedLessonsCount}/{normalEpisodes.length}
                         </span>
@@ -776,11 +847,6 @@ export default function HomePage() {
               <div className="relative w-full min-w-0 [@media(max-width:700px)]:mx-auto [@media(max-width:700px)]:max-w-[296px]">
                 <Link href={`/study/${favoritesSpecial.id}`} legacyBehavior>
                   <a className="lesson-card home-lesson-card lesson-card--interactive relative grid w-full aspect-[2.35/1] [@media(max-width:560px)]:aspect-[2.15/1] grid-rows-[auto_1fr_auto] overflow-hidden rounded-[24px] px-[clamp(10px,1.2vw,16px)] [@media(max-width:560px)]:px-[8px] pt-[clamp(7px,0.8vw,10px)] [@media(max-width:560px)]:pt-[5px] pb-[clamp(8px,1vw,12px)] [@media(max-width:560px)]:pb-[7px] transition-all duration-200 ease-out hover:z-30">
-                    <div className="z-10 row-start-1 justify-self-start self-start pl-3 -mt-[1px] text-left">
-                      <span className="home-lesson-title text-[13px] [@media(max-width:900px)]:text-[11px] [@media(max-width:560px)]:text-[10px] font-medium tracking-[-0.01em] text-slate-700">
-                        Режим
-                      </span>
-                    </div>
                     <div className="home-lesson-status-icon" aria-hidden="true">
                       <span className="home-lesson-status home-lesson-status--current">⭐</span>
                     </div>
@@ -790,12 +856,9 @@ export default function HomePage() {
                       </span>
                     </div>
                     <div className="z-10 row-start-3 justify-self-start self-end w-full">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-end gap-2">
                         <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">
-                          Только отмеченные
-                        </span>
-                        <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">
-                          Быстрый повтор
+                          {formatRuCount(favoritesCount, ['слово', 'слова', 'слов'])}
                         </span>
                       </div>
                     </div>

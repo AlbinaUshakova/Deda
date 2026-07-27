@@ -78,13 +78,13 @@ export default function StudyClient({
           <div className="relative flex min-h-[52px] items-center justify-end">
             <div className="topButtons ml-auto flex w-full max-w-[360px] flex-wrap justify-center gap-2 sm:max-w-none sm:justify-end lg:pr-[112px]">
             <Link
-              className="play-tab--secondary inline-flex min-h-[40px] min-w-[136px] flex-1 items-center justify-center rounded-2xl border border-slate-300 bg-transparent px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)] sm:min-w-0 sm:flex-none sm:rounded-xl sm:px-4 max-[1000px]:px-3 max-[1000px]:py-1.5 max-[1000px]:text-xs"
+              className="play-tab--secondary inline-flex min-h-[36px] min-w-[118px] flex-1 items-center justify-center rounded-[18px] border border-slate-300 bg-transparent px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)] sm:min-w-0 sm:flex-none sm:rounded-xl sm:px-3.5 max-[1000px]:px-2.5 max-[1000px]:py-1 max-[1000px]:text-[12px]"
               href="/lessons"
             >
               Главная
             </Link>
             <Link
-              className="play-tab--secondary inline-flex min-h-[40px] min-w-[136px] flex-1 items-center justify-center rounded-2xl border border-slate-300 bg-transparent px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)] sm:min-w-0 sm:flex-none sm:rounded-xl sm:px-4 max-[1000px]:px-3 max-[1000px]:py-1.5 max-[1000px]:text-xs"
+              className="play-tab--secondary inline-flex min-h-[36px] min-w-[118px] flex-1 items-center justify-center rounded-[18px] border border-slate-300 bg-transparent px-3 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)] sm:min-w-0 sm:flex-none sm:rounded-xl sm:px-3.5 max-[1000px]:px-2.5 max-[1000px]:py-1 max-[1000px]:text-[12px]"
               href={playHref as Route}
             >
               Играть
