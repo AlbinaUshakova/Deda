@@ -3,6 +3,9 @@
 
 import { useState } from 'react';
 
+const MESSAGE_MAX_LENGTH = 2000;
+const CONTACT_MAX_LENGTH = 200;
+
 export default function FeedbackPanel({
     onClose,
     onBack,
@@ -29,6 +32,14 @@ export default function FeedbackPanel({
             setError('Сообщение слишком короткое');
             return;
         }
+        if (trimmedMessage.length > MESSAGE_MAX_LENGTH) {
+            setError(`Сообщение слишком длинное. Максимум ${MESSAGE_MAX_LENGTH} символов.`);
+            return;
+        }
+        if (trimmedContact.length > CONTACT_MAX_LENGTH) {
+            setError(`Контакт слишком длинный. Максимум ${CONTACT_MAX_LENGTH} символов.`);
+            return;
+        }
 
         setError(null);
         setSending(true);
@@ -49,7 +60,7 @@ export default function FeedbackPanel({
                 } else if (res.status === 503) {
                     setError('Почта не настроена. Напишите позже.');
                 } else if (res.status === 400) {
-                    setError('Проверьте сообщение и контакт.');
+                    setError('Проверьте длину сообщения и контакта и попробуйте ещё раз.');
                 } else {
                     setError('Не получилось отправить. Попробуйте ещё раз позже.');
                 }
@@ -111,6 +122,7 @@ export default function FeedbackPanel({
                 <div className="space-y-1 mt-1.5">
                     <textarea
                         className="w-full rounded-lg bg-[var(--menu-segment-bg)] border border-[var(--menu-segment-border)] px-2 py-1 text-[clamp(10px,1.65vw,11px)] text-[var(--menu-text)] outline-none focus:border-[var(--menu-segment-active)] focus:ring-1 focus:ring-[var(--menu-focus)] resize-none min-h-[96px]"
+                        maxLength={MESSAGE_MAX_LENGTH}
                         value={message}
                         onChange={e => {
                             setMessage(e.target.value);
@@ -119,6 +131,9 @@ export default function FeedbackPanel({
                         }}
                         placeholder="Опишите проблему или идею…"
                     />
+                    <div className="text-right text-[10px] text-[var(--menu-text-muted)]">
+                        {message.length}/{MESSAGE_MAX_LENGTH}
+                    </div>
                 </div>
 
                 <div className="space-y-1">
@@ -127,6 +142,7 @@ export default function FeedbackPanel({
                     </label>
                     <input
                         className="w-full rounded-lg bg-[var(--menu-segment-bg)] border border-[var(--menu-segment-border)] px-2 py-1 text-[clamp(10px,1.65vw,11px)] text-[var(--menu-text)] outline-none focus:border-[var(--menu-segment-active)] focus:ring-1 focus:ring-[var(--menu-focus)]"
+                        maxLength={CONTACT_MAX_LENGTH}
                         value={contact}
                         onChange={e => {
                             setContact(e.target.value);
@@ -135,6 +151,9 @@ export default function FeedbackPanel({
                         }}
                         placeholder="Telegram или email"
                     />
+                    <div className="text-right text-[10px] text-[var(--menu-text-muted)]">
+                        {contact.length}/{CONTACT_MAX_LENGTH}
+                    </div>
                 </div>
 
                 {error && (

@@ -95,19 +95,6 @@ export default function AuthStatus() {
         };
     }, []);
 
-    useEffect(() => {
-        const onResize = () => {
-            if (window.innerWidth < 1580) {
-                closeAllProfileLayers();
-            }
-        };
-        onResize();
-        window.addEventListener('resize', onResize);
-        return () => {
-            window.removeEventListener('resize', onResize);
-        };
-    }, []);
-
     return (
         <>
             <div className="relative max-w-full" ref={menuRef}>

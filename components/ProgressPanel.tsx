@@ -110,26 +110,26 @@ export default function ProgressPanel({
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-5 rounded-full bg-[var(--progress-good)]" />
-                <span>Освоен</span>
-                <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-good)]">✓</span>
+                <span>Пройдено</span>
+                <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-good)]">Пройдено</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-5 rounded-full bg-[var(--progress-low)]" />
-              <span>В процессе</span>
-              <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--menu-text-muted)]">●</span>
+              <span>Открыт</span>
+              <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-low)]">Открыт</span>
             </div>
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-5 rounded-full bg-[var(--progress-current)]" />
-                <span>Рекомендуем</span>
-                <span className="home-recommended-paw text-[clamp(10px,1.7vw,13px)] leading-none">🐾</span>
+                <span>Сейчас</span>
+                <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--progress-current)]">Сейчас</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-2 w-5 rounded-full bg-[var(--text-tertiary)]" />
               <span className="flex items-center gap-1.5">
-                <span>Закрыт для изучения</span>
+                <span>Закрыто</span>
                 <span className="text-[clamp(9px,1.45vw,11px)] leading-none text-[var(--menu-text-muted)]">🔒</span>
               </span>
             </div>

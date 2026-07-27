@@ -46,7 +46,7 @@ export default function BlocksPage({ params }: { params: { episodeId: string } }
   }, []);
 
   return (
-    <main className="app-screen-fixed overflow-hidden">
+    <main className="app-screen-fixed relative overflow-hidden">
       <div className="flex items-center justify-between mb-4">
         <h1 className="h1">Блоки (как в Quizlet) — {title || params.episodeId}</h1>
         <Link className="btn" href="/lessons">Главная</Link>

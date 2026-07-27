@@ -369,6 +369,18 @@ export default function HomePage() {
       const bNum = Number(b.id.replace('ep', ''));
       return aNum - bNum;
     })[0]?.id;
+  const recommendedEpisodeIndex = recommendedEpId
+    ? normalEpisodes.findIndex(ep => ep.id === recommendedEpId)
+    : -1;
+  const recommendedEpisode = recommendedEpisodeIndex >= 0 ? normalEpisodes[recommendedEpisodeIndex] : null;
+  const recommendedLessonNumber = recommendedEpisodeIndex >= 0 ? recommendedEpisodeIndex + 1 : null;
+  const recommendedLessonScore = recommendedEpisode ? progress[recommendedEpisode.id] ?? 0 : 0;
+  const recommendedLetters = recommendedEpisode ? (lettersByEp[recommendedEpisode.id] ?? []) : [];
+  const recommendedProgressPercent = lessonTargetScore > 0
+    ? Math.min(100, Math.round((recommendedLessonScore / lessonTargetScore) * 100))
+    : 0;
+  const unlockedLessonsCount = normalEpisodes.filter(ep => unlockedById[ep.id]).length;
+  const completedLessonsCount = normalEpisodes.filter(ep => (progress[ep.id] ?? 0) >= lessonTargetScore).length;
   const lessonLetterSizePx =
     viewportWidth === null
       ? 24
@@ -408,20 +420,8 @@ export default function HomePage() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (mobileRecommendedScrolledRef.current) return;
-    if (!recommendedEpId) return;
     if (window.innerWidth > 700) return;
-    if (!recommendedLessonRef.current) return;
-
     mobileRecommendedScrolledRef.current = true;
-    window.requestAnimationFrame(() => {
-      recommendedLessonRef.current?.scrollIntoView({
-        block: 'start',
-        inline: 'nearest',
-        behavior: 'auto',
-      });
-      window.scrollBy({ top: -84, left: 0, behavior: 'auto' });
-    });
   }, [recommendedEpId, eps.length, progress]);
 
   return (
@@ -434,7 +434,7 @@ export default function HomePage() {
         <div className="relative mx-auto w-full">
           <aside ref={alphabetRef} className={`block fixed left-2 sm:left-3 md:left-4 top-[68px] ${alphabetOverlapsLessons ? 'z-[220]' : 'z-[140]'} h-fit w-[clamp(202px,31vw,244px)] pointer-events-none`}>
             <div
-              className={`home-alphabet-panel max-h-[calc(100dvh-102px)] overflow-y-auto rounded-[clamp(20px,3vw,30px)] border border-slate-200/75 bg-gradient-to-b from-[#f6f8fe]/88 via-[#f1f4fc]/86 to-[#edf1f9]/84 px-[clamp(7px,1.2vw,10px)] pt-[clamp(5px,0.8vw,7px)] pb-[clamp(4px,0.7vw,6px)] shadow-[0_6px_14px_rgba(15,23,42,0.09)] transition-all duration-200 ${showAlphabet ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-1 pointer-events-none select-none'}`}
+              className={`home-alphabet-panel ui-surface-panel max-h-[calc(100dvh-102px)] overflow-y-auto px-[clamp(7px,1.2vw,10px)] pt-[clamp(5px,0.8vw,7px)] pb-[clamp(4px,0.7vw,6px)] transition-all duration-200 ${showAlphabet ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-1 pointer-events-none select-none'}`}
               aria-hidden={!showAlphabet}
             >
               <div className="flex items-center justify-between gap-2">
@@ -472,7 +472,7 @@ export default function HomePage() {
                         key={ch}
                         type="button"
                         onClick={() => speakLetter(ch)}
-                        className="home-alphabet-key cursor-pointer rounded-lg border border-slate-200/75 bg-white/90 py-[3px] text-center shadow-sm transition-all hover:bg-slate-50"
+                        className="home-alphabet-key cursor-pointer rounded-xl border border-slate-200/75 bg-white/90 py-[3px] text-center shadow-[0_4px_12px_rgba(15,23,42,0.05)] transition-all hover:-translate-y-[1px] hover:bg-slate-50 hover:shadow-[0_8px_18px_rgba(15,23,42,0.08)]"
                         title={`Озвучить букву ${ch}`}
                         aria-label={`Озвучить букву ${ch}`}
                       >
@@ -493,34 +493,87 @@ export default function HomePage() {
             </div>
           </aside>
           <div ref={lessonsWrapRef} className="relative z-[150] mx-auto w-full max-w-[980px] [@media(max-height:980px)]:max-w-[900px]">
-            <div className="-mt-3 md:-mt-5 mb-4 [@media(max-width:900px)]:mb-3 [@media(max-width:700px)]:hidden [@media(max-height:980px)]:-mt-3 [@media(max-height:980px)]:mb-3 flex items-center justify-start gap-1 pl-[clamp(72px,10.5vw,148px)] [@media(max-width:900px)]:pl-[clamp(52px,9vw,92px)] [@media(max-width:700px)]:pl-[clamp(38px,7vw,64px)]">
-              <div className="inline-flex h-[clamp(28px,3.1vw,40px)] w-[clamp(28px,3.1vw,40px)] items-center justify-center p-0">
-                <img
-                  src="/images/deda-cat.png"
-                  alt="Deda cat"
-                  className="h-[clamp(28px,3.1vw,40px)] w-[clamp(28px,3.1vw,40px)] shrink-0 object-contain"
-                />
-              </div>
+            <div className="mb-4 [@media(max-width:700px)]:mb-3">
+              <div className="home-recommended-card ui-surface-panel mx-auto w-full max-w-[620px] overflow-hidden px-4 py-4 [@media(max-width:700px)]:max-w-[292px] [@media(max-width:700px)]:px-3 [@media(max-width:700px)]:py-2.5">
+                {recommendedEpisode ? (
+                  <div className="home-recommended-layout grid gap-3">
+                    <div className="min-w-0">
+                      <div className="home-recommended-kicker">
+                        Сейчас
+                      </div>
+                      <div className="mt-1 text-[clamp(26px,4vw,48px)] font-semibold leading-[0.98] tracking-[-0.035em] text-[var(--text-primary)] [@media(max-width:700px)]:text-[38px]">
+                        Урок {recommendedLessonNumber}
+                      </div>
+                      <div className="mt-1.5 text-[14px] leading-relaxed text-[var(--text-secondary)] [@media(max-width:700px)]:text-[11px]">
+                        Новые буквы, карточки и игра для закрепления.
+                      </div>
 
-              <div className="alphabet-writing-area min-w-0 -ml-1 w-[72%] max-w-[72%]">
-                <div className="alphabet-writing-row w-full">
-                  {GEORGIAN_ALPHABET.map(ch => (
-                    <span
-                      key={`progress-alpha-${ch}`}
-                      className={`alphabet-writing-letter text-[clamp(11px,1.55vw,19px)] leading-none ${alphabetLetterColorByStatus[letterStatusByChar[ch] ?? 'unknown']}`}
-                      aria-label={`Буква ${ch}`}
-                      style={{
-                        fontFamily:
-                          "'Noto Sans Georgian','DejaVu Sans',system-ui,sans-serif",
-                      }}
-                    >
-                      {ch}
-                    </span>
-                  ))}
+                      <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 [@media(max-width:700px)]:items-start">
+                        <Link href={`/study/${recommendedEpisode.id}`} legacyBehavior>
+                          <a className="home-recommended-cta inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-base font-semibold text-white [@media(max-width:700px)]:min-h-[42px] [@media(max-width:700px)]:w-full [@media(max-width:700px)]:text-[14px]">
+                            <span className="mr-2.5 text-[0.86em]" aria-hidden="true">▶</span>
+                            Начать урок
+                          </a>
+                        </Link>
+                        <div className="text-[14px] font-medium text-[var(--text-secondary)] [@media(max-width:700px)]:w-full [@media(max-width:700px)]:text-[11px]">
+                          ≈ 8 мин · {recommendedLetters.length} новых букв · 9 карточек + игра
+                        </div>
+                      </div>
+
+                      {recommendedLetters.length > 0 && (
+                        <div className="home-recommended-letters mt-2.5 flex flex-wrap gap-2.5 [@media(max-width:700px)]:grid [@media(max-width:700px)]:grid-cols-4 [@media(max-width:700px)]:gap-1.5">
+                          {recommendedLetters.map(ch => (
+                            <button
+                              key={`recommended-${ch}`}
+                              type="button"
+                              className="home-recommended-letter-chip"
+                              onClick={() => speakLetter(ch)}
+                              title={`Озвучить букву ${ch}`}
+                              aria-label={`Озвучить букву ${ch}`}
+                            >
+                              <span
+                                className="text-[28px] leading-none [@media(max-width:700px)]:text-[20px]"
+                                style={{
+                                  fontFamily:
+                                    "'Noto Sans Georgian','DejaVu Sans',system-ui,sans-serif",
+                                }}
+                              >
+                                {ch}
+                              </span>
+                              <span className="mt-0.5 text-[13px] leading-none text-[var(--text-tertiary)] [@media(max-width:700px)]:text-[9px]">
+                                {geLetterToHint(ch, transliterationMode)}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                  </div>
+                ) : (
+                  <div className="min-w-0">
+                    <div className="home-recommended-kicker">
+                      Сейчас
+                    </div>
+                    <div className="mt-2 text-[clamp(28px,4vw,44px)] font-semibold leading-[1] tracking-[-0.03em] text-[var(--text-primary)]">
+                      Все уроки пройдены
+                    </div>
+                    <div className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)] [@media(max-width:700px)]:text-[13px]">
+                      Можно повторять избранное или пройти все уроки подряд.
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="home-lessons-section-head mb-4 flex flex-wrap items-end justify-between gap-3 [@media(max-width:700px)]:mb-3 [@media(max-width:700px)]:gap-2.5">
+              <div className="min-w-0">
+                <div className="home-section-eyebrow">Уроки</div>
+                <div className="home-section-subtitle mt-1">
+                  {completedLessonsCount} из {normalEpisodes.length} завершено, {unlockedLessonsCount} уже открыто.
                 </div>
               </div>
             </div>
-            <div className="grid grid-cols-3 [@media(max-width:700px)]:grid-cols-2 gap-x-[clamp(10px,1.35vw,20px)] [@media(max-width:700px)]:gap-x-3 gap-y-[clamp(8px,1vw,15px)] [@media(max-width:700px)]:gap-y-4 [@media(max-height:980px)]:gap-y-3 justify-center">
+            <div className="grid grid-cols-3 [@media(max-width:700px)]:grid-cols-2 [@media(max-width:520px)]:grid-cols-1 gap-x-[clamp(10px,1.35vw,20px)] [@media(max-width:700px)]:gap-x-3 gap-y-[clamp(8px,1vw,15px)] [@media(max-width:700px)]:gap-y-4 [@media(max-height:980px)]:gap-y-3 justify-center">
               <div className="hidden w-full aspect-[2/1] [@media(max-width:560px)]:aspect-[2.1/0.92] items-end justify-center">
                 <img
                   src="/images/deda-cat.png"
@@ -545,7 +598,7 @@ export default function HomePage() {
                     <Link href={`/study/${ep.id}`} legacyBehavior>
                       <a
                         ref={ep.id === recommendedEpId ? recommendedLessonRef : null}
-                        className={`lesson-card home-lesson-card ${best >= lessonTargetScore ? 'home-lesson-card--complete' : ''} ${status === 'locked' ? 'home-lesson-card--locked' : ''} relative grid w-full aspect-[2/1] [@media(max-width:560px)]:aspect-[2.1/0.92] grid-rows-[auto_1fr_auto] overflow-hidden rounded-2xl bg-white border border-slate-200 px-[clamp(10px,1.4vw,18px)] [@media(max-width:560px)]:px-[7px] pt-[clamp(6px,0.8vw,10px)] [@media(max-width:560px)]:pt-[4px] pb-[clamp(10px,1.2vw,14px)] [@media(max-width:560px)]:pb-[7px] transition-all duration-200 ease-out shadow-[0_8px_18px_rgba(15,23,42,0.09)] ${status !== 'locked' ? 'lesson-card--interactive hover:z-30 hover:border-slate-300 hover:bg-[#fafbfd]' : 'cursor-not-allowed'}`}
+                        className={`lesson-card home-lesson-card ${best >= lessonTargetScore ? 'home-lesson-card--complete' : ''} ${status === 'locked' ? 'home-lesson-card--locked' : ''} relative grid w-full aspect-[2/1] [@media(max-width:560px)]:aspect-[2.1/0.92] grid-rows-[auto_1fr_auto] overflow-hidden rounded-[24px] px-[clamp(10px,1.4vw,18px)] [@media(max-width:560px)]:px-[7px] pt-[clamp(6px,0.8vw,10px)] [@media(max-width:560px)]:pt-[4px] pb-[clamp(10px,1.2vw,14px)] [@media(max-width:560px)]:pb-[7px] transition-all duration-200 ease-out ${status !== 'locked' ? 'lesson-card--interactive hover:z-30' : 'cursor-not-allowed'}`}
                         onMouseEnter={() => {
                           if (status !== 'locked') return;
                           scheduleLockedLessonTooltip(ep.id);
@@ -575,17 +628,19 @@ export default function HomePage() {
                         aria-disabled={status === 'locked'}
                       >
                         <div className="z-10 row-start-1 justify-self-start self-start pl-3 -mt-[1px] text-left">
-                          <span className="home-lesson-title text-[13px] [@media(max-width:900px)]:text-[11px] [@media(max-width:560px)]:text-[10px] font-normal text-slate-700">Урок {i + 1}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="home-lesson-title text-[13px] [@media(max-width:900px)]:text-[11px] [@media(max-width:560px)]:text-[10px] font-medium tracking-[-0.01em] text-slate-700">Урок {i + 1}</span>
+                          </div>
                         </div>
                         <div className="home-lesson-status-icon" aria-hidden="true">
                           {status === 'mastered' && (
-                            <span className="home-lesson-status home-lesson-status--mastered">✓</span>
+                            <span className="home-lesson-status home-lesson-status--mastered">Пройдено</span>
                           )}
                           {status === 'current' && (
-                            <span className="home-lesson-status home-lesson-status--current">🐾</span>
+                            <span className="home-lesson-status home-lesson-status--current">Сейчас</span>
                           )}
                           {status === 'almost' && (
-                            <span className="home-lesson-status home-lesson-status--almost">•</span>
+                            <span className="home-lesson-status home-lesson-status--almost">Открыт</span>
                           )}
                           {status === 'locked' && (
                             <span
@@ -659,75 +714,96 @@ export default function HomePage() {
                   </div>
                 );
               })}
-              {allLessonsSpecial && (
-                <div className="hidden [@media(max-width:700px)]:block relative w-full min-w-0 [@media(max-width:700px)]:mx-auto [@media(max-width:700px)]:max-w-[296px]">
-                  <Link href={`/study/${allLessonsSpecial.id}`} legacyBehavior>
-                    <a
-                      className={`lesson-card home-lesson-card relative grid w-full aspect-[2/1] [@media(max-width:560px)]:aspect-[2.1/0.92] grid-rows-[auto_1fr_auto] overflow-hidden rounded-2xl border px-[clamp(10px,1.4vw,18px)] [@media(max-width:560px)]:px-[7px] pt-[clamp(6px,0.8vw,10px)] [@media(max-width:560px)]:pt-[4px] pb-[clamp(10px,1.2vw,14px)] [@media(max-width:560px)]:pb-[7px] transition-all duration-200 ease-out shadow-[0_8px_18px_rgba(15,23,42,0.09)] ${
-                        allLessonsReady
-                          ? 'bg-[#E6ECFF] border-[#d4defd] text-[var(--text-secondary)] lesson-card--interactive hover:z-30 hover:border-[#c5d4ff] hover:bg-[#edf2ff] hover:text-[var(--text-primary)]'
-                          : 'bg-white border-slate-200 text-slate-400 cursor-not-allowed opacity-60'
-                      }`}
-                      onClick={e => {
-                        if (!allLessonsReady) e.preventDefault();
-                      }}
-                      aria-disabled={!allLessonsReady}
-                      title={!allLessonsReady ? 'Сначала набери минимум 1 очко в каждом уроке' : undefined}
-                    >
-                      {!allLessonsReady && (
-                        <div className="home-lesson-status-icon" aria-hidden="true">
-                          <span className="home-lesson-status home-lesson-status--locked opacity-90">🔒</span>
-                        </div>
-                      )}
-
-                      <div className="row-start-2 mx-auto flex h-full min-h-0 w-full items-center justify-center px-2 [@media(max-width:560px)]:px-1 py-1 text-center">
-                        <span className="text-[clamp(16px,1.7vw,22px)] [@media(max-width:560px)]:text-[14px] font-medium leading-[1.15] tracking-[-0.01em]">
-                          {allLessonsSpecial.title.replace(/^⭐\s*/, '')}
-                        </span>
-                      </div>
-
-                    </a>
-                  </Link>
-                </div>
-              )}
             </div>
           </div>
         </div>
       </section>
 
       {(allLessonsSpecial || favoritesSpecial) && (
-        <section className="relative z-[170] mt-4 min-[1512px]:mt-11 min-[1700px]:mt-12 [@media(max-height:980px)]:mt-8 flex justify-center max-w-6xl mx-auto">
-          <div className="flex items-center justify-center gap-2.5 [@media(max-width:720px)]:gap-2 [@media(max-width:480px)]:gap-1.5">
+        <section className="relative z-[170] mt-6 min-[1512px]:mt-11 min-[1700px]:mt-12 [@media(max-height:980px)]:mt-8">
+          <div className="mx-auto w-full max-w-[980px] [@media(max-height:980px)]:max-w-[900px]">
+            <div className="mb-3 text-left text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+              Режимы
+            </div>
+            <div className="grid grid-cols-3 [@media(max-width:700px)]:grid-cols-2 [@media(max-width:520px)]:grid-cols-1 gap-x-[clamp(10px,1.35vw,20px)] [@media(max-width:700px)]:gap-x-3 gap-y-[clamp(8px,1vw,15px)] [@media(max-width:700px)]:gap-y-4 [@media(max-height:980px)]:gap-y-3 justify-center">
             {allLessonsSpecial && (
-              <Link href={`/study/${allLessonsSpecial.id}`} legacyBehavior>
-                <a
-                  className={`home-special-btn h-9 min-w-[152px] px-3 text-[12px] [@media(max-width:900px)]:h-8 [@media(max-width:900px)]:min-w-[136px] [@media(max-width:900px)]:px-2.5 [@media(max-width:900px)]:text-[11px] [@media(max-width:720px)]:h-7.5 [@media(max-width:720px)]:min-w-[120px] [@media(max-width:720px)]:px-2 [@media(max-width:720px)]:text-[10px] [@media(max-width:700px)]:hidden rounded-2xl border flex items-center justify-center gap-1.5 transition-all duration-200 [@media(max-width:700px)]:shadow-[0_5px_12px_rgba(15,23,42,0.07)] ${
-                    allLessonsReady
-                      ? 'bg-[#E6ECFF] border-[#d4defd] text-[#3B5BDB] shadow-[0_8px_18px_rgba(15,23,42,0.1)]'
-                      : 'bg-white border-slate-200/80 text-slate-400 cursor-not-allowed opacity-60'
-                  }`}
-                  onClick={e => {
-                    if (!allLessonsReady) e.preventDefault();
-                  }}
-                  aria-disabled={!allLessonsReady}
-                  title={!allLessonsReady ? 'Сначала набери минимум 1 очко в каждом уроке' : undefined}
-                >
-                  <span>{allLessonsSpecial.title.replace(/^⭐\s*/, '')}</span>
-                  {!allLessonsReady && <span aria-hidden>🔒</span>}
-                </a>
-              </Link>
+              <div className="relative w-full min-w-0 [@media(max-width:700px)]:mx-auto [@media(max-width:700px)]:max-w-[296px]">
+                <Link href={`/study/${allLessonsSpecial.id}`} legacyBehavior>
+                  <a
+                    className={`lesson-card home-lesson-card relative grid w-full aspect-[2.35/1] [@media(max-width:560px)]:aspect-[2.15/1] grid-rows-[auto_1fr_auto] overflow-hidden rounded-[24px] px-[clamp(10px,1.2vw,16px)] [@media(max-width:560px)]:px-[8px] pt-[clamp(7px,0.8vw,10px)] [@media(max-width:560px)]:pt-[5px] pb-[clamp(8px,1vw,12px)] [@media(max-width:560px)]:pb-[7px] transition-all duration-200 ease-out ${
+                      allLessonsReady
+                        ? 'lesson-card--interactive hover:z-30'
+                        : 'cursor-not-allowed opacity-60'
+                    }`}
+                    onClick={e => {
+                      if (!allLessonsReady) e.preventDefault();
+                    }}
+                    aria-disabled={!allLessonsReady}
+                    title={!allLessonsReady ? 'Сначала набери минимум 1 очко в каждом уроке' : undefined}
+                  >
+                    <div className="z-10 row-start-1 justify-self-start self-start pl-3 -mt-[1px] text-left">
+                      <span className="home-lesson-title text-[13px] [@media(max-width:900px)]:text-[11px] [@media(max-width:560px)]:text-[10px] font-medium tracking-[-0.01em] text-slate-700">
+                        Режим
+                      </span>
+                    </div>
+                    <div className="home-lesson-status-icon" aria-hidden="true">
+                      {!allLessonsReady ? (
+                        <span className="home-lesson-status home-lesson-status--locked opacity-90">🔒</span>
+                      ) : (
+                        <span className="home-lesson-status home-lesson-status--current">∞</span>
+                      )}
+                    </div>
+                    <div className="row-start-2 mx-auto flex h-full min-h-0 w-full items-center justify-center px-2 [@media(max-width:560px)]:px-1 py-0.5 text-center">
+                      <span className="text-[clamp(15px,1.45vw,19px)] [@media(max-width:560px)]:text-[14px] font-medium leading-[1.12] tracking-[-0.01em]">
+                        {allLessonsSpecial.title.replace(/^⭐\s*/, '')}
+                      </span>
+                    </div>
+                    <div className="z-10 row-start-3 justify-self-start self-end w-full">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">
+                          Все уроки подряд
+                        </span>
+                        <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">
+                          {unlockedLessonsCount}/{normalEpisodes.length}
+                        </span>
+                      </div>
+                    </div>
+                  </a>
+                </Link>
+              </div>
             )}
-
             {favoritesSpecial && (
-              <Link href={`/study/${favoritesSpecial.id}`} legacyBehavior>
-                <a
-                  className="home-special-btn h-9 min-w-[152px] px-3 text-[12px] [@media(max-width:900px)]:h-8 [@media(max-width:900px)]:min-w-[136px] [@media(max-width:900px)]:px-2.5 [@media(max-width:900px)]:text-[11px] [@media(max-width:720px)]:h-7.5 [@media(max-width:720px)]:min-w-[120px] [@media(max-width:720px)]:px-2 [@media(max-width:720px)]:text-[10px] [@media(max-width:480px)]:min-w-[112px] [@media(max-width:480px)]:px-2 rounded-2xl border border-slate-200/80 bg-transparent text-[var(--text-secondary)] flex items-center justify-center gap-1.5 transition-all duration-200 hover:bg-[var(--button-hover)] hover:text-[var(--text-primary)] shadow-[0_8px_18px_rgba(15,23,42,0.1)] [@media(max-width:700px)]:shadow-[0_5px_12px_rgba(15,23,42,0.07)]"
-                >
-                  <span aria-hidden>⭐</span>
-                  <span>{favoritesSpecial.title.replace(/^⭐\s*/, '')}</span>
-                </a>
-              </Link>
+              <div className="relative w-full min-w-0 [@media(max-width:700px)]:mx-auto [@media(max-width:700px)]:max-w-[296px]">
+                <Link href={`/study/${favoritesSpecial.id}`} legacyBehavior>
+                  <a className="lesson-card home-lesson-card lesson-card--interactive relative grid w-full aspect-[2.35/1] [@media(max-width:560px)]:aspect-[2.15/1] grid-rows-[auto_1fr_auto] overflow-hidden rounded-[24px] px-[clamp(10px,1.2vw,16px)] [@media(max-width:560px)]:px-[8px] pt-[clamp(7px,0.8vw,10px)] [@media(max-width:560px)]:pt-[5px] pb-[clamp(8px,1vw,12px)] [@media(max-width:560px)]:pb-[7px] transition-all duration-200 ease-out hover:z-30">
+                    <div className="z-10 row-start-1 justify-self-start self-start pl-3 -mt-[1px] text-left">
+                      <span className="home-lesson-title text-[13px] [@media(max-width:900px)]:text-[11px] [@media(max-width:560px)]:text-[10px] font-medium tracking-[-0.01em] text-slate-700">
+                        Режим
+                      </span>
+                    </div>
+                    <div className="home-lesson-status-icon" aria-hidden="true">
+                      <span className="home-lesson-status home-lesson-status--current">⭐</span>
+                    </div>
+                    <div className="row-start-2 mx-auto flex h-full min-h-0 w-full items-center justify-center px-2 [@media(max-width:560px)]:px-1 py-0.5 text-center">
+                      <span className="text-[clamp(15px,1.45vw,19px)] [@media(max-width:560px)]:text-[14px] font-medium leading-[1.12] tracking-[-0.01em]">
+                        {favoritesSpecial.title.replace(/^⭐\s*/, '')}
+                      </span>
+                    </div>
+                    <div className="z-10 row-start-3 justify-self-start self-end w-full">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">
+                          Только отмеченные
+                        </span>
+                        <span className="home-progress-score text-[clamp(10px,1vw,12px)] text-slate-500 whitespace-nowrap">
+                          Быстрый повтор
+                        </span>
+                      </div>
+                    </div>
+                  </a>
+                </Link>
+              </div>
             )}
+          </div>
           </div>
         </section>
       )}

@@ -80,6 +80,11 @@ export default function RootLayout({
             {children}
           </div>
         </main>
+        <footer className="border-t border-[var(--header-border)] bg-[var(--header-bg)] px-4 py-4 text-center text-xs tracking-[0.01em] text-[var(--text-secondary)]">
+          <div className="mx-auto w-full max-w-[1820px]">
+            © 2026 Deda. Учимся читать по-грузински играя.
+          </div>
+        </footer>
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>

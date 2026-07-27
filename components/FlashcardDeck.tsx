@@ -3,6 +3,8 @@
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import type { Route } from 'next';
 import { pickImageForCard } from '@/lib/imageMap';
 import { getSettings } from '@/lib/settings';
 import { geTextToHint, type TransliterationMode } from '@/lib/transliteration';
@@ -20,7 +22,6 @@ type Card = {
 };
 
 const LS_FAV = 'deda_fav_ge';
-
 // конфиг для тем (подписи и описания)
 const TOPIC_CONFIG: Record<string, { label: string; description: string }> = {
   location_movement: {
@@ -121,11 +122,13 @@ export default function FlashcardDeck({
   lessonTitle,
   episodeId,
   onTopicChange,
+  playHref,
 }: {
   cards: Card[];
   lessonTitle?: string;
   episodeId?: string;
   onTopicChange?: (topic: string | null) => void;
+  playHref?: Route;
 }) {
   const [isFavoritesPage, setIsFavoritesPage] = useState(false);
   useEffect(() => {
@@ -155,18 +158,16 @@ export default function FlashcardDeck({
   const [prefsHydrated, setPrefsHydrated] = useState(false);
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [shuffled, setShuffled] = useState(false);
+  const [showFlipHint, setShowFlipHint] = useState(false);
   const [brokenImages, setBrokenImages] = useState<Record<string, true>>({});
   const [imageLoadState, setImageLoadState] = useState<Record<string, 'loaded' | 'error'>>({});
 
   const autoRef = useRef<number | null>(null);
   const speedMenuRef = useRef<HTMLDivElement | null>(null);
 
-  const chipBase =
-    'h-8 px-3 rounded-full flex items-center justify-center text-xs md:text-sm font-semibold transition transform duration-200';
-  const chipPassive =
-    'bg-white border border-slate-300 text-[var(--text-secondary)] hover:bg-slate-50 hover:text-[var(--text-primary)]';
-  const chipActive =
-    'bg-indigo-50 border border-indigo-400 text-indigo-700';
+  const chipBase = 'ui-pill-chip px-3 text-xs md:text-sm';
+  const chipPassive = '';
+  const chipActive = '';
 
   const hasTopics = useMemo(
     () => cards.some(c => !!c.topic),
@@ -526,17 +527,18 @@ export default function FlashcardDeck({
 
   const total = visible.length;
   const counter = total ? `${idx + 1} / ${total}` : '0 / 0';
+  const viewedCards = total ? Math.max(progressStep, idx + 1) : 0;
+  const sessionProgressPercent = total ? Math.min(100, Math.round((viewedCards / total) * 100)) : 0;
+  const cardsRemaining = total ? Math.max(total - viewedCards, 0) : 0;
   const isFav = !!(card && favMap[card.ge_text]);
   const canPrev = hasCard && total > 1;
   const canNext = hasCard && total > 1;
   const playControl =
-    'h-[clamp(24px,5.9vw,44px)] w-[clamp(24px,5.9vw,44px)] rounded-full border-0 bg-transparent text-current opacity-100 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.97] flex items-center justify-center text-[clamp(18px,4.8vw,29px)] font-light leading-none';
+    'ui-surface-card h-[clamp(32px,9vw,44px)] w-[clamp(32px,9vw,44px)] rounded-full border-0 bg-transparent text-current opacity-100 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.97] flex items-center justify-center text-[clamp(18px,4.8vw,29px)] font-light leading-none';
   const shuffleControl =
-    'h-[clamp(24px,5.9vw,44px)] w-[clamp(24px,5.9vw,44px)] rounded-full border-0 bg-transparent text-current opacity-100 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.97] flex items-center justify-center text-[clamp(20px,5.1vw,31px)] font-light leading-none';
-  const glassMiniControl =
-    'inline-flex items-center justify-center rounded-xl border-0 bg-transparent text-[var(--text-primary)] shadow-none transition-all duration-200';
+    'ui-surface-card h-[clamp(32px,9vw,44px)] w-[clamp(32px,9vw,44px)] rounded-full border-0 bg-transparent text-current opacity-100 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.97] flex items-center justify-center text-[clamp(20px,5.1vw,31px)] font-light leading-none';
   const navLikeMiniControl =
-    'inline-flex items-center justify-center rounded-xl border-0 bg-transparent text-[var(--text-primary)] shadow-none transition-all duration-200 hover:text-[var(--text-primary)] active:scale-[0.98]';
+    'ui-ghost-icon inline-flex items-center justify-center border-0 bg-transparent text-[var(--text-primary)] shadow-none transition-all duration-200 active:scale-[0.98]';
   const speedOptions = [
     { value: 1500, label: '1.5x' },
     { value: 2500, label: '2.5x' },
@@ -557,6 +559,10 @@ export default function FlashcardDeck({
     return '';
   };
 
+  const dismissFlipHint = useCallback(() => {
+    setShowFlipHint(false);
+  }, []);
+
   return (
     <div className="flashcard-screen-root relative w-full min-w-0">
       {/* Верх: счётчик и заголовок */}
@@ -564,6 +570,12 @@ export default function FlashcardDeck({
         <div className="w-full max-w-[860px] px-3 sm:px-4 md:px-0">
           <div className="flashcard-counter text-center text-xs max-[900px]:text-[11px] tracking-wide text-[var(--text-secondary)] opacity-70">
             {counter}
+          </div>
+          <div className="mx-auto mt-2 h-1.5 w-full max-w-[320px] overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--button-hover)_76%,transparent)]">
+            <div
+              className="h-full rounded-full bg-[linear-gradient(90deg,var(--accent),#f6ad55)] transition-all duration-300"
+              style={{ width: `${sessionProgressPercent}%` }}
+            />
           </div>
         </div>
 
@@ -573,6 +585,7 @@ export default function FlashcardDeck({
             <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
               <button
                 className={`${chipBase} ${topicFilter === null ? chipActive : chipPassive}`}
+                data-active={topicFilter === null}
                 onClick={() => {
                   setTopicFilter(null);
                   setLevelFilter(null);
@@ -587,6 +600,7 @@ export default function FlashcardDeck({
                   <button
                     key={topic}
                     className={`${chipBase} ${topicFilter === topic ? chipActive : chipPassive}`}
+                    data-active={topicFilter === topic}
                     onClick={() => {
                       setTopicFilter(prev => (prev === topic ? null : topic));
                       setLevelFilter(null);
@@ -612,6 +626,7 @@ export default function FlashcardDeck({
             <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
               <button
                 className={`${chipBase} ${levelFilter === null ? chipActive : chipPassive}`}
+                data-active={levelFilter === null}
                 onClick={() => {
                   setLevelFilter(null);
                   setLevelInfo(null);
@@ -623,6 +638,7 @@ export default function FlashcardDeck({
                 <button
                   key={lvl}
                   className={`${chipBase} ${levelFilter === lvl ? chipActive : chipPassive}`}
+                  data-active={levelFilter === lvl}
                   onClick={() => {
                     setLevelFilter(prev => (prev === lvl ? null : lvl));
                     setLevelInfo(prev => (prev === lvl ? null : lvl));
@@ -679,7 +695,7 @@ export default function FlashcardDeck({
           )}
 
           <div
-            className={`flashcard-main-card group relative z-10 mx-auto cursor-pointer rounded-3xl border border-slate-200 bg-white ${
+            className={`flashcard-main-card group relative z-10 mx-auto cursor-pointer rounded-[30px] ${
               flipped ? 'flashcard-main-card--flipped' : ''
             }`}
             onClick={() => hasCard && setFlipped(f => !f)}
@@ -698,7 +714,7 @@ export default function FlashcardDeck({
                 e.stopPropagation();
                 onPrev();
               }}
-              className="flashcard-nav-arrow flashcard-nav-arrow--inside absolute left-[-52px] top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-transparent text-[var(--text-secondary)] shadow-none transition-all duration-150 ease-out hover:scale-[1.04] active:scale-[0.98] max-[640px]:left-[-44px] min-[1201px]:hidden"
+              className="flashcard-nav-arrow flashcard-nav-arrow--inside absolute left-[-52px] top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-transparent text-[var(--text-secondary)] shadow-none transition-all duration-150 ease-out hover:scale-[1.04] active:scale-[0.98] max-[640px]:left-2 max-[640px]:h-10 max-[640px]:w-10 max-[640px]:bg-white/92 max-[640px]:text-[var(--text-primary)] max-[640px]:shadow-[0_8px_18px_rgba(15,23,42,0.12)] min-[1201px]:hidden"
               title="Назад"
               aria-label="Назад"
             >
@@ -714,7 +730,7 @@ export default function FlashcardDeck({
                 e.stopPropagation();
                 onNext();
               }}
-              className="flashcard-next-btn flashcard-nav-arrow flashcard-nav-arrow--inside absolute right-[-52px] top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-transparent text-[var(--text-secondary)] shadow-none transition-all duration-150 ease-out hover:scale-[1.04] active:scale-[0.98] max-[640px]:right-[-44px] min-[1201px]:hidden"
+              className="flashcard-next-btn flashcard-nav-arrow flashcard-nav-arrow--inside absolute right-[-52px] top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-transparent text-[var(--text-secondary)] shadow-none transition-all duration-150 ease-out hover:scale-[1.04] active:scale-[0.98] max-[640px]:right-2 max-[640px]:h-10 max-[640px]:w-10 max-[640px]:bg-white/92 max-[640px]:text-[var(--text-primary)] max-[640px]:shadow-[0_8px_18px_rgba(15,23,42,0.12)] min-[1201px]:hidden"
               title="Вперёд"
               aria-label="Вперёд"
             >
@@ -747,16 +763,27 @@ export default function FlashcardDeck({
               >
                 <span className="text-[13px] leading-none">💡</span>
                 {revealCount === 0 ? (
-                  <span className="flashcard-hint-label ml-1">подсказка</span>
+                  <span className="flashcard-hint-label ml-1 max-[640px]:hidden">подсказка</span>
                 ) : (
-                  <span className="flashcard-hint-value ml-1">{hintText}</span>
+                  <span className="flashcard-hint-value ml-1 max-[640px]:hidden">{hintText}</span>
                 )}
               </button>
 
               {/* Справа сверху: избранное, транслит */}
               <div className="absolute right-[clamp(20px,2vw,26px)] top-[clamp(12px,1.4vw,16px)] z-10 flex items-center gap-2">
                 <button
-                  className={`flashcard-favorite-btn flashcard-top-muted flashcard-mini-btn h-6 w-6 text-[13px] ${navLikeMiniControl}`}
+                  className={`flashcard-top-muted flashcard-mini-btn h-8 w-8 text-[12px] ${navLikeMiniControl}`}
+                  onClick={e => {
+                    e.stopPropagation();
+                    setShowFlipHint(v => !v);
+                  }}
+                  title="Как пользоваться"
+                  aria-pressed={showFlipHint}
+                >
+                  ?
+                </button>
+                <button
+                  className={`flashcard-favorite-btn flashcard-top-muted flashcard-mini-btn h-8 w-8 text-[13px] ${navLikeMiniControl}`}
                   onClick={e => {
                     e.stopPropagation();
                     toggleFav(card.ge_text);
@@ -767,7 +794,7 @@ export default function FlashcardDeck({
                   {isFav ? '⭐' : '☆'}
                 </button>
                 <button
-                  className={`flashcard-top-muted flashcard-mini-btn flashcard-translit-btn h-6 min-w-6 px-1 text-[10px] md:text-[11px] ${navLikeMiniControl}`}
+                  className={`flashcard-top-muted flashcard-mini-btn flashcard-translit-btn h-8 min-w-8 px-2 text-[10px] md:text-[11px] ${navLikeMiniControl}`}
                   onClick={e => {
                     e.stopPropagation();
                     setShowTranslit(v => !v);
@@ -869,9 +896,27 @@ export default function FlashcardDeck({
           </div>
         </div>
 
+        {showFlipHint && hasCard && (
+          <div className="ui-surface-card mt-3 flex w-full max-w-[420px] items-center justify-between gap-3 px-3.5 py-3 text-left text-[11px] text-[var(--text-secondary)] [@media(max-width:640px)]:mt-2.5 [@media(max-width:640px)]:flex-col [@media(max-width:640px)]:items-stretch [@media(max-width:640px)]:gap-2">
+            <span className="leading-relaxed">
+              Сначала прочитай слово. Если сложно, используй `Aa` или алфавит. Чтобы узнать перевод, нажми на карточку.
+            </span>
+            <button
+              type="button"
+              onClick={e => {
+                e.stopPropagation();
+                dismissFlipHint();
+              }}
+              className="inline-flex min-h-[34px] shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white/88 px-4 text-[11px] font-semibold text-[var(--text-primary)] shadow-[0_6px_14px_rgba(15,23,42,0.06)] transition-all duration-200 hover:bg-white hover:shadow-[0_10px_22px_rgba(15,23,42,0.08)] [@media(max-width:640px)]:w-full"
+            >
+              Понятно
+            </button>
+          </div>
+        )}
+
         {/* Controls: below card, centered by the card wrapper */}
         <div className="flashcard-controls-wrap relative h-[clamp(31px,7.2vw,56px)] min-w-0">
-          <div className="flashcard-cat-inline pointer-events-none absolute z-[20] select-none">
+          <div className="flashcard-cat-inline pointer-events-none absolute z-[20] select-none max-[640px]:hidden">
             <Image
               src="/images/deda-cat_2.png"
               alt="Deda cat"
@@ -883,7 +928,7 @@ export default function FlashcardDeck({
             />
           </div>
 
-          <div className="flashcard-controls-compact absolute left-1/2 top-1/2 inline-flex h-[clamp(31px,7.2vw,56px)] -translate-x-1/2 -translate-y-1/2 items-center gap-[clamp(22px,6vw,40px)]">
+          <div className="flashcard-controls-compact absolute left-1/2 top-1/2 inline-flex h-[clamp(31px,7.2vw,56px)] -translate-x-1/2 -translate-y-1/2 items-center gap-[clamp(22px,6vw,40px)] max-[640px]:rounded-full max-[640px]:bg-white/72 max-[640px]:px-4 max-[640px]:shadow-[0_10px_24px_rgba(15,23,42,0.08)]">
             <button
               onClick={() => {
                 setShuffled(s => {
@@ -924,7 +969,7 @@ export default function FlashcardDeck({
               <button
                 type="button"
                 onClick={() => setSpeedMenuOpen(v => !v)}
-                className="flashcard-speed-btn h-[clamp(24px,5.9vw,44px)] min-w-0 rounded-full border-0 bg-transparent px-[clamp(1px,0.4vw,2px)] text-[clamp(11px,2.5vw,13px)] leading-none font-normal text-current outline-none transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] focus:outline-none"
+                className="flashcard-speed-btn ui-ghost-icon h-[clamp(32px,9vw,44px)] min-w-0 rounded-full border-0 bg-transparent px-[clamp(8px,1.4vw,12px)] text-[clamp(11px,2.5vw,13px)] leading-none font-medium text-current outline-none transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] focus:outline-none"
                 aria-label="Скорость автопрокрутки"
                 title={`Скорость: ${currentSpeedLabel}`}
                 aria-haspopup="menu"
@@ -933,7 +978,7 @@ export default function FlashcardDeck({
                 {currentSpeedLabel}
               </button>
               {speedMenuOpen && (
-                <div className="absolute right-0 top-full mt-1 z-30 flex flex-col items-end gap-1 py-0.5">
+                <div className="ui-surface-card absolute left-1/2 top-full mt-2 z-30 flex min-w-[84px] -translate-x-1/2 flex-col items-stretch gap-1 p-1.5">
                   {speedOptions.map(option => (
                     <button
                       key={option.value}
@@ -943,10 +988,10 @@ export default function FlashcardDeck({
                         setSpeedMenuOpen(false);
                       }}
                       title={`Установить скорость ${option.label}`}
-                      className={`flashcard-speed-option min-w-0 px-1 py-0.5 text-right text-[11px] leading-none transition-all duration-150 active:scale-[0.99] ${
+                      className={`flashcard-speed-option rounded-full min-w-0 px-2.5 py-1 text-center text-[11px] leading-none transition-all duration-150 active:scale-[0.99] ${
                         autoSpeedMs === option.value
-                          ? 'font-medium text-current'
-                          : 'text-current'
+                          ? 'bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] font-semibold text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]'
+                          : 'text-current hover:bg-[color-mix(in_srgb,var(--button-hover)_72%,transparent)]'
                       }`}
                     >
                       {option.label}
@@ -957,6 +1002,43 @@ export default function FlashcardDeck({
             </div>
           </div>
         </div>
+
+        {total > 0 && cardsRemaining === 0 && (
+          <div className="ui-surface-card mt-5 w-full max-w-[420px] px-4 py-4 text-center [@media(max-width:640px)]:mt-4 [@media(max-width:640px)]:px-3.5">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
+              Сессия завершена
+            </div>
+            <div className="mt-1 text-sm font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+              Карточки просмотрены
+            </div>
+            <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Повтори ещё раз или перейди в игру, чтобы закрепить этот урок активнее.
+            </div>
+            <div className="mt-3 flex items-center justify-center gap-2 [@media(max-width:640px)]:flex-col">
+              <button
+                type="button"
+                onClick={() => {
+                  setIdx(0);
+                  setProgressStep(total ? 1 : 0);
+                  setFlipped(false);
+                  setShowTranslit(false);
+                  setRevealCount(0);
+                }}
+                className="ui-pill-chip min-w-[138px] px-4 text-xs font-semibold text-[var(--text-primary)]"
+              >
+                Сначала
+              </button>
+              {playHref && (
+                <Link
+                  href={playHref}
+                  className="inline-flex min-h-[38px] min-w-[138px] items-center justify-center rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-[0_12px_24px_rgba(249,115,22,0.2)] transition-all duration-200 hover:brightness-[1.03]"
+                >
+                  Перейти в игру
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

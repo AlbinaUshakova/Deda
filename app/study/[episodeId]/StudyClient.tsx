@@ -57,10 +57,10 @@ export default function StudyClient({
   // выбранная тема для кнопки "Играть"
   const [topicForPlay, setTopicForPlay] = useState<string | null>(null);
 
-  const playHref =
+  const playHref: Route =
     topicForPlay && hasWords
-      ? `/play/${episodeId}?topic=${encodeURIComponent(topicForPlay)}`
-      : `/play/${episodeId}`;
+      ? (`/play/${episodeId}?topic=${encodeURIComponent(topicForPlay)}` as Route)
+      : (`/play/${episodeId}` as Route);
 
   useEffect(() => {
     document.documentElement.classList.add('app-no-page-scroll');
@@ -76,15 +76,15 @@ export default function StudyClient({
       <div className="mx-auto h-full w-full overflow-hidden px-[clamp(14px,3.6vw,48px)] py-[clamp(16px,2.6vh,32px)] lg:pl-[124px]">
         <div className="relative z-30 mb-2 mx-auto w-full max-w-[980px]">
           <div className="relative flex min-h-[52px] items-center justify-end">
-            <div className="topButtons ml-auto flex flex-wrap justify-end gap-2 lg:pr-[112px]">
+            <div className="topButtons ml-auto flex w-full max-w-[360px] flex-wrap justify-center gap-2 sm:max-w-none sm:justify-end lg:pr-[112px]">
             <Link
-              className="play-tab--secondary inline-flex items-center justify-center rounded-xl border border-slate-300 bg-transparent px-3.5 sm:px-4 max-[1000px]:px-3 py-2 max-[1000px]:py-1.5 text-sm max-[1000px]:text-xs font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)]"
+              className="play-tab--secondary inline-flex min-h-[40px] min-w-[136px] flex-1 items-center justify-center rounded-2xl border border-slate-300 bg-transparent px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)] sm:min-w-0 sm:flex-none sm:rounded-xl sm:px-4 max-[1000px]:px-3 max-[1000px]:py-1.5 max-[1000px]:text-xs"
               href="/lessons"
             >
               Главная
             </Link>
             <Link
-              className="play-tab--secondary inline-flex items-center justify-center rounded-xl border border-slate-300 bg-transparent px-3.5 sm:px-4 max-[1000px]:px-3 py-2 max-[1000px]:py-1.5 text-sm max-[1000px]:text-xs font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)]"
+              className="play-tab--secondary inline-flex min-h-[40px] min-w-[136px] flex-1 items-center justify-center rounded-2xl border border-slate-300 bg-transparent px-3.5 py-2 text-sm font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)] sm:min-w-0 sm:flex-none sm:rounded-xl sm:px-4 max-[1000px]:px-3 max-[1000px]:py-1.5 max-[1000px]:text-xs"
               href={playHref as Route}
             >
               Играть
@@ -100,6 +100,7 @@ export default function StudyClient({
               lessonTitle={ep.title || episodeId}
               episodeId={episodeId}
               onTopicChange={setTopicForPlay}
+              playHref={playHref}
             />
           </div>
         ) : (
