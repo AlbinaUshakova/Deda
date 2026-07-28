@@ -37,7 +37,7 @@ export type EpisodeData = {
   cards: EpisodeCard[];
 } | null;
 
-const EPISODES_DATA_CACHE_KEY = 'deda:episodes-data-cache:v2';
+const EPISODES_DATA_CACHE_KEY = 'deda:episodes-data-cache:v3';
 
 let episodesDataCache: EpisodesData | null = null;
 let episodesDataPromise: Promise<EpisodesData> | null = null;
@@ -64,6 +64,32 @@ const STATIC_RAW_EPISODES: StaticEpisodeWithCards[] = [
   ep8Json as StaticEpisodeWithCards,
   ep9Json as StaticEpisodeWithCards,
 ];
+
+const SPECIAL_EPISODES: EpisodesListItem[] = [
+  { id: 'favorites', title: '⭐ Избранное' },
+  { id: 'all', title: 'Все уроки' },
+];
+
+function ensureSpecialEpisodes(episodes: EpisodesListItem[]): EpisodesListItem[] {
+  const byId = new Map<string, EpisodesListItem>();
+
+  for (const ep of episodes) {
+    if (!ep?.id) continue;
+    byId.set(ep.id, ep);
+  }
+
+  for (const special of SPECIAL_EPISODES) {
+    if (!byId.has(special.id)) {
+      byId.set(special.id, special);
+    }
+  }
+
+  const orderedRegular = Array.from(byId.values()).filter(
+    ep => ep.id !== 'favorites' && ep.id !== 'all',
+  );
+
+  return [...orderedRegular, ...SPECIAL_EPISODES.map(special => byId.get(special.id) ?? special)];
+}
 
 function buildStaticLettersByEpisode(): Record<string, string[]> {
   const isGeorgianLetter = (ch: string) => /[\u10D0-\u10FF]/.test(ch);
@@ -109,7 +135,7 @@ function readEpisodesFromLocalStorageCache(): EpisodesData {
       lettersByEpisode?: Record<string, string[]>;
     };
     return {
-      episodes: Array.isArray(parsed.episodes) ? parsed.episodes : [],
+      episodes: ensureSpecialEpisodes(Array.isArray(parsed.episodes) ? parsed.episodes : []),
       lettersByEpisode:
         parsed.lettersByEpisode && typeof parsed.lettersByEpisode === 'object'
           ? parsed.lettersByEpisode
@@ -135,10 +161,10 @@ function readEpisodesFallbackFromRawContent(): EpisodesData {
         cards?: Array<{ type?: string; ge_text?: string }>;
       }>;
     };
-    const episodes = (parsed.episodes ?? []).map(ep => ({
+    const episodes = ensureSpecialEpisodes((parsed.episodes ?? []).map(ep => ({
       id: ep.id,
       title: ep.title ?? ep.id,
-    }));
+    })));
     const lettersByEpisode: Record<string, string[]> = {};
     for (const ep of parsed.episodes ?? []) {
       const letters = Array.isArray(ep.letters) && ep.letters.length > 0
@@ -180,7 +206,7 @@ export async function getEpisodesDataCached(forceRefresh = false): Promise<Episo
         lettersByEpisode?: Record<string, string[]>;
       };
       const data: EpisodesData = {
-        episodes: json.episodes ?? [],
+        episodes: ensureSpecialEpisodes(json.episodes ?? []),
         lettersByEpisode: json.lettersByEpisode ?? {},
       };
       episodesDataCache = data;
