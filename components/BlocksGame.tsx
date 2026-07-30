@@ -2,9 +2,12 @@
 'use client';
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import type { Route } from 'next';
 import BlocksGrid from './BlocksGrid';
 import { upsertProgress } from '@/lib/supabase';
 import { getSettings } from '@/lib/settings';
+import { trackEvent } from '@/lib/analytics';
 
 type Word = { ge: string; ru: string; audio?: string };
 
@@ -14,6 +17,8 @@ type BlocksGameProps = {
   // рекорд уровня, который пришёл с карты
   initialBest?: number;
   topActions?: React.ReactNode;
+  nextStudyHref?: Route | null;
+  nextStudyLabel?: string;
 };
 
 type Question = {
@@ -515,8 +520,11 @@ export default function BlocksGame({
   episodeId,
   initialBest = 0,
   topActions,
+  nextStudyHref,
+  nextStudyLabel,
 }: BlocksGameProps) {
   const isFavoritesEpisode = episodeId === 'favorites';
+  const gameStartTrackedRef = useRef(false);
 
   const hasWords = useMemo(() => words && words.length > 0, [words]);
 
@@ -660,6 +668,7 @@ export default function BlocksGame({
   const toggleFavorite = (ge: string) => {
     setFavoriteWords(prev => {
       const next = new Set(prev);
+      const action = next.has(ge) ? 'remove' : 'add';
       if (next.has(ge)) {
         next.delete(ge);
       } else {
@@ -673,6 +682,12 @@ export default function BlocksGame({
       } catch (e) {
         console.error('Failed to save favorites', e);
       }
+      trackEvent('toggle_favorite', {
+        episode_id: episodeId ?? null,
+        word: ge,
+        source: 'play',
+        action,
+      });
       return next;
     });
   };
@@ -798,6 +813,7 @@ export default function BlocksGame({
       setHardGameOver(false);
       setMode('question');
       setRoundId(0);
+      gameStartTrackedRef.current = false;
     } else {
       setQuestion(null);
       setQueue([]);
@@ -806,6 +822,15 @@ export default function BlocksGame({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasWords, words]);
+
+  useEffect(() => {
+    if (!hasWords || gameStartTrackedRef.current) return;
+    gameStartTrackedRef.current = true;
+    trackEvent('start_play_session', {
+      episode_id: episodeId ?? null,
+      words_total: words.length,
+    });
+  }, [episodeId, hasWords, words.length]);
 
   useEffect(() => {
     if (mode === 'pieces') {
@@ -896,6 +921,27 @@ export default function BlocksGame({
     gotoNextFromQueue(true);
   };
 
+  // Показать перевод текущего слова (без начисления фигур).
+  const handleRevealTranslation = () => {
+    if (!hasWords || hardGameOver || !question) return;
+    if (showCorrect || isRevealing) return;
+    clearRevealTimer();
+    clearCorrectTimer();
+    const correctAnswer = direction === 'ge-ru' ? question.ru : question.ge;
+    setError(false);
+    setAnswerState('idle');
+    setAttempts(0);
+    setShowCorrect(true);
+    setAnswer(correctAnswer);
+    if (currentWordIndex !== null) {
+      setHardSet(prev => {
+        const next = new Set(prev);
+        next.add(currentWordIndex);
+        return next;
+      });
+    }
+  };
+
   const handleRoundFinished = () => {
     if (!hasWords) return;
     if (hardGameOver) return;
@@ -906,12 +952,20 @@ export default function BlocksGame({
   };
 
   const handleGameOver = () => {
+    trackEvent('finish_play_session', {
+      episode_id: episodeId ?? null,
+      best_score: bestScore,
+      words_total: words.length,
+    });
     setMode('gameOver');
     setHardGameOver(true);
     // прогресс уже сохранён при обновлении рекорда
   };
 
   const handleRestartRequested = () => {
+    trackEvent('restart_play_session', {
+      episode_id: episodeId ?? null,
+    });
     setHardGameOver(false);
     setMode('question');
     setAnswerState('idle');
@@ -993,7 +1047,7 @@ export default function BlocksGame({
                     : 'opacity-0 translate-y-16 pointer-events-none')
                 }
               >
-                <div className="flex flex-col items-start justify-start h-full px-2 pt-5">
+                <div className="flex flex-col items-start justify-start h-full px-2 pt-[clamp(28px,12vh,112px)]">
                   {hasWords && question && (
                     <div
                       className="w-full lg:translate-x-3 rounded-3xl bg-transparent p-2.5 sm:p-3 md:p-4"
@@ -1067,12 +1121,34 @@ export default function BlocksGame({
                       <div className="mt-1 inline-flex w-full items-center gap-[clamp(6px,1.1vw,12px)] flex-wrap">
                         <button
                           type="button"
-                          onClick={handleSkipQuestion}
-                          className="blocks-refresh-btn inline-flex h-[clamp(28px,4vh,36px)] items-center gap-1 rounded-lg border border-transparent bg-transparent px-[clamp(4px,0.8vw,7px)] text-[clamp(11px,1.05vw,13px)] font-normal transition-all duration-150 focus:outline-none [-webkit-tap-highlight-color:transparent]"
-                          disabled={showCorrect}
+                          onClick={showCorrect ? handleSkipQuestion : handleRevealTranslation}
+                          className="blocks-refresh-btn inline-flex h-[clamp(28px,4vh,36px)] items-center gap-1.5 rounded-lg border border-transparent bg-transparent px-[clamp(4px,0.8vw,7px)] text-[clamp(11px,1.05vw,13px)] font-normal transition-all duration-150 focus:outline-none [-webkit-tap-highlight-color:transparent]"
                         >
-                          <span className="inline-block -translate-y-[2px] text-[clamp(16px,1.7vw,20px)] leading-none font-normal">⟳</span>
-                          <span className="leading-none">Обновить</span>
+                          {showCorrect ? (
+                            <>
+                              <span className="leading-none">Новое слово</span>
+                              <span className="inline-block text-[clamp(15px,1.6vw,19px)] leading-none">→</span>
+                            </>
+                          ) : (
+                            <>
+                              <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="-translate-y-[1px]"
+                                aria-hidden="true"
+                              >
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                                <circle cx="12" cy="12" r="3" />
+                              </svg>
+                              <span className="leading-none">Перевод</span>
+                            </>
+                          )}
                         </button>
                         {!isFavoritesEpisode && (
                           <button
@@ -1154,6 +1230,45 @@ export default function BlocksGame({
               ' w-full min-h-[clamp(82px,15vh,140px)] items-center justify-center'
             }
           />
+          {isGameOver && (
+            <div className="ui-surface-card mt-4 w-full max-w-[388px] overflow-hidden border border-[color-mix(in_srgb,var(--accent)_12%,rgba(148,163,184,0.24))] bg-[linear-gradient(180deg,rgba(255,255,255,0.84)_0%,rgba(255,255,255,0.62)_100%)] px-4 py-4 text-center shadow-[0_12px_30px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-[18px]">
+              <div className="mx-auto inline-flex rounded-full border border-[color-mix(in_srgb,var(--accent)_16%,rgba(148,163,184,0.18))] bg-[color-mix(in_srgb,var(--accent)_8%,white_92%)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]">
+                Что дальше
+              </div>
+              <div className="mt-3 text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                Продолжить
+              </div>
+              <div className="mx-auto mt-2 max-w-[240px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                Еще немного практики, и слова начнут узнаваться сами.
+              </div>
+              <div className="mt-4 grid w-full gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(132px,1fr))]">
+                <Link
+                  href={`/study/${episodeId ?? 'favorites'}` as Route}
+                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full border border-[rgba(148,163,184,0.2)] bg-white/68 px-4 text-xs font-semibold text-[var(--text-primary)] shadow-[0_10px_24px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/82"
+                  onClick={() =>
+                    trackEvent('open_study', {
+                      episode_id: episodeId ?? null,
+                      source: 'play_game_over',
+                    })}
+                >
+                  Карточки
+                </Link>
+                {nextStudyHref && (
+                  <Link
+                    href={nextStudyHref}
+                    className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#fb923c_0%,#f97316_100%)] px-4 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(249,115,22,0.24)] transition-all duration-200 hover:-translate-y-[1px] hover:brightness-[1.03]"
+                    onClick={() =>
+                      trackEvent('start_study_click', {
+                        episode_id: nextStudyHref.split('/').pop() ?? null,
+                        source: 'play_game_over_next',
+                      })}
+                  >
+                    {nextStudyLabel ?? 'Следующий урок'}
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { getSettings } from '@/lib/settings';
 import { geLetterToHint, type TransliterationMode } from '@/lib/transliteration';
 import { getEpisodesDataCached, getEpisodesDataSync } from '@/lib/clientContentCache';
 import { playLetterAudio } from '@/lib/playLetterAudio';
+import { trackEvent } from '@/lib/analytics';
 import {
   loadProgressMapCached,
   getLocalProgress,
@@ -450,6 +451,38 @@ export default function HomePage() {
     : 0;
   const unlockedLessonsCount = normalEpisodes.filter(ep => unlockedById[ep.id]).length;
   const completedLessonsCount = normalEpisodes.filter(ep => (progress[ep.id] ?? 0) >= lessonTargetScore).length;
+  useEffect(() => {
+    if (eps.length === 0) return;
+    trackEvent('open_lessons', {
+      lessons_total: normalEpisodes.length,
+      unlocked_lessons: unlockedLessonsCount,
+      completed_lessons: completedLessonsCount,
+      favorites_count: favoritesCount,
+      recommended_episode_id: recommendedEpId ?? null,
+    });
+  }, [
+    completedLessonsCount,
+    eps.length,
+    favoritesCount,
+    normalEpisodes.length,
+    recommendedEpId,
+    unlockedLessonsCount,
+  ]);
+  const lessonsJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Уроки грузинского алфавита и чтения',
+    inLanguage: 'ru',
+    description:
+      'Подборка уроков по грузинскому алфавиту и чтению: буквы, карточки, избранное и игровые режимы.',
+    about: [
+      'грузинский алфавит',
+      'чтение по-грузински',
+      'грузинский язык для начинающих',
+    ],
+    numberOfItems: normalEpisodes.length,
+  };
+
   const lessonLetterSizePx =
     viewportWidth === null
       ? 24
@@ -497,6 +530,10 @@ export default function HomePage() {
     <main
       className="min-h-screen min-h-[100dvh] [@media(max-width:700px)]:min-h-[auto] bg-[var(--app-bg)] px-[clamp(20px,4.8vw,36px)] [@media(max-width:900px)]:px-[clamp(28px,8vw,44px)] [@media(max-width:700px)]:px-[clamp(24px,9vw,40px)] pt-3 pb-1 [@media(max-width:700px)]:pb-0 min-[1920px]:pt-6 min-[1920px]:pb-2 [@media(max-height:980px)]:pt-2 [@media(max-height:980px)]:pb-1 relative overflow-x-hidden flex flex-col"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(lessonsJsonLd) }}
+      />
       <div className="relative mx-auto w-full flex-1 [@media(max-width:700px)]:flex-none flex flex-col justify-start pb-[clamp(32px,4.5vh,40px)] [@media(max-width:700px)]:pb-3">
       {/* алфавит + сетка эпизодов */}
       <section className="mt-16 [@media(max-width:900px)]:mt-3 [@media(max-width:700px)]:mt-0 min-[1512px]:mt-16 min-[1700px]:mt-20 min-[1700px]:pl-10 min-[2200px]:pl-12 [@media(max-height:980px)]:mt-10">
@@ -579,7 +616,14 @@ export default function HomePage() {
 
                       <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 [@media(max-width:700px)]:items-start">
                         <Link href={`/study/${recommendedEpisode.id}`} legacyBehavior>
-                          <a className="home-recommended-cta inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-base font-semibold text-white [@media(max-width:700px)]:min-h-[42px] [@media(max-width:700px)]:w-full [@media(max-width:700px)]:text-[14px]">
+                          <a
+                            className="home-recommended-cta inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-base font-semibold text-white [@media(max-width:700px)]:min-h-[42px] [@media(max-width:700px)]:w-full [@media(max-width:700px)]:text-[14px]"
+                            onClick={() =>
+                              trackEvent('start_study_click', {
+                                episode_id: recommendedEpisode.id,
+                                source: 'recommended',
+                              })}
+                          >
                             <span className="mr-2.5 text-[0.86em]" aria-hidden="true">▶</span>
                             Начать урок
                           </a>
@@ -693,7 +737,14 @@ export default function HomePage() {
                               lockedTooltipTimerRef.current = null;
                             }
                             setLockedLessonTooltipEpId(ep.id);
+                            return;
                           }
+                          trackEvent('start_study_click', {
+                            episode_id: ep.id,
+                            source: 'lesson_card',
+                            lesson_status: status,
+                            best_score: best,
+                          });
                         }}
                         aria-disabled={status === 'locked'}
                       >
@@ -816,6 +867,12 @@ export default function HomePage() {
                     }`}
                     onClick={e => {
                       if (!allLessonsReady) e.preventDefault();
+                      if (allLessonsReady) {
+                        trackEvent('open_special_mode', {
+                          episode_id: allLessonsSpecial.id,
+                          source: 'lessons_modes',
+                        });
+                      }
                     }}
                     aria-disabled={!allLessonsReady}
                     title={!allLessonsReady ? 'Сначала набери минимум 1 очко в каждом уроке' : undefined}
@@ -846,7 +903,15 @@ export default function HomePage() {
             {favoritesSpecial && (
               <div className="relative w-full min-w-0 [@media(max-width:700px)]:mx-auto [@media(max-width:700px)]:max-w-[296px]">
                 <Link href={`/study/${favoritesSpecial.id}`} legacyBehavior>
-                  <a className="lesson-card home-lesson-card lesson-card--interactive relative grid w-full aspect-[2.35/1] [@media(max-width:560px)]:aspect-[2.15/1] grid-rows-[auto_1fr_auto] overflow-hidden rounded-[24px] px-[clamp(10px,1.2vw,16px)] [@media(max-width:560px)]:px-[8px] pt-[clamp(7px,0.8vw,10px)] [@media(max-width:560px)]:pt-[5px] pb-[clamp(8px,1vw,12px)] [@media(max-width:560px)]:pb-[7px] transition-all duration-200 ease-out hover:z-30">
+                  <a
+                    className="lesson-card home-lesson-card lesson-card--interactive relative grid w-full aspect-[2.35/1] [@media(max-width:560px)]:aspect-[2.15/1] grid-rows-[auto_1fr_auto] overflow-hidden rounded-[24px] px-[clamp(10px,1.2vw,16px)] [@media(max-width:560px)]:px-[8px] pt-[clamp(7px,0.8vw,10px)] [@media(max-width:560px)]:pt-[5px] pb-[clamp(8px,1vw,12px)] [@media(max-width:560px)]:pb-[7px] transition-all duration-200 ease-out hover:z-30"
+                    onClick={() =>
+                      trackEvent('open_special_mode', {
+                        episode_id: favoritesSpecial.id,
+                        source: 'lessons_modes',
+                        favorites_count: favoritesCount,
+                      })}
+                  >
                     <div className="home-lesson-status-icon" aria-hidden="true">
                       <span className="home-lesson-status home-lesson-status--current">⭐</span>
                     </div>

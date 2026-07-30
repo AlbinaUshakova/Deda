@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import type { Metadata } from 'next';
+import Link from 'next/link';
 import LandingAlphabet from '@/components/LandingAlphabet';
 
 const lightInterfaceSlots: Array<{
@@ -7,6 +9,7 @@ const lightInterfaceSlots: Array<{
   src: string;
   cropFrame?: boolean;
   mobileContain?: boolean;
+  objectLeft?: boolean;
 }> = [
   {
     title: 'Скрин 7',
@@ -17,16 +20,17 @@ const lightInterfaceSlots: Array<{
     title: 'Светлая карточка',
     description: 'Светлый экран карточек',
     src: '/landing/deda-light-card-batumi.png',
+    objectLeft: true,
   },
   {
-    title: 'Светлая игра',
-    description: 'Светлый экран игры с вводом слова',
-    src: '/landing/deda-mar19-screen-7.png',
-  },
-  {
-    title: 'Светлые фигуры',
-    description: 'Светлый экран игры с фигурами',
+    title: 'Светлая игра — перевод',
+    description: 'Светлый экран игры с показанным переводом',
     src: '/landing/deda-mar19-screen-6.png',
+  },
+  {
+    title: 'Светлая игра — фигуры',
+    description: 'Светлый экран игры с фигурами на поле',
+    src: '/landing/deda-mar19-screen-7.png',
   },
 ];
 
@@ -36,6 +40,7 @@ const darkInterfaceSlots: Array<{
   src: string;
   cropFrame?: boolean;
   mobileContain?: boolean;
+  objectLeft?: boolean;
 }> = [
   {
     title: 'Тёмные уроки 1',
@@ -46,51 +51,222 @@ const darkInterfaceSlots: Array<{
     title: 'Тёмная карточка',
     description: 'Тёмный экран карточек',
     src: '/landing/deda-mar19-screen-2.png',
+    objectLeft: true,
   },
   {
-    title: 'Скрин 2',
-    description: 'Тёмный экран игры',
-    src: '/landing/deda-mar19-screen-4.png',
-  },
-  {
-    title: 'Скрин 4',
-    description: 'Тёмный экран игры',
+    title: 'Тёмная игра — перевод',
+    description: 'Тёмный экран игры с показанным переводом',
     src: '/landing/deda-mar19-screen-3.png',
+  },
+  {
+    title: 'Тёмная игра — фигуры',
+    description: 'Тёмный экран игры с фигурами на поле',
+    src: '/landing/deda-mar19-screen-4.png',
   },
 ];
 
-export const landingMetadata = {
-  title: 'Deda - учимся читать по-грузински играя.',
+export const landingMetadata: Metadata = {
+  title: 'Грузинский алфавит и чтение для начинающих | Deda',
   description:
-    'Слушай буквы, читай карточки и играй, чтобы довести чтение по-грузински до автоматизма.',
+    'Учите грузинский алфавит, слушайте буквы, читайте карточки и закрепляйте чтение по-грузински в игре.',
+  keywords: [
+    'грузинский алфавит',
+    'грузинский язык для начинающих',
+    'как читать по-грузински',
+    'учить грузинские буквы',
+    'грузинские карточки',
+  ],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'Грузинский алфавит и чтение для начинающих | Deda',
+    description:
+      'Учите грузинский алфавит, слушайте буквы, читайте карточки и закрепляйте чтение по-грузински в игре.',
+    url: '/',
+    siteName: 'Deda',
+    locale: 'ru_RU',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image-v2',
+        width: 1200,
+        height: 630,
+        alt: 'Грузинский алфавит и чтение для начинающих | Deda',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Грузинский алфавит и чтение для начинающих | Deda',
+    description:
+      'Учите грузинский алфавит, слушайте буквы, читайте карточки и закрепляйте чтение по-грузински в игре.',
+    images: ['/og-image-v2'],
+  },
 };
 
 export default function LandingPage() {
+  const landingJsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Deda',
+      url: 'https://deda-game.vercel.app/',
+      inLanguage: 'ru',
+      about: [
+        'Грузинский алфавит',
+        'Чтение по-грузински',
+        'Изучение грузинского языка',
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'EducationalWebApp',
+      name: 'Deda',
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Web',
+      inLanguage: 'ru',
+      educationalUse: 'practice',
+      teaches: [
+        'грузинский алфавит',
+        'чтение по-грузински',
+        'базовые грузинские слова',
+      ],
+      description:
+        'Веб-приложение для изучения грузинского алфавита и тренировки чтения через карточки, звук и игру.',
+      url: 'https://deda-game.vercel.app/',
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Зачем учиться читать по-грузински?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Когда ты читаешь, вывески, меню и простые слова вокруг начинают работать на тебя — и грузинский язык запоминается сам.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Как установить Deda как приложение?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Откройте сайт в браузере, нажмите «Поделиться» и выберите «На экран Домой» (Add to Home Screen). После этого Deda открывается как обычное приложение.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'С чего начать изучение грузинского алфавита?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Сначала покликайте буквы алфавита и послушайте звук, затем откройте уроки и начните с первого — так мозг привыкает сперва к буквам, а потом к словам.',
+          },
+        },
+      ],
+    },
+  ];
+
   const landingStyles = `
     .header-control-btn--alphabet {
       display: none !important;
     }
 
     .landing-shell {
+      position: relative;
       overflow-x: clip;
     }
 
+    .landing-shell::before {
+      content: '';
+      position: absolute;
+      inset: -80px 0 auto 0;
+      height: 680px;
+      background:
+        radial-gradient(58% 78% at 82% 6%, rgba(249, 115, 22, 0.11), transparent 62%),
+        radial-gradient(46% 62% at 6% -6%, rgba(251, 191, 36, 0.10), transparent 58%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .landing-shell > section {
+      position: relative;
+      z-index: 1;
+    }
+
     .landing-hero-grid {
-      align-items: start;
-      gap: clamp(28px, 5vw, 72px);
+      align-items: center;
+      gap: clamp(32px, 5vw, 84px);
     }
 
     .landing-copy {
-      max-width: min(100%, 620px);
+      max-width: min(100%, 640px);
     }
 
     .landing-copy p {
       text-wrap: balance;
     }
 
+    .landing-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: color-mix(in srgb, var(--accent) 82%, #111827 18%);
+      background: color-mix(in srgb, var(--accent) 10%, white 90%);
+      border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    }
+
+    .landing-eyebrow-native {
+      font-weight: 700;
+      color: color-mix(in srgb, var(--accent) 90%, #111827 10%);
+    }
+
+    .landing-eyebrow-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.5;
+    }
+
     .landing-subtitle {
-      max-width: 560px;
+      max-width: 540px;
       text-wrap: balance;
+    }
+
+    .landing-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .landing-metric {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--text-primary) 4%, white 96%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+    }
+
+    .landing-metric b {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
     }
 
     .landing-alphabet-hint {
@@ -210,11 +386,14 @@ export default function LandingPage() {
     .landing-screen-media {
       width: min(84vw, 404px);
       max-width: min(84vw, 404px);
-      height: auto;
-      max-height: min(32vh, 258px);
+      height: min(32vh, 258px);
       display: block;
       object-fit: cover;
       object-position: top center;
+    }
+
+    .landing-screen-media--left {
+      object-position: top left;
     }
 
     .landing-screen-item--crop-frame .landing-screen-media {
@@ -255,7 +434,129 @@ export default function LandingPage() {
 
     .landing-cta-cat {
       flex: 0 0 auto;
-      transform: translateY(24px);
+      transform: translateY(14px);
+    }
+
+    .landing-content-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .landing-content-card {
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: color-mix(in srgb, var(--text-primary) 3%, white 97%);
+      padding: 24px 24px 22px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+    }
+
+    .landing-content-card::after {
+      content: '';
+      position: absolute;
+      inset: auto -30px -30px auto;
+      width: 120px;
+      height: 120px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(249,115,22,0.10) 0%, rgba(249,115,22,0) 70%);
+      opacity: 0;
+      transition: opacity 220ms ease;
+      pointer-events: none;
+    }
+
+    .landing-content-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(249, 115, 22, 0.22);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.08);
+    }
+
+    .landing-content-card:hover::after {
+      opacity: 1;
+    }
+
+    .landing-card-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 12%, white 88%);
+      color: color-mix(in srgb, var(--accent) 84%, #111827 16%);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.75);
+    }
+
+    .landing-card-kicker {
+      margin-top: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .landing-card-copy {
+      margin-top: 10px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .landing-faq-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .landing-faq-item {
+      min-width: 0;
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: color-mix(in srgb, var(--text-primary) 2.5%, white 97.5%);
+      padding: 20px 20px 18px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .landing-faq-item:hover {
+      border-color: rgba(249, 115, 22, 0.2);
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .landing-faq-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .landing-inline-link {
+      color: color-mix(in srgb, var(--accent) 88%, #111827 12%);
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+      transition: border-color 180ms ease, color 180ms ease;
+    }
+
+    .landing-inline-link:hover {
+      border-color: color-mix(in srgb, var(--accent) 58%, transparent);
     }
 
     html[data-theme='dark'] .landing-shell {
@@ -294,6 +595,55 @@ export default function LandingPage() {
       box-shadow: 0 8px 16px rgba(249, 115, 22, 0.1);
     }
 
+    html[data-theme='dark'] .landing-content-card,
+    html[data-theme='dark'] .landing-faq-item {
+      border-color: rgba(148, 163, 184, 0.18);
+      background: rgba(38, 40, 47, 0.55);
+      box-shadow: 0 1px 2px rgba(2, 6, 23, 0.24);
+    }
+
+    html[data-theme='dark'] .landing-content-card:hover,
+    html[data-theme='dark'] .landing-faq-item:hover {
+      border-color: rgba(249, 115, 22, 0.24);
+      box-shadow: 0 20px 44px rgba(2, 6, 23, 0.28);
+    }
+
+    html[data-theme='dark'] .landing-eyebrow {
+      color: rgba(255, 186, 118, 0.96);
+      background: rgba(249, 115, 22, 0.12);
+      border-color: rgba(249, 115, 22, 0.24);
+    }
+
+    html[data-theme='dark'] .landing-eyebrow-native {
+      color: rgba(255, 202, 138, 0.98);
+    }
+
+    html[data-theme='dark'] .landing-metric {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(148, 163, 184, 0.18);
+      color: rgba(224, 216, 206, 0.82);
+    }
+
+    html[data-theme='dark'] .landing-metric b {
+      color: rgba(249, 247, 242, 0.95);
+    }
+
+    html[data-theme='dark'] .landing-card-badge {
+      background: rgba(249, 115, 22, 0.14);
+      color: rgba(255, 202, 138, 0.98);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    html[data-theme='dark'] .landing-faq-index {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(224, 216, 206, 0.82);
+    }
+
+    html[data-theme='dark'] .landing-inline-link {
+      color: rgba(255, 186, 118, 0.96);
+      border-bottom-color: rgba(255, 186, 118, 0.28);
+    }
+
     html[data-theme='dark'] .landing-screens-grid {
       filter: saturate(0.96) contrast(1.03);
     }
@@ -315,12 +665,18 @@ export default function LandingPage() {
         gap: clamp(18px, 3vw, 36px);
         grid-template-columns: minmax(0, 1.08fr) minmax(250px, 0.92fr);
       }
+
     }
 
     @media (min-width: 1024px) {
       .landing-hero-grid {
         gap: clamp(16px, 2.2vw, 28px);
         grid-template-columns: minmax(0, 1.04fr) minmax(300px, 0.96fr);
+      }
+
+      .landing-content-grid,
+      .landing-faq-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
 
@@ -385,6 +741,10 @@ export default function LandingPage() {
         text-align: center;
       }
 
+      .landing-metrics {
+        justify-content: center;
+      }
+
       .landing-alphabet-hint {
         max-width: min(100%, 360px);
         justify-content: center;
@@ -406,6 +766,11 @@ export default function LandingPage() {
 
       .landing-stat-grid {
         grid-template-columns: 1fr;
+      }
+
+      .landing-content-grid,
+      .landing-faq-list {
+        gap: 10px;
       }
 
       .landing-cta-btn {
@@ -554,36 +919,46 @@ export default function LandingPage() {
 
   return (
     <main className="landing-shell min-h-screen bg-[var(--app-bg)] text-[var(--app-text)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(landingJsonLd) }}
+      />
       <style dangerouslySetInnerHTML={{ __html: landingStyles }} />
       <section className="mx-auto flex w-full max-w-[1240px] flex-col justify-center px-4 pt-12 sm:px-6 sm:pt-20 lg:px-8 lg:pt-24">
         <div className="landing-hero-grid grid grid-cols-1 md:grid-cols-[minmax(0,1.08fr)_minmax(250px,0.92fr)]">
           <div className="landing-copy max-w-none md:col-start-1 md:row-start-1">
-            <h1 className="landing-title max-w-[620px] text-[clamp(23px,3.8vw,47px)] font-semibold leading-[1.02] tracking-[-0.02em]">
+            <span className="landing-eyebrow">
+              Грузинский алфавит и чтение
+            </span>
+            <h1 className="landing-title mt-5 max-w-[620px] text-[clamp(30px,5vw,56px)] font-semibold leading-[1.03] tracking-[-0.03em]">
               Учимся читать
               <br />
               по-грузински играя
             </h1>
-            <p className="landing-subtitle mt-6 text-[clamp(15px,2vw,20px)] leading-[1.4] text-[var(--text-secondary)]">
-              Слушай буквы, читай карточки
-              <br />
-              и закрепляй чтение в игре.
+            <p className="landing-subtitle mt-5 text-[clamp(16px,2vw,21px)] leading-[1.45] text-[var(--text-secondary)]">
+              Слушай буквы, читай карточки и закрепляй чтение в игре.
             </p>
-            <div className="landing-cta-row mt-3">
+            <div className="landing-cta-row mt-4">
               <Image
                 src="/images/deda-cat.png"
-                alt="Deda cat"
+                alt="Кот-маскот Deda, приложения для изучения грузинского алфавита"
                 width={136}
                 height={136}
                 priority
-                className="landing-cta-cat h-auto w-[114px] shrink-0 object-contain drop-shadow-[0_8px_18px_rgba(15,23,42,0.08)] sm:w-[128px] lg:w-[150px]"
+                className="landing-cta-cat h-auto w-[96px] shrink-0 object-contain drop-shadow-[0_8px_18px_rgba(15,23,42,0.08)] sm:w-[108px] lg:w-[122px]"
               />
               <a
                 href="/lessons"
-                className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[14px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90"
+                className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[18px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90"
               >
                 Начать читать
               </a>
             </div>
+            <ul className="landing-metrics">
+              <li className="landing-metric"><b>33</b> буквы алфавита</li>
+              <li className="landing-metric"><b>9</b> уроков чтения</li>
+              <li className="landing-metric"><b>со звуком</b> каждой буквы</li>
+            </ul>
           </div>
 
           <div className="relative mt-12 w-full max-w-[458px] md:col-start-2 md:row-span-2 md:row-start-1 md:mt-8 md:-ml-[52px] md:justify-self-start lg:-ml-[64px] lg:max-w-[540px]">
@@ -606,9 +981,9 @@ export default function LandingPage() {
 
       <section className="landing-showcase-section mx-auto mt-12 w-full max-w-[1240px] px-4 pb-12 pt-0 sm:mt-4 sm:px-6 sm:pb-16 sm:pt-0 lg:mt-6 lg:px-8 lg:pb-20 lg:pt-1">
         <div className="max-w-[760px]">
-          <div className="landing-showcase-title text-[20px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+          <h2 className="landing-showcase-title text-[clamp(20px,2.4vw,26px)] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
             Что внутри Deda
-          </div>
+          </h2>
         </div>
 
         <div className="landing-screens-grid landing-screens-grid--light mt-10 sm:mt-6">
@@ -619,12 +994,12 @@ export default function LandingPage() {
             >
               <img
                 src={slot.src}
-                alt={slot.title}
+                alt={`Deda — ${slot.description}: изучение грузинского алфавита и чтения`}
                 width={800}
                 height={1600}
                 loading="lazy"
                 decoding="async"
-                className={`landing-screen-media${slot.mobileContain ? ' landing-screen-media--contain-mobile' : ''}`}
+                className={`landing-screen-media${slot.mobileContain ? ' landing-screen-media--contain-mobile' : ''}${slot.objectLeft ? ' landing-screen-media--left' : ''}`}
               />
             </div>
           ))}
@@ -638,16 +1013,89 @@ export default function LandingPage() {
             >
               <img
                 src={slot.src}
-                alt={slot.title}
+                alt={`Deda — ${slot.description}: изучение грузинского алфавита и чтения`}
                 width={800}
                 height={1600}
                 loading="lazy"
                 decoding="async"
-                className={`landing-screen-media${slot.mobileContain ? ' landing-screen-media--contain-mobile' : ''}`}
+                className={`landing-screen-media${slot.mobileContain ? ' landing-screen-media--contain-mobile' : ''}${slot.objectLeft ? ' landing-screen-media--left' : ''}`}
               />
             </div>
           ))}
         </div>
+
+        <section className="mt-10 max-w-[1240px] text-[14px] leading-7 text-[var(--text-secondary)] sm:mt-12">
+          <h2 className="mt-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+            Как помогает Deda
+          </h2>
+          <div className="landing-content-grid mt-6">
+            <article className="landing-content-card">
+              <span className="landing-card-badge">01</span>
+              <div className="landing-card-kicker">Старт</div>
+              <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                Алфавит
+              </h3>
+              <p className="landing-card-copy">
+                Смотришь на букву и слышишь её звук. Глаз и ухо быстро привыкают к алфавиту.
+              </p>
+            </article>
+            <article className="landing-content-card">
+              <span className="landing-card-badge">02</span>
+              <div className="landing-card-kicker">Практика</div>
+              <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                Карточки
+              </h3>
+              <p className="landing-card-copy">
+                Читаешь слова целиком по карточкам и начинаешь узнавать их с ходу.
+              </p>
+            </article>
+            <article className="landing-content-card">
+              <span className="landing-card-badge">03</span>
+              <div className="landing-card-kicker">Повтор</div>
+              <h3 className="mt-2 text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                Игра
+              </h3>
+              <p className="landing-card-copy">
+                Короткая игра сразу после урока закрепляет новые буквы и слова.
+              </p>
+            </article>
+          </div>
+
+          <div className="mt-8 max-w-[1240px]">
+            <h2 className="mt-3 text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              Частые вопросы
+            </h2>
+            <div className="landing-faq-list">
+              <article className="landing-faq-item">
+                <span className="landing-faq-index">01</span>
+                <h3 className="mt-3 text-[16px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                  Зачем учиться читать по-грузински?
+                </h3>
+                <p className="mt-2">
+                  Когда ты читаешь, вывески, меню и простые слова вокруг начинают работать на тебя — и грузинский язык запоминается сам.
+                </p>
+              </article>
+              <article className="landing-faq-item">
+                <span className="landing-faq-index">02</span>
+                <h3 className="mt-3 text-[16px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                  Как установить Deda как приложение?
+                </h3>
+                <p className="mt-2">
+                  Открой сайт в браузере, нажми «Поделиться» и выбери «На экран Домой» (Add to Home Screen). После этого Deda открывается как обычное приложение.
+                </p>
+              </article>
+              <article className="landing-faq-item">
+                <span className="landing-faq-index">03</span>
+                <h3 className="mt-3 text-[16px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                  С чего начать изучение грузинского алфавита?
+                </h3>
+                <p className="mt-2">
+                  Покликай буквы алфавита и послушай звук, затем открой <Link href="/lessons" className="landing-inline-link">уроки</Link> и начни с первого — так мозг привыкает сперва к буквам, а потом к словам.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
       </section>
     </main>
   );
