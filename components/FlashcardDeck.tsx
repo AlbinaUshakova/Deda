@@ -9,6 +9,7 @@ import { pickImageForCard } from '@/lib/imageMap';
 import { getSettings } from '@/lib/settings';
 import { geTextToHint, type TransliterationMode } from '@/lib/transliteration';
 import { getEpisodesDataSync } from '@/lib/clientContentCache';
+import { trackEvent } from '@/lib/analytics';
 
 type Card = {
   id?: string;
@@ -123,12 +124,16 @@ export default function FlashcardDeck({
   episodeId,
   onTopicChange,
   playHref,
+  nextStudyHref,
+  nextStudyLabel,
 }: {
   cards: Card[];
   lessonTitle?: string;
   episodeId?: string;
   onTopicChange?: (topic: string | null) => void;
   playHref?: Route;
+  nextStudyHref?: Route | null;
+  nextStudyLabel?: string;
 }) {
   const [isFavoritesPage, setIsFavoritesPage] = useState(false);
   useEffect(() => {
@@ -164,6 +169,7 @@ export default function FlashcardDeck({
 
   const autoRef = useRef<number | null>(null);
   const speedMenuRef = useRef<HTMLDivElement | null>(null);
+  const completionTrackedRef = useRef(false);
 
   const chipBase = 'ui-pill-chip px-3 text-xs md:text-sm';
   const chipPassive = '';
@@ -376,6 +382,10 @@ export default function FlashcardDeck({
       if (e.code === 'Space') {
         if (!hasCard) return;
         e.preventDefault();
+        trackEvent('flip_card', {
+          episode_id: episodeId ?? null,
+          source: 'keyboard',
+        });
         setFlipped(f => !f);
         return;
       }
@@ -406,13 +416,20 @@ export default function FlashcardDeck({
     (ge: string) => {
       setFavMap(prev => {
         const next = { ...prev };
+        const action = next[ge] ? 'remove' : 'add';
         if (next[ge]) delete next[ge];
         else next[ge] = true;
         persistFav(next);
+        trackEvent('toggle_favorite', {
+          episode_id: episodeId ?? null,
+          word: ge,
+          source: 'flashcards',
+          action,
+        });
         return next;
       });
     },
-    [persistFav],
+    [episodeId, persistFav],
   );
 
   useEffect(() => {
@@ -421,7 +438,13 @@ export default function FlashcardDeck({
       else if (e.key === 'ArrowRight') onNext();
       else if (e.key === ' ') {
         e.preventDefault();
-        hasCard && setFlipped(f => !f);
+        if (hasCard) {
+          trackEvent('flip_card', {
+            episode_id: episodeId ?? null,
+            source: 'keyboard',
+          });
+          setFlipped(f => !f);
+        }
       } else if (e.key.toLowerCase() === 's' && hasCard && card) {
         toggleFav(card.ge_text);
       }
@@ -530,6 +553,19 @@ export default function FlashcardDeck({
   const viewedCards = total ? Math.max(progressStep, idx + 1) : 0;
   const sessionProgressPercent = total ? Math.min(100, Math.round((viewedCards / total) * 100)) : 0;
   const cardsRemaining = total ? Math.max(total - viewedCards, 0) : 0;
+  useEffect(() => {
+    if (cardsRemaining === 0 && total > 0 && !completionTrackedRef.current) {
+      completionTrackedRef.current = true;
+      trackEvent('complete_study_session', {
+        episode_id: episodeId ?? null,
+        cards_total: total,
+      });
+    }
+    if (cardsRemaining > 0) {
+      completionTrackedRef.current = false;
+    }
+  }, [cardsRemaining, episodeId, total]);
+
   const isFav = !!(card && favMap[card.ge_text]);
   const canPrev = hasCard && total > 1;
   const canNext = hasCard && total > 1;
@@ -698,13 +734,26 @@ export default function FlashcardDeck({
             className={`flashcard-main-card group relative z-10 mx-auto cursor-pointer rounded-[30px] ${
               flipped ? 'flashcard-main-card--flipped' : ''
             }`}
-            onClick={() => hasCard && setFlipped(f => !f)}
+            onClick={() => {
+              if (!hasCard) return;
+              trackEvent('flip_card', {
+                episode_id: episodeId ?? null,
+                source: 'card_click',
+              });
+              setFlipped(f => !f);
+            }}
             role="button"
             tabIndex={0}
             onKeyDown={e => {
               if (e.key === ' ' || e.key === 'Enter') {
                 e.preventDefault();
-                hasCard && setFlipped(f => !f);
+                if (hasCard) {
+                  trackEvent('flip_card', {
+                    episode_id: episodeId ?? null,
+                    source: 'card_keydown',
+                  });
+                  setFlipped(f => !f);
+                }
               }
             }}
           >
@@ -749,6 +798,11 @@ export default function FlashcardDeck({
                   e.stopPropagation();
                   const t = (card?.ru_meaning || '').trim();
                   if (!t) return;
+                  trackEvent('open_hint', {
+                    episode_id: episodeId ?? null,
+                    word: card?.ge_text ?? null,
+                    source: 'flashcards',
+                  });
                   const lettersTotal = Array.from(t).filter(ch =>
                     /[A-Za-zА-Яа-яЁёІіЇїЄєҐґ\u0400-\u04FF]/.test(ch),
                   ).length;
@@ -1004,17 +1058,19 @@ export default function FlashcardDeck({
         </div>
 
         {total > 0 && cardsRemaining === 0 && (
-          <div className="ui-surface-card mt-5 w-full max-w-[420px] px-4 py-4 text-center [@media(max-width:640px)]:mt-4 [@media(max-width:640px)]:px-3.5">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
+          <div className="ui-surface-card mt-5 w-full max-w-[440px] overflow-hidden border border-[color-mix(in_srgb,var(--accent)_12%,rgba(148,163,184,0.24))] bg-[linear-gradient(180deg,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.62)_100%)] px-4 py-4 text-center shadow-[0_20px_44px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-[18px] [@media(max-width:640px)]:mt-4 [@media(max-width:640px)]:px-3.5">
+            <div className="mx-auto inline-flex rounded-full border border-[color-mix(in_srgb,var(--accent)_16%,rgba(148,163,184,0.18))] bg-[color-mix(in_srgb,var(--accent)_8%,white_92%)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]">
               Сессия завершена
             </div>
-            <div className="mt-1 text-sm font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+            <div className="mt-3 text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
               Карточки просмотрены
             </div>
-            <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Повтори ещё раз или перейди в игру, чтобы закрепить этот урок активнее.
+            <div className="mx-auto mt-2 max-w-[280px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
+              {nextStudyHref
+                ? 'Сделай еще шаг, и чтение станет проще.'
+                : 'Повтори сейчас, чтобы запомнилось лучше.'}
             </div>
-            <div className="mt-3 flex items-center justify-center gap-2 [@media(max-width:640px)]:flex-col">
+            <div className="mt-4 grid w-full gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(132px,1fr))]">
               <button
                 type="button"
                 onClick={() => {
@@ -1024,14 +1080,32 @@ export default function FlashcardDeck({
                   setShowTranslit(false);
                   setRevealCount(0);
                 }}
-                className="ui-pill-chip min-w-[138px] px-4 text-xs font-semibold text-[var(--text-primary)]"
+                className="inline-flex min-h-[40px] min-w-[142px] items-center justify-center rounded-full border border-[rgba(148,163,184,0.2)] bg-white/68 px-4 text-xs font-semibold text-[var(--text-primary)] shadow-[0_10px_24px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/82"
               >
                 Сначала
               </button>
+              {nextStudyHref && (
+                <Link
+                  href={nextStudyHref}
+                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--accent)_18%,rgba(148,163,184,0.18))] bg-[color-mix(in_srgb,var(--accent)_10%,white_90%)] px-4 text-xs font-semibold text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)] shadow-[0_12px_28px_rgba(249,115,22,0.08)] transition-all duration-200 hover:-translate-y-[1px] hover:bg-[color-mix(in_srgb,var(--accent)_14%,white_86%)]"
+                  onClick={() =>
+                    trackEvent('start_study_click', {
+                      episode_id: nextStudyHref.split('/').pop() ?? null,
+                      source: 'study_complete_next',
+                    })}
+                >
+                  {nextStudyLabel ?? 'Следующий урок'}
+                </Link>
+              )}
               {playHref && (
                 <Link
                   href={playHref}
-                  className="inline-flex min-h-[38px] min-w-[138px] items-center justify-center rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white shadow-[0_12px_24px_rgba(249,115,22,0.2)] transition-all duration-200 hover:brightness-[1.03]"
+                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#fb923c_0%,#f97316_100%)] px-4 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(249,115,22,0.24)] transition-all duration-200 hover:-translate-y-[1px] hover:brightness-[1.03]"
+                  onClick={() =>
+                    trackEvent('start_play_click', {
+                      episode_id: episodeId ?? null,
+                      source: 'study_complete',
+                    })}
                 >
                   Перейти в игру
                 </Link>

@@ -45,14 +45,6 @@ let episodesDataPromise: Promise<EpisodesData> | null = null;
 const episodeCache = new Map<string, EpisodeData>();
 const episodePromiseCache = new Map<string, Promise<EpisodeData>>();
 
-const STATIC_EPISODES_FALLBACK: EpisodesListItem[] = (staticEpisodes as Array<{
-  id: string;
-  title: string;
-}>).map(ep => ({
-  id: ep.id,
-  title: ep.title,
-}));
-
 const STATIC_RAW_EPISODES: StaticEpisodeWithCards[] = [
   ep1Json as StaticEpisodeWithCards,
   ep2Json as StaticEpisodeWithCards,
@@ -69,6 +61,16 @@ const SPECIAL_EPISODES: EpisodesListItem[] = [
   { id: 'favorites', title: '⭐ Избранное' },
   { id: 'all', title: 'Все уроки' },
 ];
+
+const STATIC_EPISODES_FALLBACK: EpisodesListItem[] = ensureSpecialEpisodes(
+  (staticEpisodes as Array<{
+    id: string;
+    title: string;
+  }>).map(ep => ({
+    id: ep.id,
+    title: ep.title,
+  })),
+);
 
 function ensureSpecialEpisodes(episodes: EpisodesListItem[]): EpisodesListItem[] {
   const byId = new Map<string, EpisodesListItem>();

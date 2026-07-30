@@ -3,14 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import Script from 'next/script';
-
-const GA_STORAGE_EXCLUDE_KEY = 'deda_exclude_from_analytics';
-
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
-}
+import { analyticsAllowed } from '@/lib/analytics';
 
 export default function GoogleAnalytics() {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
@@ -21,7 +14,7 @@ export default function GoogleAnalytics() {
   useEffect(() => {
     if (!gaId) return;
     if (typeof window === 'undefined') return;
-    if (window.localStorage.getItem(GA_STORAGE_EXCLUDE_KEY) === '1') return;
+    if (!analyticsAllowed()) return;
 
     const query = searchParams?.toString();
     const pagePath = query ? `${pathname}?${query}` : pathname;

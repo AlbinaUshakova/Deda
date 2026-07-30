@@ -318,6 +318,10 @@ function listEpisodeIdsFromFiles(): string[] {
     );
 }
 
+export async function listRoutableEpisodeIds(): Promise<string[]> {
+  return [...listEpisodeIdsFromFiles(), 'favorites', 'all'];
+}
+
 /**
  * Возвращает только "новые" грузинские буквы для каждого эпизода
  * (по сравнению с предыдущими).
