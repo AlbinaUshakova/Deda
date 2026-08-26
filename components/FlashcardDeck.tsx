@@ -23,6 +23,7 @@ type Card = {
 };
 
 const LS_FAV = 'deda_fav_ge';
+const LS_FIRST_LESSON_HINT = 'deda_ep1_flip_hint_seen';
 // конфиг для тем (подписи и описания)
 const TOPIC_CONFIG: Record<string, { label: string; description: string }> = {
   location_movement: {
@@ -164,6 +165,18 @@ export default function FlashcardDeck({
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [shuffled, setShuffled] = useState(false);
   const [showFlipHint, setShowFlipHint] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || episodeId !== 'ep1') return;
+    try {
+      if (!localStorage.getItem(LS_FIRST_LESSON_HINT)) {
+        setShowFlipHint(true);
+      }
+    } catch {
+      setShowFlipHint(true);
+    }
+  }, [episodeId]);
+
   const [brokenImages, setBrokenImages] = useState<Record<string, true>>({});
   const [imageLoadState, setImageLoadState] = useState<Record<string, 'loaded' | 'error'>>({});
 
@@ -597,7 +610,11 @@ export default function FlashcardDeck({
 
   const dismissFlipHint = useCallback(() => {
     setShowFlipHint(false);
-  }, []);
+    if (typeof window === 'undefined' || episodeId !== 'ep1') return;
+    try {
+      localStorage.setItem(LS_FIRST_LESSON_HINT, '1');
+    } catch { }
+  }, [episodeId]);
 
   return (
     <div className="flashcard-screen-root relative w-full min-w-0">
@@ -953,7 +970,7 @@ export default function FlashcardDeck({
         {showFlipHint && hasCard && (
           <div className="ui-surface-card mt-3 flex w-full max-w-[420px] items-center justify-between gap-3 px-3.5 py-3 text-left text-[11px] text-[var(--text-secondary)] [@media(max-width:640px)]:mt-2.5 [@media(max-width:640px)]:flex-col [@media(max-width:640px)]:items-stretch [@media(max-width:640px)]:gap-2">
             <span className="leading-relaxed">
-              Сначала прочитай слово. Если сложно, используй `Aa` или алфавит. Чтобы узнать перевод, нажми на карточку.
+              Попробуй прочитать слово. Нажми на карточку, чтобы проверить себя. `Aa` показывает произношение, `☆` сохраняет слово, а `💡` открывает подсказку.
             </span>
             <button
               type="button"
