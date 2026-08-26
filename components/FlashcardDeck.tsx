@@ -587,7 +587,7 @@ export default function FlashcardDeck({
   const shuffleControl =
     'ui-surface-card h-[clamp(32px,9vw,44px)] w-[clamp(32px,9vw,44px)] rounded-full border-0 bg-transparent text-current opacity-100 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.97] flex items-center justify-center text-[clamp(20px,5.1vw,31px)] font-light leading-none';
   const navLikeMiniControl =
-    'ui-ghost-icon inline-flex items-center justify-center border-0 bg-transparent text-[var(--text-primary)] shadow-none transition-all duration-200 active:scale-[0.98]';
+    'ui-ghost-icon inline-flex items-center justify-center border-0 bg-transparent text-[var(--text-primary)] shadow-none transition-all duration-200 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
   const speedOptions = [
     { value: 1500, label: '1.5x' },
     { value: 2500, label: '2.5x' },
@@ -748,7 +748,7 @@ export default function FlashcardDeck({
           )}
 
           <div
-            className={`flashcard-main-card group relative z-10 mx-auto cursor-pointer rounded-[30px] ${
+            className={`flashcard-main-card group relative z-10 mx-auto cursor-pointer rounded-[30px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${
               flipped ? 'flashcard-main-card--flipped' : ''
             }`}
             onClick={() => {
@@ -761,6 +761,12 @@ export default function FlashcardDeck({
             }}
             role="button"
             tabIndex={0}
+            aria-pressed={flipped}
+            aria-label={
+              flipped
+                ? 'Показан перевод. Нажми, чтобы вернуться к слову.'
+                : 'Карточка со словом. Нажми, чтобы увидеть перевод.'
+            }
             onKeyDown={e => {
               if (e.key === ' ' || e.key === 'Enter') {
                 e.preventDefault();
@@ -830,6 +836,7 @@ export default function FlashcardDeck({
                   setRevealCount(0);
                 }}
                 title="Показать перевод"
+                aria-label={revealCount > 0 ? `Подсказка: ${hintText}` : 'Открыть подсказку к переводу'}
                 aria-pressed={revealCount > 0}
               >
                 <span className="text-[13px] leading-none">💡</span>
@@ -849,6 +856,7 @@ export default function FlashcardDeck({
                     setShowFlipHint(v => !v);
                   }}
                   title="Как пользоваться"
+                  aria-label={showFlipHint ? 'Скрыть инструкцию по карточке' : 'Показать инструкцию по карточке'}
                   aria-pressed={showFlipHint}
                 >
                   ?
@@ -860,6 +868,7 @@ export default function FlashcardDeck({
                     toggleFav(card.ge_text);
                   }}
                   title={isFav ? 'Убрать из избранного' : 'В избранное'}
+                  aria-label={isFav ? 'Убрать слово из избранного' : 'Добавить слово в избранное'}
                   aria-pressed={isFav}
                 >
                   {isFav ? '⭐' : '☆'}
@@ -871,6 +880,7 @@ export default function FlashcardDeck({
                     setShowTranslit(v => !v);
                   }}
                   title="Показать чтение"
+                  aria-label={showTranslit ? 'Скрыть произношение слова' : 'Показать произношение слова'}
                   aria-pressed={showTranslit}
                 >
                   Aa
@@ -970,7 +980,7 @@ export default function FlashcardDeck({
         {showFlipHint && hasCard && (
           <div className="ui-surface-card mt-3 flex w-full max-w-[420px] items-center justify-between gap-3 px-3.5 py-3 text-left text-[11px] text-[var(--text-secondary)] [@media(max-width:640px)]:mt-2.5 [@media(max-width:640px)]:flex-col [@media(max-width:640px)]:items-stretch [@media(max-width:640px)]:gap-2">
             <span className="leading-relaxed">
-              Попробуй прочитать слово. Нажми на карточку, чтобы проверить себя. `Aa` показывает произношение, `☆` сохраняет слово, а `💡` открывает подсказку.
+              Попробуй прочитать слово. Нажми на карточку, чтобы проверить себя. <strong>Aa</strong> показывает произношение, <strong>☆</strong> сохраняет слово, а <strong>💡</strong> открывает подсказку.
             </span>
             <button
               type="button"
