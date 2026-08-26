@@ -150,9 +150,6 @@ export default function HomePage() {
   const alphabetUserToggledRef = useRef(false);
   const lockedTooltipTimerRef = useRef<number | null>(null);
   const recommendedLessonRef = useRef<HTMLAnchorElement | null>(null);
-  const lessonsCarouselRef = useRef<HTMLDivElement | null>(null);
-  const [canScrollLessonsBack, setCanScrollLessonsBack] = useState(false);
-  const [canScrollLessonsForward, setCanScrollLessonsForward] = useState(false);
   const mobileRecommendedScrolledRef = useRef(false);
 
   useEffect(() => {
@@ -541,34 +538,6 @@ export default function HomePage() {
     mobileRecommendedScrolledRef.current = true;
   }, [recommendedEpId, eps.length, progress]);
 
-  useEffect(() => {
-    const carousel = lessonsCarouselRef.current;
-    if (!carousel) return;
-
-    const updateCarouselControls = () => {
-      const maxScrollLeft = carousel.scrollWidth - carousel.clientWidth;
-      setCanScrollLessonsBack(carousel.scrollLeft > 4);
-      setCanScrollLessonsForward(carousel.scrollLeft < maxScrollLeft - 4);
-    };
-
-    updateCarouselControls();
-    carousel.addEventListener('scroll', updateCarouselControls, { passive: true });
-    window.addEventListener('resize', updateCarouselControls);
-    return () => {
-      carousel.removeEventListener('scroll', updateCarouselControls);
-      window.removeEventListener('resize', updateCarouselControls);
-    };
-  }, [episodesLoading, normalEpisodes.length]);
-
-  const scrollLessons = (direction: -1 | 1) => {
-    const carousel = lessonsCarouselRef.current;
-    if (!carousel) return;
-    const firstCard = carousel.querySelector<HTMLElement>('[data-lesson-slide]');
-    const gap = 20;
-    const distance = firstCard ? firstCard.offsetWidth + gap : carousel.clientWidth * 0.85;
-    carousel.scrollBy({ left: direction * distance, behavior: 'smooth' });
-  };
-
   return (
     <main
       className="min-h-screen min-h-[100dvh] [@media(max-width:700px)]:min-h-[auto] bg-[var(--app-bg)] px-[clamp(20px,4.8vw,36px)] [@media(max-width:900px)]:px-[clamp(28px,8vw,44px)] [@media(max-width:700px)]:px-[clamp(24px,9vw,40px)] pt-3 pb-1 [@media(max-width:700px)]:pb-0 min-[1920px]:pt-6 min-[1920px]:pb-2 [@media(max-height:980px)]:pt-2 [@media(max-height:980px)]:pb-1 relative overflow-x-hidden flex flex-col"
@@ -749,38 +718,19 @@ export default function HomePage() {
                     : `${completedLessonsCount} из ${normalEpisodes.length} завершено, ${unlockedLessonsCount} уже открыто.`}
                 </div>
               </div>
-              {!episodesLoading && normalEpisodes.length > 0 && (
-                <div className="flex items-center gap-2 [@media(max-width:700px)]:hidden" aria-label="Навигация по урокам">
-                  <button
-                    type="button"
-                    onClick={() => scrollLessons(-1)}
-                    disabled={!canScrollLessonsBack}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--surface-raised)] text-xl text-[var(--text-primary)] shadow-sm transition hover:-translate-y-px hover:shadow-md disabled:pointer-events-none disabled:opacity-35 focus-visible:outline focus-visible:outline-3 focus-visible:outline-[var(--menu-focus)] focus-visible:outline-offset-2"
-                    aria-label="Предыдущие уроки"
-                  >
-                    ‹
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollLessons(1)}
-                    disabled={!canScrollLessonsForward}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--surface-raised)] text-xl text-[var(--text-primary)] shadow-sm transition hover:-translate-y-px hover:shadow-md disabled:pointer-events-none disabled:opacity-35 focus-visible:outline focus-visible:outline-3 focus-visible:outline-[var(--menu-focus)] focus-visible:outline-offset-2"
-                    aria-label="Следующие уроки"
-                  >
-                    ›
-                  </button>
-                </div>
-              )}
             </div>
-            <div
-              ref={lessonsCarouselRef}
-              className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [@media(max-width:700px)]:-mx-[clamp(24px,9vw,40px)] [@media(max-width:700px)]:gap-3 [@media(max-width:700px)]:px-[clamp(24px,9vw,40px)]"
-              aria-label="Карусель уроков"
-            >
+            <div className="grid grid-cols-3 [@media(max-width:700px)]:grid-cols-2 [@media(max-width:520px)]:grid-cols-1 gap-x-[clamp(10px,1.35vw,20px)] [@media(max-width:700px)]:gap-x-3 gap-y-[clamp(8px,1vw,15px)] [@media(max-width:700px)]:gap-y-4 [@media(max-height:980px)]:gap-y-3 justify-center">
+              <div className="hidden w-full aspect-[2/1] [@media(max-width:560px)]:aspect-[2.1/0.92] items-end justify-center">
+                <img
+                  src="/images/deda-cat.png"
+                  alt="Deda cat"
+                  className="h-[72%] w-auto max-w-[92px] shrink-0 object-contain translate-y-[12px]"
+                />
+              </div>
               {episodesLoading && Array.from({ length: 3 }).map((_, index) => (
                 <div
                   key={`lesson-skeleton-${index}`}
-                  className="h-[150px] w-[calc((100%-40px)/3)] min-w-[calc((100%-40px)/3)] animate-pulse rounded-[24px] bg-[var(--button-hover)] [@media(max-width:700px)]:w-[82vw] [@media(max-width:700px)]:min-w-[min(82vw,296px)]"
+                  className="h-[150px] w-full animate-pulse rounded-[24px] bg-[var(--button-hover)] [@media(max-width:700px)]:mx-auto [@media(max-width:700px)]:max-w-[296px]"
                   aria-hidden="true"
                 />
               ))}
@@ -796,8 +746,7 @@ export default function HomePage() {
                 return (
                   <div
                     key={ep.id}
-                    data-lesson-slide
-                    className="relative w-[calc((100%-40px)/3)] min-w-[calc((100%-40px)/3)] snap-start [@media(max-width:700px)]:w-[82vw] [@media(max-width:700px)]:min-w-[min(82vw,296px)]"
+                    className="relative w-full min-w-0 [@media(max-width:700px)]:mx-auto [@media(max-width:700px)]:max-w-[296px]"
                   >
                     <Link href={`/study/${ep.id}`} legacyBehavior>
                       <a
@@ -916,8 +865,12 @@ export default function HomePage() {
                     </Link>
                     {status === 'locked' && lockedLessonTooltipEpId === ep.id && (
                       <div
-                        className="locked-lesson-tooltip pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 text-center"
+                        className="locked-lesson-tooltip pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-40 -translate-y-1/2 text-center"
                       >
+                        <span
+                          aria-hidden="true"
+                          className="locked-lesson-tooltip-arrow absolute left-0 top-1/2 h-0 w-0 -translate-x-[5px] -translate-y-1/2 border-t-[5px] border-b-[5px] border-r-[5px] border-t-transparent border-b-transparent"
+                        />
                         <span>
                           Наберите <span className="font-semibold text-[var(--progress-current)]">1 очко</span>
                           <br />
