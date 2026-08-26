@@ -928,7 +928,7 @@ export default function LandingPage() {
         <div className="landing-hero-grid grid grid-cols-1 md:grid-cols-[minmax(0,1.08fr)_minmax(250px,0.92fr)]">
           <div className="landing-copy max-w-none md:col-start-1 md:row-start-1">
             <span className="landing-eyebrow">
-              Грузинский алфавит и чтение
+              Грузинский алфавит
             </span>
             <h1 className="landing-title mt-5 max-w-[620px] text-[clamp(30px,5vw,56px)] font-semibold leading-[1.03] tracking-[-0.03em]">
               Учимся читать
@@ -936,7 +936,7 @@ export default function LandingPage() {
               по-грузински играя
             </h1>
             <p className="landing-subtitle mt-5 text-[clamp(16px,2vw,21px)] leading-[1.45] text-[var(--text-secondary)]">
-              Начни с 7 букв, читай первые слова и закрепляй их в игре.
+              Первые 7 букв, первые слова и короткая игра для закрепления.
             </p>
             <div className="landing-cta-row mt-4">
               <Image
