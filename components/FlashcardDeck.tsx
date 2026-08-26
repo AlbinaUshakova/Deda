@@ -1087,15 +1087,15 @@ export default function FlashcardDeck({
         {total > 0 && cardsRemaining === 0 && (
           <div className="ui-surface-card mt-5 w-full max-w-[440px] overflow-hidden border border-[color-mix(in_srgb,var(--accent)_12%,rgba(148,163,184,0.24))] bg-[linear-gradient(180deg,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.62)_100%)] px-4 py-4 text-center shadow-[0_20px_44px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-[18px] [@media(max-width:640px)]:mt-4 [@media(max-width:640px)]:px-3.5">
             <div className="mx-auto inline-flex rounded-full border border-[color-mix(in_srgb,var(--accent)_16%,rgba(148,163,184,0.18))] bg-[color-mix(in_srgb,var(--accent)_8%,white_92%)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]">
-              Сессия завершена
+              Урок завершён
             </div>
             <div className="mt-3 text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-              Карточки просмотрены
+              Все карточки просмотрены
             </div>
             <div className="mx-auto mt-2 max-w-[280px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
               {nextStudyHref
-                ? 'Сделай еще шаг, и чтение станет проще.'
-                : 'Повтори сейчас, чтобы запомнилось лучше.'}
+                ? 'Можно закрепить слова в игре, повторить карточки или перейти дальше.'
+                : 'Можно закрепить слова в игре или повторить карточки в удобном темпе.'}
             </div>
             <div className="mt-4 grid w-full gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(132px,1fr))]">
               <button
@@ -1109,7 +1109,7 @@ export default function FlashcardDeck({
                 }}
                 className="inline-flex min-h-[40px] min-w-[142px] items-center justify-center rounded-full border border-[rgba(148,163,184,0.2)] bg-white/68 px-4 text-xs font-semibold text-[var(--text-primary)] shadow-[0_10px_24px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/82"
               >
-                Сначала
+                Повторить карточки
               </button>
               {nextStudyHref && (
                 <Link
@@ -1138,6 +1138,12 @@ export default function FlashcardDeck({
                 </Link>
               )}
             </div>
+            <Link
+              href="/lessons"
+              className="mt-3 inline-flex min-h-[36px] items-center justify-center px-3 text-xs font-medium text-[var(--text-secondary)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:decoration-current"
+            >
+              Вернуться к урокам
+            </Link>
           </div>
         )}
       </div>
