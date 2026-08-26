@@ -964,6 +964,9 @@ export default function LandingPage() {
               <li className="landing-metric"><b>9</b> уроков чтения</li>
               <li className="landing-metric"><b>со звуком</b> каждой буквы</li>
             </ul>
+            <p className="mt-4 max-w-[610px] text-[15px] leading-6 text-[var(--text-secondary)]">
+              После 9 уроков ты узнаешь все 33 буквы и сможешь читать простые грузинские слова.
+            </p>
           </div>
 
           <div className="relative mt-12 w-full max-w-[458px] md:col-start-2 md:row-span-2 md:row-start-1 md:mt-8 md:-ml-[52px] md:justify-self-start lg:-ml-[64px] lg:max-w-[540px]">
