@@ -951,7 +951,7 @@ export default function LandingPage() {
                 href="/lessons"
                 className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[18px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90"
               >
-                Начать читать
+                Начать первый урок
               </a>
             </div>
             <ul className="landing-metrics">
