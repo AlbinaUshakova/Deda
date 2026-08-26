@@ -755,7 +755,7 @@ export default function HomePage() {
                     type="button"
                     onClick={() => scrollLessons(-1)}
                     disabled={!canScrollLessonsBack}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--surface)] text-xl text-[var(--text-primary)] shadow-sm transition hover:-translate-y-px hover:shadow-md disabled:pointer-events-none disabled:opacity-35 focus-visible:outline focus-visible:outline-3 focus-visible:outline-[var(--menu-focus)] focus-visible:outline-offset-2"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--surface-raised)] text-xl text-[var(--text-primary)] shadow-sm transition hover:-translate-y-px hover:shadow-md disabled:pointer-events-none disabled:opacity-35 focus-visible:outline focus-visible:outline-3 focus-visible:outline-[var(--menu-focus)] focus-visible:outline-offset-2"
                     aria-label="Предыдущие уроки"
                   >
                     ‹
@@ -764,7 +764,7 @@ export default function HomePage() {
                     type="button"
                     onClick={() => scrollLessons(1)}
                     disabled={!canScrollLessonsForward}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--surface)] text-xl text-[var(--text-primary)] shadow-sm transition hover:-translate-y-px hover:shadow-md disabled:pointer-events-none disabled:opacity-35 focus-visible:outline focus-visible:outline-3 focus-visible:outline-[var(--menu-focus)] focus-visible:outline-offset-2"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--surface-raised)] text-xl text-[var(--text-primary)] shadow-sm transition hover:-translate-y-px hover:shadow-md disabled:pointer-events-none disabled:opacity-35 focus-visible:outline focus-visible:outline-3 focus-visible:outline-[var(--menu-focus)] focus-visible:outline-offset-2"
                     aria-label="Следующие уроки"
                   >
                     ›
@@ -916,12 +916,8 @@ export default function HomePage() {
                     </Link>
                     {status === 'locked' && lockedLessonTooltipEpId === ep.id && (
                       <div
-                        className="locked-lesson-tooltip pointer-events-none absolute left-[calc(100%+10px)] top-1/2 z-40 -translate-y-1/2 text-center"
+                        className="locked-lesson-tooltip pointer-events-none absolute left-1/2 top-1/2 z-40 -translate-x-1/2 -translate-y-1/2 text-center"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="locked-lesson-tooltip-arrow absolute left-0 top-1/2 h-0 w-0 -translate-x-[5px] -translate-y-1/2 border-t-[5px] border-b-[5px] border-r-[5px] border-t-transparent border-b-transparent"
-                        />
                         <span>
                           Наберите <span className="font-semibold text-[var(--progress-current)]">1 очко</span>
                           <br />
