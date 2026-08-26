@@ -1098,6 +1098,19 @@ export default function FlashcardDeck({
                 : 'Можно закрепить слова в игре или повторить карточки в удобном темпе.'}
             </div>
             <div className="mt-4 grid w-full gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(132px,1fr))]">
+              {playHref && (
+                <Link
+                  href={playHref}
+                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#fb923c_0%,#f97316_100%)] px-4 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(249,115,22,0.24)] transition-all duration-200 hover:-translate-y-[1px] hover:brightness-[1.03]"
+                  onClick={() =>
+                    trackEvent('start_play_click', {
+                      episode_id: episodeId ?? null,
+                      source: 'study_complete',
+                    })}
+                >
+                  Перейти в игру
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1122,19 +1135,6 @@ export default function FlashcardDeck({
                     })}
                 >
                   {nextStudyLabel ?? 'Следующий урок'}
-                </Link>
-              )}
-              {playHref && (
-                <Link
-                  href={playHref}
-                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#fb923c_0%,#f97316_100%)] px-4 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(249,115,22,0.24)] transition-all duration-200 hover:-translate-y-[1px] hover:brightness-[1.03]"
-                  onClick={() =>
-                    trackEvent('start_play_click', {
-                      episode_id: episodeId ?? null,
-                      source: 'study_complete',
-                    })}
-                >
-                  Перейти в игру
                 </Link>
               )}
             </div>
