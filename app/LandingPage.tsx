@@ -12,24 +12,24 @@ const lightInterfaceSlots: Array<{
   objectLeft?: boolean;
 }> = [
   {
-    title: 'Скрин 7',
-    description: 'Новый экран',
+    title: 'Послушай новые буквы',
+    description: 'Знакомься с буквами постепенно и слушай их звучание',
     src: '/landing/deda-light-screen-panel.png',
   },
   {
-    title: 'Светлая карточка',
-    description: 'Светлый экран карточек',
+    title: 'Прочитай первые слова',
+    description: 'Тренируй чтение только на уже знакомых буквах',
     src: '/landing/deda-light-card-batumi.png',
     objectLeft: true,
   },
   {
-    title: 'Светлая игра — перевод',
-    description: 'Светлый экран игры с показанным переводом',
+    title: 'Проверь себя',
+    description: 'Вспомни значение слова и сразу увидь правильный ответ',
     src: '/landing/deda-mar19-screen-6.png',
   },
   {
-    title: 'Светлая игра — фигуры',
-    description: 'Светлый экран игры с фигурами на поле',
+    title: 'Закрепи в игре',
+    description: 'Повторяй слова в короткой игровой практике',
     src: '/landing/deda-mar19-screen-7.png',
   },
 ];
@@ -43,24 +43,24 @@ const darkInterfaceSlots: Array<{
   objectLeft?: boolean;
 }> = [
   {
-    title: 'Тёмные уроки 1',
-    description: 'Тёмный экран уроков',
+    title: 'Послушай новые буквы',
+    description: 'Знакомься с буквами постепенно и слушай их звучание',
     src: '/landing/deda-dark-screen-panel-2.png',
   },
   {
-    title: 'Тёмная карточка',
-    description: 'Тёмный экран карточек',
+    title: 'Прочитай первые слова',
+    description: 'Тренируй чтение только на уже знакомых буквах',
     src: '/landing/deda-mar19-screen-2.png',
     objectLeft: true,
   },
   {
-    title: 'Тёмная игра — перевод',
-    description: 'Тёмный экран игры с показанным переводом',
+    title: 'Проверь себя',
+    description: 'Вспомни значение слова и сразу увидь правильный ответ',
     src: '/landing/deda-mar19-screen-3.png',
   },
   {
-    title: 'Тёмная игра — фигуры',
-    description: 'Тёмный экран игры с фигурами на поле',
+    title: 'Закрепи в игре',
+    description: 'Повторяй слова в короткой игровой практике',
     src: '/landing/deda-mar19-screen-4.png',
   },
 ];
@@ -1006,6 +1006,12 @@ export default function LandingPage() {
                 decoding="async"
                 className={`landing-screen-media${slot.mobileContain ? ' landing-screen-media--contain-mobile' : ''}${slot.objectLeft ? ' landing-screen-media--left' : ''}`}
               />
+              <div className="border-t border-slate-200/70 bg-[var(--surface-card)] px-4 py-3">
+                <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{slot.title}</h3>
+                <p className="mt-1 max-w-[360px] text-[12px] leading-5 text-[var(--text-secondary)]">
+                  {slot.description}
+                </p>
+              </div>
             </div>
           ))}
         </div>
@@ -1025,6 +1031,12 @@ export default function LandingPage() {
                 decoding="async"
                 className={`landing-screen-media${slot.mobileContain ? ' landing-screen-media--contain-mobile' : ''}${slot.objectLeft ? ' landing-screen-media--left' : ''}`}
               />
+              <div className="border-t border-slate-200/70 bg-[var(--surface-card)] px-4 py-3">
+                <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{slot.title}</h3>
+                <p className="mt-1 max-w-[360px] text-[12px] leading-5 text-[var(--text-secondary)]">
+                  {slot.description}
+                </p>
+              </div>
             </div>
           ))}
         </div>
