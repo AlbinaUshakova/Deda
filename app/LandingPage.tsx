@@ -947,12 +947,17 @@ export default function LandingPage() {
                 priority
                 className="landing-cta-cat h-auto w-[96px] shrink-0 object-contain drop-shadow-[0_8px_18px_rgba(15,23,42,0.08)] sm:w-[108px] lg:w-[122px]"
               />
-              <a
-                href="/lessons"
-                className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[18px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                Начать первый урок
-              </a>
+              <div className="flex flex-col items-center gap-2">
+                <a
+                  href="/lessons"
+                  className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[18px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  Начать первый урок
+                </a>
+                <p className="text-center text-[13px] text-[var(--text-secondary)]">
+                  8 минут · бесплатно · без регистрации
+                </p>
+              </div>
             </div>
             <ul className="landing-metrics">
               <li className="landing-metric"><b>33</b> буквы алфавита</li>
