@@ -12,24 +12,24 @@ const lightInterfaceSlots: Array<{
   objectLeft?: boolean;
 }> = [
   {
-    title: 'Скрин 7',
-    description: 'Новый экран',
+    title: 'Послушай новые буквы',
+    description: 'Знакомься с буквами постепенно и слушай их звучание',
     src: '/landing/deda-light-screen-panel.png',
   },
   {
-    title: 'Светлая карточка',
-    description: 'Светлый экран карточек',
+    title: 'Прочитай первые слова',
+    description: 'Тренируй чтение только на уже знакомых буквах',
     src: '/landing/deda-light-card-batumi.png',
     objectLeft: true,
   },
   {
-    title: 'Светлая игра — перевод',
-    description: 'Светлый экран игры с показанным переводом',
+    title: 'Читай слова и запоминай их значение',
+    description: 'Переворачивай карточку, чтобы увидеть перевод',
     src: '/landing/deda-mar19-screen-6.png',
   },
   {
-    title: 'Светлая игра — фигуры',
-    description: 'Светлый экран игры с фигурами на поле',
+    title: 'Тренируй чтение играя',
+    description: 'Повторяй слова в короткой игровой практике',
     src: '/landing/deda-mar19-screen-7.png',
   },
 ];
@@ -43,24 +43,24 @@ const darkInterfaceSlots: Array<{
   objectLeft?: boolean;
 }> = [
   {
-    title: 'Тёмные уроки 1',
-    description: 'Тёмный экран уроков',
+    title: 'Послушай новые буквы',
+    description: 'Знакомься с буквами постепенно и слушай их звучание',
     src: '/landing/deda-dark-screen-panel-2.png',
   },
   {
-    title: 'Тёмная карточка',
-    description: 'Тёмный экран карточек',
+    title: 'Прочитай первые слова',
+    description: 'Тренируй чтение только на уже знакомых буквах',
     src: '/landing/deda-mar19-screen-2.png',
     objectLeft: true,
   },
   {
-    title: 'Тёмная игра — перевод',
-    description: 'Тёмный экран игры с показанным переводом',
+    title: 'Читай слова и запоминай их значение',
+    description: 'Переворачивай карточку, чтобы увидеть перевод',
     src: '/landing/deda-mar19-screen-3.png',
   },
   {
-    title: 'Тёмная игра — фигуры',
-    description: 'Тёмный экран игры с фигурами на поле',
+    title: 'Тренируй чтение играя',
+    description: 'Повторяй слова в короткой игровой практике',
     src: '/landing/deda-mar19-screen-4.png',
   },
 ];
@@ -928,7 +928,7 @@ export default function LandingPage() {
         <div className="landing-hero-grid grid grid-cols-1 md:grid-cols-[minmax(0,1.08fr)_minmax(250px,0.92fr)]">
           <div className="landing-copy max-w-none md:col-start-1 md:row-start-1">
             <span className="landing-eyebrow">
-              Грузинский алфавит и чтение
+              Грузинский алфавит
             </span>
             <h1 className="landing-title mt-5 max-w-[620px] text-[clamp(30px,5vw,56px)] font-semibold leading-[1.03] tracking-[-0.03em]">
               Учимся читать
@@ -936,7 +936,7 @@ export default function LandingPage() {
               по-грузински играя
             </h1>
             <p className="landing-subtitle mt-5 text-[clamp(16px,2vw,21px)] leading-[1.45] text-[var(--text-secondary)]">
-              Слушай буквы, читай карточки и закрепляй чтение в игре.
+              Начни с 7 букв — и уже сможешь прочитать первые слова по-грузински.
             </p>
             <div className="landing-cta-row mt-4">
               <Image
@@ -947,12 +947,17 @@ export default function LandingPage() {
                 priority
                 className="landing-cta-cat h-auto w-[96px] shrink-0 object-contain drop-shadow-[0_8px_18px_rgba(15,23,42,0.08)] sm:w-[108px] lg:w-[122px]"
               />
-              <a
-                href="/lessons"
-                className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[18px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                Начать читать
-              </a>
+              <div className="flex flex-col items-center gap-2">
+                <a
+                  href="/lessons"
+                  className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[18px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  Начать первый урок
+                </a>
+                <p className="text-center text-[13px] text-[var(--text-secondary)]">
+                  8 минут · бесплатно · без регистрации
+                </p>
+              </div>
             </div>
             <ul className="landing-metrics">
               <li className="landing-metric"><b>33</b> буквы алфавита</li>
@@ -1001,6 +1006,12 @@ export default function LandingPage() {
                 decoding="async"
                 className={`landing-screen-media${slot.mobileContain ? ' landing-screen-media--contain-mobile' : ''}${slot.objectLeft ? ' landing-screen-media--left' : ''}`}
               />
+              <div className="border-t border-slate-200/70 bg-[var(--surface-card)] px-4 py-3">
+                <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{slot.title}</h3>
+                <p className="mt-1 max-w-[360px] text-[12px] leading-5 text-[var(--text-secondary)]">
+                  {slot.description}
+                </p>
+              </div>
             </div>
           ))}
         </div>
@@ -1020,6 +1031,12 @@ export default function LandingPage() {
                 decoding="async"
                 className={`landing-screen-media${slot.mobileContain ? ' landing-screen-media--contain-mobile' : ''}${slot.objectLeft ? ' landing-screen-media--left' : ''}`}
               />
+              <div className="border-t border-slate-200/70 bg-[var(--surface-card)] px-4 py-3">
+                <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">{slot.title}</h3>
+                <p className="mt-1 max-w-[360px] text-[12px] leading-5 text-[var(--text-secondary)]">
+                  {slot.description}
+                </p>
+              </div>
             </div>
           ))}
         </div>

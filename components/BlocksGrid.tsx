@@ -607,7 +607,7 @@ export default function BlocksGrid({
     const prev = prevAnswerStateRef.current;
     if (answerState !== prev) {
       if (answerState === 'correct') triggerCatReaction('😄', undefined, 1400);
-      if (answerState === 'wrong') triggerCatReaction('🥺', undefined, 1600);
+      if (answerState === 'wrong') triggerCatReaction('🤔', undefined, 1600);
       prevAnswerStateRef.current = answerState;
     }
   }, [answerState]);

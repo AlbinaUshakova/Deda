@@ -23,6 +23,7 @@ type Card = {
 };
 
 const LS_FAV = 'deda_fav_ge';
+const LS_FIRST_LESSON_HINT = 'deda_ep1_flip_hint_seen';
 // конфиг для тем (подписи и описания)
 const TOPIC_CONFIG: Record<string, { label: string; description: string }> = {
   location_movement: {
@@ -164,6 +165,18 @@ export default function FlashcardDeck({
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [shuffled, setShuffled] = useState(false);
   const [showFlipHint, setShowFlipHint] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || episodeId !== 'ep1') return;
+    try {
+      if (!localStorage.getItem(LS_FIRST_LESSON_HINT)) {
+        setShowFlipHint(true);
+      }
+    } catch {
+      setShowFlipHint(true);
+    }
+  }, [episodeId]);
+
   const [brokenImages, setBrokenImages] = useState<Record<string, true>>({});
   const [imageLoadState, setImageLoadState] = useState<Record<string, 'loaded' | 'error'>>({});
 
@@ -574,7 +587,7 @@ export default function FlashcardDeck({
   const shuffleControl =
     'ui-surface-card h-[clamp(32px,9vw,44px)] w-[clamp(32px,9vw,44px)] rounded-full border-0 bg-transparent text-current opacity-100 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.97] flex items-center justify-center text-[clamp(20px,5.1vw,31px)] font-light leading-none';
   const navLikeMiniControl =
-    'ui-ghost-icon inline-flex items-center justify-center border-0 bg-transparent text-[var(--text-primary)] shadow-none transition-all duration-200 active:scale-[0.98]';
+    'ui-ghost-icon inline-flex items-center justify-center border-0 bg-transparent text-[var(--text-primary)] shadow-none transition-all duration-200 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
   const speedOptions = [
     { value: 1500, label: '1.5x' },
     { value: 2500, label: '2.5x' },
@@ -597,7 +610,11 @@ export default function FlashcardDeck({
 
   const dismissFlipHint = useCallback(() => {
     setShowFlipHint(false);
-  }, []);
+    if (typeof window === 'undefined' || episodeId !== 'ep1') return;
+    try {
+      localStorage.setItem(LS_FIRST_LESSON_HINT, '1');
+    } catch { }
+  }, [episodeId]);
 
   return (
     <div className="flashcard-screen-root relative w-full min-w-0">
@@ -731,7 +748,7 @@ export default function FlashcardDeck({
           )}
 
           <div
-            className={`flashcard-main-card group relative z-10 mx-auto cursor-pointer rounded-[30px] ${
+            className={`flashcard-main-card group relative z-10 mx-auto cursor-pointer rounded-[30px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] ${
               flipped ? 'flashcard-main-card--flipped' : ''
             }`}
             onClick={() => {
@@ -744,6 +761,12 @@ export default function FlashcardDeck({
             }}
             role="button"
             tabIndex={0}
+            aria-pressed={flipped}
+            aria-label={
+              flipped
+                ? 'Показан перевод. Нажми, чтобы вернуться к слову.'
+                : 'Карточка со словом. Нажми, чтобы увидеть перевод.'
+            }
             onKeyDown={e => {
               if (e.key === ' ' || e.key === 'Enter') {
                 e.preventDefault();
@@ -813,6 +836,7 @@ export default function FlashcardDeck({
                   setRevealCount(0);
                 }}
                 title="Показать перевод"
+                aria-label={revealCount > 0 ? `Подсказка: ${hintText}` : 'Открыть подсказку к переводу'}
                 aria-pressed={revealCount > 0}
               >
                 <span className="text-[13px] leading-none">💡</span>
@@ -832,6 +856,7 @@ export default function FlashcardDeck({
                     setShowFlipHint(v => !v);
                   }}
                   title="Как пользоваться"
+                  aria-label={showFlipHint ? 'Скрыть инструкцию по карточке' : 'Показать инструкцию по карточке'}
                   aria-pressed={showFlipHint}
                 >
                   ?
@@ -843,6 +868,7 @@ export default function FlashcardDeck({
                     toggleFav(card.ge_text);
                   }}
                   title={isFav ? 'Убрать из избранного' : 'В избранное'}
+                  aria-label={isFav ? 'Убрать слово из избранного' : 'Добавить слово в избранное'}
                   aria-pressed={isFav}
                 >
                   {isFav ? '⭐' : '☆'}
@@ -854,6 +880,7 @@ export default function FlashcardDeck({
                     setShowTranslit(v => !v);
                   }}
                   title="Показать чтение"
+                  aria-label={showTranslit ? 'Скрыть произношение слова' : 'Показать произношение слова'}
                   aria-pressed={showTranslit}
                 >
                   Aa
@@ -953,7 +980,7 @@ export default function FlashcardDeck({
         {showFlipHint && hasCard && (
           <div className="ui-surface-card mt-3 flex w-full max-w-[420px] items-center justify-between gap-3 px-3.5 py-3 text-left text-[11px] text-[var(--text-secondary)] [@media(max-width:640px)]:mt-2.5 [@media(max-width:640px)]:flex-col [@media(max-width:640px)]:items-stretch [@media(max-width:640px)]:gap-2">
             <span className="leading-relaxed">
-              Сначала прочитай слово. Если сложно, используй `Aa` или алфавит. Чтобы узнать перевод, нажми на карточку.
+              Попробуй прочитать слово. Нажми на карточку, чтобы проверить себя. <strong>Aa</strong> показывает произношение, <strong>☆</strong> сохраняет слово, а <strong>💡</strong> открывает подсказку.
             </span>
             <button
               type="button"
@@ -1060,17 +1087,30 @@ export default function FlashcardDeck({
         {total > 0 && cardsRemaining === 0 && (
           <div className="ui-surface-card mt-5 w-full max-w-[440px] overflow-hidden border border-[color-mix(in_srgb,var(--accent)_12%,rgba(148,163,184,0.24))] bg-[linear-gradient(180deg,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.62)_100%)] px-4 py-4 text-center shadow-[0_20px_44px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-[18px] [@media(max-width:640px)]:mt-4 [@media(max-width:640px)]:px-3.5">
             <div className="mx-auto inline-flex rounded-full border border-[color-mix(in_srgb,var(--accent)_16%,rgba(148,163,184,0.18))] bg-[color-mix(in_srgb,var(--accent)_8%,white_92%)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]">
-              Сессия завершена
+              Урок завершён
             </div>
             <div className="mt-3 text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-              Карточки просмотрены
+              Все карточки просмотрены
             </div>
             <div className="mx-auto mt-2 max-w-[280px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
               {nextStudyHref
-                ? 'Сделай еще шаг, и чтение станет проще.'
-                : 'Повтори сейчас, чтобы запомнилось лучше.'}
+                ? 'Можно закрепить слова в игре, повторить карточки или перейти дальше.'
+                : 'Можно закрепить слова в игре или повторить карточки в удобном темпе.'}
             </div>
             <div className="mt-4 grid w-full gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(132px,1fr))]">
+              {playHref && (
+                <Link
+                  href={playHref}
+                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#fb923c_0%,#f97316_100%)] px-4 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(249,115,22,0.24)] transition-all duration-200 hover:-translate-y-[1px] hover:brightness-[1.03]"
+                  onClick={() =>
+                    trackEvent('start_play_click', {
+                      episode_id: episodeId ?? null,
+                      source: 'study_complete',
+                    })}
+                >
+                  Перейти в игру
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -1082,7 +1122,7 @@ export default function FlashcardDeck({
                 }}
                 className="inline-flex min-h-[40px] min-w-[142px] items-center justify-center rounded-full border border-[rgba(148,163,184,0.2)] bg-white/68 px-4 text-xs font-semibold text-[var(--text-primary)] shadow-[0_10px_24px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/82"
               >
-                Сначала
+                Повторить карточки
               </button>
               {nextStudyHref && (
                 <Link
@@ -1097,20 +1137,13 @@ export default function FlashcardDeck({
                   {nextStudyLabel ?? 'Следующий урок'}
                 </Link>
               )}
-              {playHref && (
-                <Link
-                  href={playHref}
-                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#fb923c_0%,#f97316_100%)] px-4 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(249,115,22,0.24)] transition-all duration-200 hover:-translate-y-[1px] hover:brightness-[1.03]"
-                  onClick={() =>
-                    trackEvent('start_play_click', {
-                      episode_id: episodeId ?? null,
-                      source: 'study_complete',
-                    })}
-                >
-                  Перейти в игру
-                </Link>
-              )}
             </div>
+            <Link
+              href="/lessons"
+              className="mt-3 inline-flex min-h-[36px] items-center justify-center px-3 text-xs font-medium text-[var(--text-secondary)] underline decoration-transparent underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:decoration-current"
+            >
+              Вернуться к урокам
+            </Link>
           </div>
         )}
       </div>

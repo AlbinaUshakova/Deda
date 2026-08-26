@@ -2527,6 +2527,7 @@ html[data-theme='dark'] .locked-lesson-tooltip-arrow {
     }
 }
 
+
 body {
     background-color: var(--app-bg);
     color: var(--app-text);
