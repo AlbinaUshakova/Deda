@@ -936,7 +936,7 @@ export default function LandingPage() {
               по-грузински играя
             </h1>
             <p className="landing-subtitle mt-5 text-[clamp(16px,2vw,21px)] leading-[1.45] text-[var(--text-secondary)]">
-              Первые 7 букв, первые слова и короткая игра для закрепления.
+              Начни с 7 букв — и уже сможешь прочитать первые слова по-грузински.
             </p>
             <div className="landing-cta-row mt-4">
               <Image
