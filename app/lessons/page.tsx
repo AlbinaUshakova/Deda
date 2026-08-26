@@ -131,6 +131,8 @@ const geLetterAudioMap: Record<string, string> = {
 
 export default function HomePage() {
   const [eps, setEps] = useState<Ep[]>([]);
+  const [episodesLoading, setEpisodesLoading] = useState(true);
+  const [episodesLoadError, setEpisodesLoadError] = useState(false);
   const [viewportWidth, setViewportWidth] = useState<number | null>(null);
   const [showAlphabet, setShowAlphabet] = useState(false);
   const [alphabetOverlapsLessons, setAlphabetOverlapsLessons] = useState(false);
@@ -156,6 +158,10 @@ export default function HomePage() {
       const cachedEpisodes = getEpisodesDataSync();
       setEps(cachedEpisodes.episodes as Ep[]);
       setLettersByEp(cachedEpisodes.lettersByEpisode);
+      const hasCachedEpisodes = cachedEpisodes.episodes.length > 0;
+      if (hasCachedEpisodes) {
+        setEpisodesLoading(false);
+      }
 
       const local = getLocalProgress();
       const localMap: ProgressMap = {};
@@ -182,8 +188,14 @@ export default function HomePage() {
         const { episodes, lettersByEpisode } = await getEpisodesDataCached();
         setEps(episodes as Ep[]);
         setLettersByEp(lettersByEpisode);
+        setEpisodesLoadError(false);
       } catch (e) {
         console.error('Failed to load episodes API, fallback to local storage', e);
+        if (!hasCachedEpisodes) {
+          setEpisodesLoadError(true);
+        }
+      } finally {
+        setEpisodesLoading(false);
       }
 
       // тянем merged-прогресс (локалка+сервер) и мёрджим поверх текущего
@@ -601,7 +613,25 @@ export default function HomePage() {
           <div ref={lessonsWrapRef} className="relative z-[150] mx-auto w-full max-w-[980px] [@media(max-height:980px)]:max-w-[900px]">
             <div className="mb-4 [@media(max-width:700px)]:mb-3">
               <div className="home-recommended-card ui-surface-panel mx-auto w-full max-w-[620px] overflow-hidden px-4 py-4 [@media(max-width:700px)]:max-w-[292px] [@media(max-width:700px)]:px-3 [@media(max-width:700px)]:py-2.5">
-                {recommendedEpisode ? (
+                {episodesLoading ? (
+                  <div className="min-w-0 animate-pulse" aria-live="polite">
+                    <div className="home-recommended-kicker">Сейчас</div>
+                    <div className="mt-3 h-10 w-40 rounded-xl bg-[var(--button-hover)]" />
+                    <div className="mt-3 h-4 w-72 max-w-full rounded-full bg-[var(--button-hover)]" />
+                    <div className="mt-4 h-12 w-44 rounded-full bg-[var(--button-hover)]" />
+                    <span className="sr-only">Загружаем уроки</span>
+                  </div>
+                ) : episodesLoadError && normalEpisodes.length === 0 ? (
+                  <div className="min-w-0" role="status">
+                    <div className="home-recommended-kicker">Уроки</div>
+                    <div className="mt-2 text-[clamp(24px,4vw,36px)] font-semibold leading-tight tracking-[-0.03em] text-[var(--text-primary)]">
+                      Не удалось загрузить уроки
+                    </div>
+                    <div className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)] [@media(max-width:700px)]:text-[13px]">
+                      Проверь соединение и обнови страницу.
+                    </div>
+                  </div>
+                ) : recommendedEpisode ? (
                   <div className="home-recommended-layout grid gap-3">
                     <div className="min-w-0">
                       <div className="home-recommended-kicker">
@@ -683,7 +713,9 @@ export default function HomePage() {
               <div className="min-w-0">
                 <div className="home-section-eyebrow">Уроки</div>
                 <div className="home-section-subtitle mt-1">
-                  {completedLessonsCount} из {normalEpisodes.length} завершено, {unlockedLessonsCount} уже открыто.
+                  {episodesLoading
+                    ? 'Загружаем уроки…'
+                    : `${completedLessonsCount} из ${normalEpisodes.length} завершено, ${unlockedLessonsCount} уже открыто.`}
                 </div>
               </div>
             </div>
@@ -695,7 +727,14 @@ export default function HomePage() {
                   className="h-[72%] w-auto max-w-[92px] shrink-0 object-contain translate-y-[12px]"
                 />
               </div>
-              {normalEpisodes.map((ep, i) => {
+              {episodesLoading && Array.from({ length: 3 }).map((_, index) => (
+                <div
+                  key={`lesson-skeleton-${index}`}
+                  className="h-[150px] w-full animate-pulse rounded-[24px] bg-[var(--button-hover)] [@media(max-width:700px)]:mx-auto [@media(max-width:700px)]:max-w-[296px]"
+                  aria-hidden="true"
+                />
+              ))}
+              {!episodesLoading && normalEpisodes.map((ep, i) => {
                 const best = progress[ep.id] ?? 0;
                 const letters = lettersByEp[ep.id] ?? [];
                 const progressRatio = Math.min(best / lessonTargetScore, 1);
