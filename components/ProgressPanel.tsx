@@ -100,6 +100,9 @@ export default function ProgressPanel({
               style={{ width: `${progressPercent}%` }}
             />
           </div>
+          <p className="pt-0.5 text-[clamp(9px,1.5vw,10px)] leading-relaxed text-[var(--menu-text-muted)]">
+            Прогресс сохраняется в этом браузере автоматически.
+          </p>
         </div>
 
         <div className="mx-auto w-full max-w-full space-y-1.5">
