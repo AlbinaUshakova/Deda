@@ -23,12 +23,12 @@ const lightInterfaceSlots: Array<{
     objectLeft: true,
   },
   {
-    title: 'Проверь себя',
-    description: 'Вспомни значение слова и сразу увидь правильный ответ',
+    title: 'Читай слова и запоминай их значение',
+    description: 'Переворачивай карточку, чтобы увидеть перевод',
     src: '/landing/deda-mar19-screen-6.png',
   },
   {
-    title: 'Закрепи в игре',
+    title: 'Тренируй чтение играя',
     description: 'Повторяй слова в короткой игровой практике',
     src: '/landing/deda-mar19-screen-7.png',
   },
@@ -54,12 +54,12 @@ const darkInterfaceSlots: Array<{
     objectLeft: true,
   },
   {
-    title: 'Проверь себя',
-    description: 'Вспомни значение слова и сразу увидь правильный ответ',
+    title: 'Читай слова и запоминай их значение',
+    description: 'Переворачивай карточку, чтобы увидеть перевод',
     src: '/landing/deda-mar19-screen-3.png',
   },
   {
-    title: 'Закрепи в игре',
+    title: 'Тренируй чтение играя',
     description: 'Повторяй слова в короткой игровой практике',
     src: '/landing/deda-mar19-screen-4.png',
   },
