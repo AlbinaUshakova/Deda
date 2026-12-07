@@ -7,6 +7,7 @@ import { geLetterToHint, type TransliterationMode } from '@/lib/transliteration'
 import { getEpisodesDataCached, getEpisodesDataSync } from '@/lib/clientContentCache';
 import { playLetterAudio } from '@/lib/playLetterAudio';
 import { trackEvent } from '@/lib/analytics';
+import PracticeHome from '@/components/PracticeHome';
 import {
   loadProgressMapCached,
   getLocalProgress,
@@ -528,13 +529,16 @@ export default function HomePage() {
 
   return (
     <main
-      className="min-h-screen min-h-[100dvh] [@media(max-width:700px)]:min-h-[auto] bg-[var(--app-bg)] px-[clamp(20px,4.8vw,36px)] [@media(max-width:900px)]:px-[clamp(28px,8vw,44px)] [@media(max-width:700px)]:px-[clamp(24px,9vw,40px)] pt-3 pb-1 [@media(max-width:700px)]:pb-0 min-[1920px]:pt-6 min-[1920px]:pb-2 [@media(max-height:980px)]:pt-2 [@media(max-height:980px)]:pb-1 relative overflow-x-hidden flex flex-col"
+      className="practice-home-page min-h-screen min-h-[100dvh] [@media(max-width:700px)]:min-h-[auto] bg-[var(--app-bg)] px-[clamp(20px,4.8vw,36px)] [@media(max-width:900px)]:px-[clamp(28px,8vw,44px)] [@media(max-width:700px)]:px-[clamp(24px,9vw,40px)] pt-3 pb-1 [@media(max-width:700px)]:pb-0 min-[1920px]:pt-6 min-[1920px]:pb-2 [@media(max-height:980px)]:pt-2 [@media(max-height:980px)]:pb-1 relative overflow-x-hidden flex flex-col"
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(lessonsJsonLd) }}
       />
       <div className="relative mx-auto w-full flex-1 [@media(max-width:700px)]:flex-none flex flex-col justify-start pb-[clamp(32px,4.5vh,40px)] [@media(max-width:700px)]:pb-3">
+      <PracticeHome />
+      <details className="course-library">
+        <summary>Все уроки, карточки и игра</summary>
       {/* алфавит + сетка эпизодов */}
       <section className="mt-16 [@media(max-width:900px)]:mt-3 [@media(max-width:700px)]:mt-0 min-[1512px]:mt-16 min-[1700px]:mt-20 min-[1700px]:pl-10 min-[2200px]:pl-12 [@media(max-height:980px)]:mt-10">
         <div className="relative mx-auto w-full">
@@ -630,7 +634,7 @@ export default function HomePage() {
                         </Link>
                         <div className="text-[14px] font-medium text-[var(--text-secondary)] [@media(max-width:700px)]:w-full [@media(max-width:700px)]:text-[11px]">
                           {viewportWidth !== null && viewportWidth > 700 ? '≈ 8 мин · ' : ''}
-                          {formatRuCount(recommendedLetters.length, ['новая буква', 'новые буквы', 'новых букв'])} · 9 карточек + игра
+                          {formatRuCount(recommendedLetters.length, ['новая буква', 'новые буквы', 'новых букв'])} · карточки + игра
                         </div>
                       </div>
 
@@ -936,6 +940,7 @@ export default function HomePage() {
         </section>
       )}
 
+      </details>
       </div>
     </main>
   );

@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./practice.css";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import AuthStatus from "@/components/AuthStatus";

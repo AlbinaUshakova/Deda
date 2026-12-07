@@ -8,6 +8,7 @@ import BlocksGrid from './BlocksGrid';
 import { upsertProgress } from '@/lib/supabase';
 import { getSettings } from '@/lib/settings';
 import { trackEvent } from '@/lib/analytics';
+import { buildGameAnswerChoices } from '@/lib/gameAnswerChoices';
 
 type Word = { ge: string; ru: string; audio?: string };
 
@@ -30,6 +31,8 @@ type Mode = 'question' | 'pieces' | 'gameOver';
 type AnswerState = 'idle' | 'wrong' | 'correct';
 type LetterCellState = 'correct' | 'present' | 'absent';
 type TranslationDirection = 'ge-ru' | 'ru-ge';
+type AnswerMode = 'input' | 'choice';
+const ANSWER_MODE_KEY = 'deda_answer_mode_v1';
 const RECENT_WORD_GAP = 4;
 const NUMBER_WORDS_RU: Record<string, number> = {
   'ноль': 0, 'один': 1, 'одна': 1, 'одно': 1, 'два': 2, 'две': 2, 'три': 3, 'четыре': 4, 'пять': 5,
@@ -537,6 +540,8 @@ export default function BlocksGame({
 
   const [question, setQuestion] = useState<Question | null>(null);
   const [answer, setAnswer] = useState('');
+  const [answerMode, setAnswerMode] = useState<AnswerMode>('choice');
+  const [rejectedChoices, setRejectedChoices] = useState<string[]>([]);
   const [error, setError] = useState(false);
   const [answerState, setAnswerState] = useState<AnswerState>('idle');
   const [isAnswerFocused, setIsAnswerFocused] = useState(false);
@@ -564,6 +569,28 @@ export default function BlocksGame({
     () => new Set(),
   );
   const [isNarrowLayout, setIsNarrowLayout] = useState(false);
+
+  useEffect(() => {
+    try { setAnswerMode(window.localStorage.getItem(ANSWER_MODE_KEY) === 'input' ? 'input' : 'choice'); } catch {}
+  }, []);
+
+  useEffect(() => { setRejectedChoices([]); }, [question, direction]);
+
+  const answerChoices = useMemo(() => question
+    ? buildGameAnswerChoices(question, words, direction, isSameAnswer, roundId)
+    : [], [question, words, direction, roundId]);
+  const useChoices = answerMode === 'choice' && answerChoices.length === 4;
+
+  function changeAnswerMode(next: AnswerMode) {
+    if (correctTimeoutRef.current || isRevealing || mode !== 'question') return;
+    setAnswerMode(next);
+    setAnswer(showCorrect && question ? (direction === 'ge-ru' ? question.ru : question.ge) : '');
+    setError(false);
+    setAnswerState('idle');
+    setIsAnswerFocused(false);
+    try { window.localStorage.setItem(ANSWER_MODE_KEY, next); } catch {}
+    trackEvent('change_answer_mode', { episode_id: episodeId ?? null, answer_mode: next });
+  }
 
 
   // рекорд уровня (тот же, что на карте)
@@ -846,22 +873,22 @@ export default function BlocksGame({
     return isSameAnswer(answer, correctAnswer);
   }, [answer, question, direction]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitAnswer = (value: string) => {
     if (mode !== 'question' || !question || hardGameOver) return;
 
     // если уже ждём автопоказ правильного ответа — игнорируем ввод
-    if (isRevealing) return;
+    if (isRevealing || correctTimeoutRef.current) return;
 
     if (showCorrect) {
       gotoNextFromQueue(true);
       return;
     }
 
-    if (!normalizeRu(answer)) return;
+    if (!normalizeRu(value)) return;
 
     const correctAnswer = direction === 'ge-ru' ? question.ru : question.ge;
-    const isCorrect = isSameAnswer(answer, correctAnswer);
+    const isCorrect = isSameAnswer(value, correctAnswer);
+    trackEvent('submit_game_answer', { episode_id: episodeId ?? null, answer_mode: useChoices ? 'choice' : 'input', correct: isCorrect });
 
     if (isCorrect) {
       clearRevealTimer();
@@ -878,6 +905,7 @@ export default function BlocksGame({
         correctTimeoutRef.current = null;
       }, 180);
     } else {
+      if (useChoices) setRejectedChoices(previous => [...previous, value]);
       if (currentWordIndex !== null) {
         setHardSet(prev => {
           const next = new Set(prev);
@@ -914,6 +942,11 @@ export default function BlocksGame({
         return next;
       });
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    submitAnswer(answer);
   };
 
   const handleSkipQuestion = () => {
@@ -1015,7 +1048,7 @@ export default function BlocksGame({
   }, [answer, currentCorrectAnswer, question, showCorrect]);
 
   return (
-    <div className="flex w-full justify-center lg:justify-start mt-1 md:mt-2">
+    <div className={`flex w-full justify-center lg:justify-start mt-1 md:mt-2 ${useChoices ? 'blocks-choice-mode' : ''}`}>
       <div
         className={
           'relative flex w-full max-w-5xl rounded-[28px] bg-transparent px-1 sm:px-3 md:px-6 py-2 md:py-4 lg:py-5 ' +
@@ -1047,7 +1080,7 @@ export default function BlocksGame({
                     : 'opacity-0 translate-y-16 pointer-events-none')
                 }
               >
-                <div className="flex flex-col items-start justify-start h-full px-2 pt-[clamp(28px,12vh,112px)]">
+                <div className="blocks-question-content flex flex-col items-start justify-start h-full px-2 pt-[clamp(28px,12vh,112px)]">
                   {hasWords && question && (
                     <div
                       className="w-full lg:translate-x-3 rounded-3xl bg-transparent p-2.5 sm:p-3 md:p-4"
@@ -1056,6 +1089,12 @@ export default function BlocksGame({
                         ['--prompt-size' as any]: 'clamp(22px,2.5vw,31px)',
                       }}
                     >
+                      <div className="game-answer-modes" role="group" aria-label="Способ ответа">
+                        <button type="button" aria-pressed={answerMode === 'choice'} disabled={isRevealing || !!correctTimeoutRef.current} onClick={() => changeAnswerMode('choice')}>4 варианта</button>
+                        <button type="button" aria-pressed={answerMode === 'input'} disabled={isRevealing || !!correctTimeoutRef.current} onClick={() => changeAnswerMode('input')}>Ввести ответ</button>
+                      </div>
+                      {answerMode === 'choice' && !useChoices && <p className="game-choice-note">В этой колоде меньше четырёх разных ответов. Пока можно ввести перевод.</p>}
+                      {useChoices && <p className="game-choice-note">{direction === 'ge-ru' ? 'Прочитай слово и выбери перевод.' : 'Выбери слово по-грузински.'}</p>}
                       {/* строка с грузинским словом и кнопкой избранного */}
                       <div className="labelRow mb-2 sm:mb-3 md:mb-4 flex items-center gap-2">
                         <div
@@ -1071,6 +1110,15 @@ export default function BlocksGame({
                       </div>
 
                       <div className="-mt-1 mb-1 w-full rounded-2xl bg-transparent transition-all duration-200">
+                        {useChoices ? (
+                          <div className="game-answer-choices" role="group" aria-label="Четыре варианта ответа">
+                            {answerChoices.map((choice, index) => {
+                              const correctShown = (showCorrect || answerState === 'correct') && isSameAnswer(choice, currentCorrectAnswer);
+                              const rejected = rejectedChoices.includes(choice);
+                              return <button key={choice} type="button" disabled={mode !== 'question' || showCorrect || isRevealing || answerState === 'correct' || rejected} className={`${correctShown ? 'is-correct' : ''} ${rejected ? 'is-rejected' : ''}`} onClick={() => { setAnswer(choice); submitAnswer(choice); }}><span aria-hidden="true">{correctShown ? '✓' : rejected ? '×' : index + 1}</span><span>{choice}</span></button>;
+                            })}
+                          </div>
+                        ) : (
                         <form onSubmit={handleSubmit} className="w-full md:-mt-0.5">
                           <div className="blocks-answer-stack">
                             <input
@@ -1116,6 +1164,7 @@ export default function BlocksGame({
                             />
                           </div>
                         </form>
+                        )}
                       </div>
 
                       <div className="mt-1 inline-flex w-full items-center gap-[clamp(6px,1.1vw,12px)] flex-wrap">
@@ -1172,7 +1221,7 @@ export default function BlocksGame({
                       </div>
 
                       {error && !showCorrect && (
-                        <div className="mt-2 text-[13px] text-red-500">
+                        <div role="status" className="mt-2 text-[13px] text-red-500">
                           {attempts >= 3
                             ? 'Неверно, сейчас покажем верный ответ.'
                             : 'Неверно, попробуй ещё раз.'}

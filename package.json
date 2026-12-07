@@ -7,6 +7,8 @@
     "dev:clean": "rm -rf .next .next-dev && NEXT_DISABLE_WEBPACK_CACHE=1 next dev",
     "build": "next build",
     "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test:practice": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:lesson-letters": "node scripts/check-lesson-letters.mjs",
     "postinstall": "next telemetry disable || true"
   },

@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LandingAlphabet from '@/components/LandingAlphabet';
+import LandingPracticeStart from '@/components/LandingPracticeStart';
 
 const lightInterfaceSlots: Array<{
   title: string;
@@ -161,7 +162,7 @@ export default function LandingPage() {
           name: 'С чего начать изучение грузинского алфавита?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'Сначала покликайте буквы алфавита и послушайте звук, затем откройте уроки и начните с первого — так мозг привыкает сперва к буквам, а потом к словам.',
+            text: 'Начни с короткой практики чтения или открой уроки с первого занятия. Слушай буквы, складывай их в слова и пробуй читать без подсказок.',
           },
         },
       ],
@@ -936,7 +937,7 @@ export default function LandingPage() {
               по-грузински играя
             </h1>
             <p className="landing-subtitle mt-5 text-[clamp(16px,2vw,21px)] leading-[1.45] text-[var(--text-secondary)]">
-              Слушай буквы, читай карточки и закрепляй чтение в игре.
+              От букв — к словам. Короткая практика поможет начать читать по-грузински без подсказок.
             </p>
             <div className="landing-cta-row mt-4">
               <Image
@@ -947,12 +948,7 @@ export default function LandingPage() {
                 priority
                 className="landing-cta-cat h-auto w-[96px] shrink-0 object-contain drop-shadow-[0_8px_18px_rgba(15,23,42,0.08)] sm:w-[108px] lg:w-[122px]"
               />
-              <a
-                href="/lessons"
-                className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[18px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                Начать читать
-              </a>
+              <LandingPracticeStart />
             </div>
             <ul className="landing-metrics">
               <li className="landing-metric"><b>33</b> буквы алфавита</li>
@@ -1090,7 +1086,7 @@ export default function LandingPage() {
                   С чего начать изучение грузинского алфавита?
                 </h3>
                 <p className="mt-2">
-                  Покликай буквы алфавита и послушай звук, затем открой <Link href="/lessons" className="landing-inline-link">уроки</Link> и начни с первого — так мозг привыкает сперва к буквам, а потом к словам.
+                  Начни с короткой практики чтения или открой <Link href="/lessons" className="landing-inline-link">уроки</Link> с первого занятия. Слушай буквы, складывай их в слова и пробуй читать без подсказок.
                 </p>
               </article>
             </div>
