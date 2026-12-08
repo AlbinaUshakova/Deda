@@ -29,7 +29,7 @@ export default function ReadingLanding() {
         <ol className="home-reading-steps" role="list">
           <li>Карточки с чтением и переводом.</li>
           <li>Новые буквы появляются постепенно.</li>
-          <li>В игре верные ответы дают фигуры. Собирай ряды и возвращайся к чтению.</li>
+          <li>Игра в «Блоки»: прочитай слово и выбери верный перевод, чтобы получить фигуры.</li>
         </ol>
         <LandingPracticeStart/>
         <span className="home-reading-meta">Без регистрации · Вернёшься — продолжишь с той же карточки</span>
