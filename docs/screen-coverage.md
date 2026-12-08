@@ -33,7 +33,7 @@ The owner-only feedback administration route is not part of the learner navigati
 
 ## Reader behavior
 
-- First version has 12 curated short texts assembled from exact existing course-card lines, with their original translations. It does not call an external language model.
+- First version has 13 curated short texts assembled from exact existing course-card lines, with their original translations. The first is a single sentence that can be read after the first five-card step. It does not call an external language model.
 - Lesson mode uses the letters of the selected and earlier lessons. Archive mode derives its basis from completed reading-card IDs in the browser; a game score does not invent a read-word history.
 - Strict mode rejects every text containing an unfamiliar Georgian letter. Optional new-letter mode identifies all unfamiliar letters, highlights them in the text and lets the learner play their existing letter sounds.
 - Texts may introduce words made from familiar letters. The UI explains this distinction instead of claiming that every word has been mastered.
@@ -48,10 +48,17 @@ The owner-only feedback administration route is not part of the learner navigati
 - All 33 alphabet audio mappings resolve to nonempty existing files.
 - `git diff --check`.
 - Figma creation results: all roots have editable layers/components and zero missing fonts. Desktop card and complete alphabet screenshots were inspected, plus the earlier core flow/landing/game-control/state screenshots.
+- Live Vercel preview: layouts inspected at 390 × 844, 1280 × 800 and 1440 × 900. All nine study routes load 35 cards without horizontal overflow at 390 px.
+- Browser interactions: one ArrowRight advances one card; Space flips once; adding/removing a favorite changes the Favorites deck; a one-card Favorites game offers typed answers.
+- Game: four answer choices, rejected wrong choice and feedback, correct-answer transition to figures, and a successful typed answer were exercised. Dragging figures was attempted but placement was not confirmed.
+- Reading step: five reveals and five checks complete the step, save 5/35, and continue into the next five cards of the same lesson. Browser review exposed the need for a first sentence using only the actual first-step letters; the archive test now uses the real lesson-card ordering.
+- Reader: lesson selection, strict letters, optional unfamiliar-letter highlighting and sound buttons, empty archive and archive counts were exercised. After the first five-card step, the updated preview offers “Первая фиалка” in strict archive mode with no new letters.
+- Homepage alphabet: all 33 keys remain present; the header scrolls to them and letter buttons respond without console errors. Menus, settings, progress and feedback form were inspected in dark mode; light mode was restored.
+- Follow-up fixes reserve room for the game mascot beside the score and hide the duplicate global lesson label on narrow screens. Both were visually checked in the updated preview. The lesson heading remains in the page body. Game question cards use normal document flow so long prompts and their controls stay inside the surface.
 
-## Not yet verified
+## Verification boundaries
 
-- Current working-tree browser behavior at 390 × 844, 1280 × 800, 1440 × 900 and dark mode. Local server binding fails with `EPERM`; the connected preview is an older version.
-- Audible playback, actual keyboard/favorite/reader interactions and the short-laptop scrolling experience in the new version.
+- Audible playback was not independently heard. Audio asset existence, button interactions and absence of console errors were checked.
+- Drag placement/game-over progression, every card's auto-play timing, feedback submission and destructive progress reset were not exercised end to end.
 - Some Figma composition screenshots were blocked by the Starter MCP limit. Do not label all desktop/game/reader layouts visually approved. The alphabet mockup has clipped small hints and needs taller key instances.
-- No new version was deployed or published in this session.
+- The implementation is deployed to a Vercel preview from draft PR #4. Production/main was not changed. Local server binding remains blocked with `EPERM`, so browser checks use the deployed preview.

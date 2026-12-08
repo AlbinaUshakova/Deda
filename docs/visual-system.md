@@ -33,6 +33,6 @@ The previous screenshot gallery was removed because it illustrated the old inter
 
 TypeScript, production build, lesson-letter validation and 26 domain tests pass. All 33 mapped alphabet audio files exist and are nonempty. This checks assets, not audible playback.
 
-The connected Vercel preview still shows the earlier interface. The new working tree has not been published. Starting a local server was blocked with `listen EPERM` for both wildcard and loopback addresses, so the current code has not had a full browser pass on desktop/mobile/dark mode. Existing preview observations must not be presented as verification of these newer changes.
+The implementation is deployed to a Vercel preview from [draft PR #4](https://github.com/AlbinaUshakova/Deda/pull/4). Browser review covered 390 × 844, 1280 × 800 and 1440 × 900, all nine card routes, keyboard flips/navigation, Favorites, game choices and typed answers, completion/continuation of a short reading step, Reader sources/new letters and dark-mode menus. Production/main is unchanged. Local server binding was blocked with `listen EPERM`, so verification uses Vercel. See `screen-coverage.md` for the specific interactions and remaining boundaries.
 
 The shared visual rules now cover study cards, all/favorites, both game routes and menus. Exercise containers can scroll within the available height; old fixed viewport clipping is not treated as a responsive strategy. The course always exposes All lessons and Favorites, explaining the existing unlock rule for the combined deck.

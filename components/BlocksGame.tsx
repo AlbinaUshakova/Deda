@@ -1059,8 +1059,7 @@ export default function BlocksGame({
             {shouldRenderQuestionPanel && (
               <div
                 className={
-                  (isNarrowLayout ? 'relative' : 'absolute inset-0 ') +
-                  'blocks-question-transition transition-all duration-300 ' +
+                  'relative blocks-question-transition transition-all duration-300 ' +
                   (isQuestionVisible
                     ? 'opacity-100 translate-y-0'
                     : 'opacity-0 translate-y-16 pointer-events-none')
