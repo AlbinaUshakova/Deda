@@ -35,6 +35,6 @@ export default function ReadingLanding() {
         <span className="home-reading-meta">Без регистрации · Вернёшься — продолжишь с той же карточки</span>
       </div>
     </section>
-    <Image className="home-mountain-signature" src="/images/ushba-svaneti.webp" width={800} height={400} sizes="(max-width: 700px) 380px, 720px" priority alt="" aria-hidden="true"/>
+    <Image className="home-mountain-signature" src="/images/ushba-reference.webp" width={1400} height={820} sizes="(max-width: 700px) 380px, 720px" priority alt="" aria-hidden="true"/>
   </div>;
 }

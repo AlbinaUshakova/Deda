@@ -713,7 +713,7 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 /* The same lower-right mountain placement is used in reading and play. */
 .home-mountain-signature { position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); max-width:none; height:min(30vw,350px); object-fit:contain; opacity:.55; pointer-events:none; user-select:none; }
 .app-exercise,.legal-page { position:relative; isolation:isolate; }
-.app-exercise::before,.legal-page::before { content:''; position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); height:min(30vw,350px); background:url('/images/ushba-svaneti.webp') center bottom/contain no-repeat; opacity:.55; pointer-events:none; }
+.app-exercise::before,.legal-page::before { content:''; position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); height:min(30vw,350px); background:url('/images/ushba-reference.webp') center bottom/contain no-repeat; opacity:.55; pointer-events:none; }
 .app-exercise::after,.legal-page::after { content:''; position:fixed; z-index:-1; top:110px; left:24px; width:124px; height:min(720px,calc(100dvh - 130px)); background:url('/images/grapevine-continuous.webp') center top/contain no-repeat; opacity:.58; pointer-events:none; }
 .legal-page::before { opacity:.3; }
 .legal-page::after { opacity:.2; }
