@@ -1247,7 +1247,6 @@ export default function BlocksGame({
             initialBestScore={bestScore}
             onBestScoreChange={handleBestScoreChange}
             topActions={topActions}
-            answerState={answerState}
             paletteSlotId={paletteSlotId}
             palettePlacement={isNarrowLayout ? 'bottom' : 'side'}
           />

@@ -28,8 +28,6 @@ type BlocksGridProps = {
   initialBestScore?: number;
   onBestScoreChange?: (best: number) => void;
   topActions?: React.ReactNode;
-  leftOfCatAction?: React.ReactNode;
-  answerState?: 'idle' | 'wrong' | 'correct';
   paletteSlotId?: string;
   palettePlacement?: 'side' | 'bottom';
 };
@@ -465,8 +463,6 @@ export default function BlocksGrid({
   initialBestScore = 0,
   onBestScoreChange,
   topActions,
-  leftOfCatAction,
-  answerState = 'idle',
   paletteSlotId = 'blocks-palette-slot',
   palettePlacement = 'side',
 }: BlocksGridProps) {
@@ -478,29 +474,9 @@ export default function BlocksGrid({
   const [score, setScore] = useState(0);
   const [bestScore, setBestScore] = useState(initialBestScore);
   const [gameOver, setGameOver] = useState(false);
-  const [scorePop, setScorePop] = useState(false);
-  const [showCatLangHint, setShowCatLangHint] = useState(false);
-  const [catReaction, setCatReaction] = useState<{
-    emoji: string;
-    text?: string;
-    bounce?: boolean;
-  } | null>(null);
-  const [catReactionVisible, setCatReactionVisible] = useState(false);
-
   const [clearedCells, setClearedCells] = useState<ClearedCell[]>([]);
 
   const boardRef = useRef<HTMLDivElement | null>(null);
-  const scorePopTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const catHintTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reactionFadeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const reactionClearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const prevAnswerStateRef = useRef(answerState);
-  const prevGameOverRef = useRef(gameOver);
-  const prevScoreRef = useRef(0);
   const [cellSize, setCellSize] = useState(48);
 
   const [paletteContainer, setPaletteContainer] = useState<HTMLElement | null>(
@@ -545,79 +521,6 @@ export default function BlocksGrid({
       if (ro) ro.disconnect();
     };
   }, []);
-
-  useEffect(() => {
-    return () => {
-      if (scorePopTimeoutRef.current) {
-        clearTimeout(scorePopTimeoutRef.current);
-      }
-      if (catHintTimeoutRef.current) {
-        clearTimeout(catHintTimeoutRef.current);
-      }
-      if (reactionFadeTimeoutRef.current) {
-        clearTimeout(reactionFadeTimeoutRef.current);
-      }
-      if (reactionClearTimeoutRef.current) {
-        clearTimeout(reactionClearTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  const triggerCatReaction = (
-    emoji: string,
-    text?: string,
-    durationMs = 1500,
-  ) => {
-    if (reactionFadeTimeoutRef.current) {
-      clearTimeout(reactionFadeTimeoutRef.current);
-    }
-    if (reactionClearTimeoutRef.current) {
-      clearTimeout(reactionClearTimeoutRef.current);
-    }
-
-    setCatReaction({ emoji, text, bounce: emoji === '🎉' });
-    setCatReactionVisible(true);
-
-    const fadeDelay = Math.max(700, durationMs - 350);
-    reactionFadeTimeoutRef.current = setTimeout(() => {
-      setCatReactionVisible(false);
-      reactionFadeTimeoutRef.current = null;
-    }, fadeDelay);
-
-    reactionClearTimeoutRef.current = setTimeout(() => {
-      setCatReaction(null);
-      reactionClearTimeoutRef.current = null;
-    }, durationMs);
-  };
-
-  useEffect(() => {
-    if (score > prevScoreRef.current) {
-      setScorePop(true);
-      if (scorePopTimeoutRef.current) {
-        clearTimeout(scorePopTimeoutRef.current);
-      }
-      scorePopTimeoutRef.current = setTimeout(() => {
-        setScorePop(false);
-      }, 220);
-    }
-    prevScoreRef.current = score;
-  }, [score]);
-
-  useEffect(() => {
-    const prev = prevAnswerStateRef.current;
-    if (answerState !== prev) {
-      if (answerState === 'correct') triggerCatReaction('😄', undefined, 1400);
-      if (answerState === 'wrong') triggerCatReaction('🥺', undefined, 1600);
-      prevAnswerStateRef.current = answerState;
-    }
-  }, [answerState]);
-
-  useEffect(() => {
-    if (!prevGameOverRef.current && gameOver) {
-      triggerCatReaction('🥺', 'Давай ещё раз?', 1800);
-    }
-    prevGameOverRef.current = gameOver;
-  }, [gameOver]);
 
   // новый раунд: подбираем мешок
   useEffect(() => {
@@ -733,7 +636,6 @@ export default function BlocksGrid({
             }));
             setClearedCells(withColors);
             setTimeout(() => setClearedCells([]), 1900);
-            triggerCatReaction('🎉', undefined, 1400);
           }
 
           setBag(oldBag => {
@@ -807,24 +709,6 @@ export default function BlocksGrid({
     ghostWidth = maxCol * cellSize;
     ghostHeight = maxRow * cellSize;
   }
-  const catMoodClass =
-    answerState === 'correct'
-      ? 'animate-cat-happy'
-      : answerState === 'wrong'
-        ? 'animate-cat-sad'
-        : '';
-  const sidePaletteStackShift = React.useMemo(() => {
-    if (palettePlacement !== 'side' || bag.length === 0) return 0;
-
-    const previewCellSize = cellSize * PREVIEW_SCALE;
-    const widths = bag.map(piece => Math.max(...piece.shape.cells.map(c => c.c)) + 1);
-    const totalCells = widths.reduce((sum, width) => sum + width, 0);
-    const anchorCell = Math.ceil(totalCells / 2);
-    const anchorCenter = anchorCell - 0.5;
-    const safeGap = previewCellSize * 0.7;
-    return -(anchorCenter * previewCellSize * 0.42) - safeGap;
-  }, [bag, cellSize, palettePlacement]);
-
   return (
     <div className="blocks-grid-root flex justify-center w-full py-2">
       <div className="flex w-full max-w-6xl justify-center">
@@ -835,19 +719,10 @@ export default function BlocksGrid({
           <div className="mb-[clamp(4px,0.8vh,8px)] px-1 relative z-[70]">
             <div className="blocks-grid-score">
               <span>Очки: <strong>{score}</strong></span><span>Рекорд: {bestScore}</span>
+              {topActions}
             </div>
           </div>
 
-          {topActions && (
-            <div className="absolute right-0 -top-[5.5rem] md:-top-24 z-[95] flex items-center gap-2">
-              {topActions}
-            </div>
-          )}
-          {leftOfCatAction && (
-            <div className="absolute left-0 -top-[2.35rem] md:-top-[2.75rem] z-[96] translate-x-[245%] origin-top-left scale-150">
-              {leftOfCatAction}
-            </div>
-          )}
           {/* поле */}
           <div
             ref={boardRef}
@@ -933,61 +808,6 @@ export default function BlocksGrid({
 
           </div>
 
-          {/* кот + подсказка языка */}
-          <button
-            type="button"
-            onClick={() => {
-              setShowCatLangHint(true);
-              if (catHintTimeoutRef.current) clearTimeout(catHintTimeoutRef.current);
-              catHintTimeoutRef.current = setTimeout(() => setShowCatLangHint(false), 3200);
-            }}
-            aria-label="Подсказка по выбору языка"
-            className="blocks-grid-cat absolute left-0 top-0 z-[60] select-none"
-            style={{ width: 56 }}
-          >
-            {catReaction && (
-              <div
-                className={`pointer-events-none absolute top-1 right-0 px-1.5 py-0.5 text-[15px] transition-opacity duration-300 ${
-                  catReactionVisible ? 'opacity-100' : 'opacity-0'
-                } ${catReaction.bounce ? 'animate-bounce' : ''}
-                `}
-              >
-                {catReaction.emoji}
-              </div>
-            )}
-            {showCatLangHint && (
-              <div className="pointer-events-none absolute bottom-[calc(100%-8px)] left-[58%] -translate-x-1/2 w-[250px] z-[80]">
-                <div className="relative w-[270px]">
-                  <svg viewBox="0 0 320 220" className="w-full h-auto drop-shadow-[0_12px_20px_rgba(0,0,0,0.35)]">
-                    <path
-                      d="M70 170 C35 170, 20 145, 30 120 C10 105, 18 72, 50 68 C62 40, 98 30, 122 48 C145 20, 190 20, 212 50 C245 40, 275 58, 280 88 C305 98, 312 128, 292 148 C282 162, 262 170, 240 170 C220 186, 96 186, 70 170 Z"
-                      fill="rgba(255,255,255,0.85)"
-                      stroke="#334155"
-                      strokeWidth="3"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex items-center justify-center px-10 text-[15px] leading-snug text-center font-semibold tracking-tight text-slate-900">
-                    Направление перевода
-                    <br />
-                    меняется в Настройках
-                  </div>
-                </div>
-              </div>
-            )}
-            <div className="animate-cat-blink">
-              <img
-                src="/images/deda-cat_6.png"
-                alt="deda cat"
-                draggable={false}
-                className={`select-none pointer-events-none ${catMoodClass}`}
-                style={{
-                  width: '100%',
-                  height: 'auto',
-                }}
-              />
-            </div>
-          </button>
         </div>
       </div>
 
@@ -1011,12 +831,7 @@ export default function BlocksGrid({
             className={
               palettePlacement === 'bottom'
                 ? 'flex w-full flex-row items-center justify-center gap-[clamp(14px,2.2vw,24px)] overflow-hidden py-2'
-                : 'flex h-full -translate-y-[18px] flex-col items-center justify-center gap-[clamp(16px,2.8vh,30px)] overflow-visible py-1'
-            }
-            style={
-              palettePlacement === 'bottom'
-                ? undefined
-                : { transform: `translateX(${sidePaletteStackShift}px) translateY(-18px)` }
+                : 'flex h-full w-full flex-col items-center justify-center gap-[clamp(16px,2.8vh,30px)] overflow-visible py-1'
             }
           >
             {bag.map(piece => {

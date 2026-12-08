@@ -12,7 +12,7 @@ export default function ExerciseHeader({ episodeId, title, view, playHref }: {
   const readerHref = { pathname: '/reader', query: /^ep\d+$/.test(episodeId) ? { lesson: episodeId } : undefined };
 
   return <header className="exercise-heading">
-    <div><p className="ui-kicker">Грузинский · чтение и практика</p><h1>{title.replace(/^⭐\s*/, '')}<span> · {view === 'study' ? 'карточки' : 'игра'}</span></h1></div>
+    <div><h1>{title.replace(/^⭐\s*/, '')}<span> · {view === 'study' ? 'карточки' : 'игра'}</span></h1></div>
     <nav className="exercise-navigation" aria-label="Навигация занятия">
       <Link href="/lessons" className="exercise-back">← К урокам</Link>
       <div className="exercise-view-tabs">

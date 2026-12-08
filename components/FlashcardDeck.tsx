@@ -2,10 +2,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { Route } from 'next';
-import { pickImageForCard } from '@/lib/imageMap';
 import { getSettings } from '@/lib/settings';
 import { geTextToHint, type TransliterationMode } from '@/lib/transliteration';
 import { getEpisodesDataSync } from '@/lib/clientContentCache';
@@ -91,33 +89,6 @@ function insertSoftHyphens(text: string, chunkSize: number) {
   return parts.join('\u00AD');
 }
 
-function getMobileTextSizeClass(text: string, kind: 'ge' | 'ru') {
-  const trimmed = String(text || '').trim();
-  const length = Array.from(trimmed).length;
-  const words = trimmed.split(/\s+/).filter(Boolean);
-  const maxWordLength = words.reduce(
-    (max, word) => Math.max(max, Array.from(word).length),
-    0,
-  );
-
-  if (kind === 'ge') {
-    if (words.length >= 2 && words.length <= 3 && maxWordLength <= 8) {
-      return 'max-[640px]:text-[clamp(22px,7.4vw,34px)]';
-    }
-    if (length >= 34) return 'max-[640px]:text-[clamp(12px,4.1vw,18px)]';
-    if (length >= 28) return 'max-[640px]:text-[clamp(14px,4.8vw,22px)]';
-    if (length >= 20) return 'max-[640px]:text-[clamp(17px,5.5vw,26px)]';
-    if (length >= 14) return 'max-[640px]:text-[clamp(16px,5.1vw,24px)]';
-    if (length >= 10) return 'max-[640px]:text-[clamp(15px,4.8vw,22px)]';
-    return 'max-[640px]:text-[clamp(22px,7.4vw,34px)]';
-  }
-
-  if (length >= 34) return 'max-[640px]:text-[clamp(13px,4.4vw,20px)]';
-  if (length >= 24) return 'max-[640px]:text-[clamp(16px,5.1vw,24px)]';
-  if (length >= 16) return 'max-[640px]:text-[clamp(19px,6.1vw,28px)]';
-  return 'max-[640px]:text-[clamp(20px,6.6vw,30px)]';
-}
-
 export default function FlashcardDeck({
   cards,
   lessonTitle,
@@ -144,7 +115,7 @@ export default function FlashcardDeck({
   const [idx, setIdx] = useState(0);
   const [progressStep, setProgressStep] = useState(0);
   const [order, setOrder] = useState<number[]>([]);
-  const [flipped, setFlipped] = useState(false);
+  const [translationVisible, setTranslationVisible] = useState(false);
 
   // фильтр по сложности (используем только если нет topic)
   const [levelFilter, setLevelFilter] = useState<number | null>(null);
@@ -164,8 +135,6 @@ export default function FlashcardDeck({
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [shuffled, setShuffled] = useState(false);
   const [showFlipHint, setShowFlipHint] = useState(false);
-  const [brokenImages, setBrokenImages] = useState<Record<string, true>>({});
-  const [imageLoadState, setImageLoadState] = useState<Record<string, 'loaded' | 'error'>>({});
 
   const autoRef = useRef<number | null>(null);
   const speedMenuRef = useRef<HTMLDivElement | null>(null);
@@ -285,7 +254,7 @@ export default function FlashcardDeck({
     setOrder(visible.map((_, i) => i));
     setIdx(0);
     setProgressStep(visible.length ? 1 : 0);
-    setFlipped(false);
+    setTranslationVisible(false);
     setShowTranslit(false);
     setRevealCount(0);
     setShuffled(false);
@@ -299,22 +268,6 @@ export default function FlashcardDeck({
   const isRuDialog = ruDialogLines.length > 1;
   const geLength = Array.from(String(card?.ge_text || '').trim()).length;
   const ruLength = Array.from(String(card?.ru_meaning || '').trim()).length;
-  const geMobileLayoutClass =
-    !isGeDialog && geLength >= 10 && !/\s/.test(card?.ge_text || '')
-      ? 'max-[640px]:px-[34px] max-[420px]:px-[38px] max-[640px]:[hyphens:manual] max-[640px]:break-normal'
-      : 'max-[640px]:px-[26px]';
-  const ruMobileLayoutClass =
-    !isRuDialog && ruLength >= 18 && !/\s/.test(card?.ru_meaning || '')
-      ? 'max-[640px]:px-[34px] max-[420px]:px-[38px] max-[640px]:[hyphens:manual] max-[640px]:break-normal'
-      : 'max-[640px]:px-[26px]';
-  const geMobileTextClass = useMemo(
-    () => getMobileTextSizeClass(card?.ge_text || '', 'ge'),
-    [card?.ge_text],
-  );
-  const ruMobileTextClass = useMemo(
-    () => getMobileTextSizeClass(card?.ru_meaning || '', 'ru'),
-    [card?.ru_meaning],
-  );
   const cardTranslit = useMemo(() => {
     if (!card) return '';
     if (transliterationMode === 'latin' && card.translit && card.translit.trim()) {
@@ -326,16 +279,6 @@ export default function FlashcardDeck({
   const translitDialogLines = splitDialogLines(
     cardTranslit,
   );
-  const cardImageSrc = useMemo(() => {
-    if (!card) return null;
-    return pickImageForCard(card);
-  }, [card]);
-  const imageKey = card?.id || card?.ge_text || '';
-  const imageStateKey = cardImageSrc && imageKey ? `${imageKey}::${cardImageSrc}` : '';
-  const imageState = imageStateKey ? imageLoadState[imageStateKey] : undefined;
-  const canAttemptCardImage = !!cardImageSrc && !!imageKey && !brokenImages[imageKey];
-  const showCardImage = canAttemptCardImage && imageState === 'loaded';
-
   const onPrev = useCallback(() => {
     if (!visible.length) return;
     setIdx(i => {
@@ -344,7 +287,7 @@ export default function FlashcardDeck({
       setProgressStep(wrapped ? visible.length : nextIdx + 1);
       return nextIdx;
     });
-    setFlipped(false);
+    setTranslationVisible(false);
     setShowTranslit(false);
     setRevealCount(0);
   }, [visible.length]);
@@ -360,7 +303,7 @@ export default function FlashcardDeck({
       setProgressStep(nextIdx + 1);
       return nextIdx;
     });
-    setFlipped(false);
+    setTranslationVisible(false);
     setShowTranslit(false);
     setRevealCount(0);
   }, [visible.length]);
@@ -393,6 +336,7 @@ export default function FlashcardDeck({
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); onPrev(); }
@@ -400,11 +344,11 @@ export default function FlashcardDeck({
       else if (e.key === ' ') {
         e.preventDefault();
         if (hasCard) {
-          trackEvent('flip_card', {
+          trackEvent('toggle_card_translation', {
             episode_id: episodeId ?? null,
             source: 'keyboard',
           });
-          setFlipped(f => !f);
+          setTranslationVisible(f => !f);
         }
       } else if (e.key.toLowerCase() === 's' && hasCard && card) {
         toggleFav(card.ge_text);
@@ -429,7 +373,7 @@ export default function FlashcardDeck({
         setProgressStep(wrapped ? 0 : nextIdx + 1);
         return nextIdx;
       });
-      setFlipped(false);
+      setTranslationVisible(false);
       setShowTranslit(false);
       setRevealCount(0);
     }, autoSpeedMs);
@@ -530,18 +474,12 @@ export default function FlashcardDeck({
   const isFav = !!(card && favMap[card.ge_text]);
   const canPrev = hasCard && total > 1;
   const canNext = hasCard && total > 1;
-  const playControl =
-    'ui-surface-card h-[clamp(32px,9vw,44px)] w-[clamp(32px,9vw,44px)] rounded-full border-0 bg-transparent text-current opacity-100 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.97] flex items-center justify-center text-[clamp(18px,4.8vw,29px)] font-light leading-none';
-  const shuffleControl =
-    'ui-surface-card h-[clamp(32px,9vw,44px)] w-[clamp(32px,9vw,44px)] rounded-full border-0 bg-transparent text-current opacity-100 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.97] flex items-center justify-center text-[clamp(20px,5.1vw,31px)] font-light leading-none';
-  const navLikeMiniControl =
-    'ui-ghost-icon inline-flex items-center justify-center border-0 bg-transparent text-[var(--text-primary)] shadow-none transition-all duration-200 active:scale-[0.98]';
   const speedOptions = [
-    { value: 1500, label: '1.5x' },
-    { value: 2500, label: '2.5x' },
-    { value: 4000, label: '4x' },
+    { value: 1500, label: '1,5 с' },
+    { value: 2500, label: '2,5 с' },
+    { value: 4000, label: '4 с' },
   ] as const;
-  const currentSpeedLabel = speedOptions.find(o => o.value === autoSpeedMs)?.label ?? '1.5x';
+  const currentSpeedLabel = speedOptions.find(o => o.value === autoSpeedMs)?.label ?? '1,5 с';
 
   const renderLevelDescription = (lvl: number | null) => {
     if (lvl === 1) {
@@ -561,7 +499,18 @@ export default function FlashcardDeck({
   }, []);
 
   return (
-    <div className="flashcard-screen-root relative w-full min-w-0">
+    <div className="flashcard-screen-root relative w-full min-w-0" onKeyDown={event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === 'ArrowLeft') onPrev(); else onNext();
+      } else if (event.key.toLowerCase() === 's' && hasCard) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleFav(card.ge_text);
+      }
+    }}>
       {/* Верх: счётчик и заголовок */}
       <div className="mb-1 flex w-full flex-col items-center justify-center gap-1.5">
         <div className="w-full max-w-[860px] px-3 sm:px-4 md:px-0">
@@ -654,373 +603,85 @@ export default function FlashcardDeck({
         )}
       </div>
 
-      {/* Карточка */}
-      <div className="flashcard-stage relative mx-auto flex w-full max-w-[900px] flex-col items-center justify-center px-[clamp(14px,3.6vw,40px)] pt-[clamp(8px,1.4vh,18px)] pb-[clamp(24px,4vh,44px)]">
-        <div className="flashcard-card-shell relative mx-auto">
-          {canPrev && (
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                onPrev();
-              }}
-              className="flashcard-nav-arrow flashcard-nav-arrow--outside absolute top-1/2 z-20 hidden -translate-y-1/2 min-[1201px]:inline-flex items-center justify-center h-13 w-13 rounded-full border-0 bg-transparent text-[var(--text-secondary)] shadow-none transition-all duration-150 ease-out hover:scale-[1.04] active:scale-[0.98]"
-              style={{ left: '-54px' }}
-              title="Назад"
-              aria-label="Назад"
-            >
-              <svg className="block -scale-x-100 mx-auto" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          )}
-
-          {canNext && (
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                onNext();
-              }}
-              className="flashcard-next-btn flashcard-nav-arrow flashcard-nav-arrow--outside absolute top-1/2 z-20 hidden -translate-y-1/2 min-[1201px]:inline-flex items-center justify-center h-13 w-13 rounded-full border-0 bg-transparent text-[var(--text-secondary)] shadow-none transition-all duration-150 ease-out hover:scale-[1.04] active:scale-[0.98]"
-              style={{ right: '-54px' }}
-              title="Вперёд"
-              aria-label="Вперёд"
-            >
-              <svg className="block mx-auto" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          )}
-
-          <div
-            className={`flashcard-main-card group relative z-10 mx-auto cursor-pointer rounded-[30px] ${
-              !hasCard ? 'flashcard-main-card--empty' : flipped ? 'flashcard-main-card--flipped' : ''
-            }`}
-            onClick={() => {
-              if (!hasCard) return;
-              trackEvent('flip_card', {
-                episode_id: episodeId ?? null,
-                source: 'card_click',
-              });
-              setFlipped(f => !f);
-            }}
-            role={hasCard ? 'button' : undefined}
-            tabIndex={hasCard ? 0 : undefined}
-            aria-label={hasCard ? `${flipped ? card?.ru_meaning : card?.ge_text}. Перевернуть карточку` : undefined}
-            onKeyDown={e => {
-              if (e.key === ' ' || e.key === 'Enter') {
-                e.preventDefault();
-                e.stopPropagation();
-                if (hasCard) {
-                  trackEvent('flip_card', {
-                    episode_id: episodeId ?? null,
-                    source: 'card_keydown',
-                  });
-                  setFlipped(f => !f);
-                }
-              }
-            }}
-          >
-          {canPrev && (
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                onPrev();
-              }}
-              className="flashcard-nav-arrow flashcard-nav-arrow--inside absolute left-[-52px] top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-transparent text-[var(--text-secondary)] shadow-none transition-all duration-150 ease-out hover:scale-[1.04] active:scale-[0.98] max-[640px]:left-2 max-[640px]:h-10 max-[640px]:w-10 max-[640px]:bg-white/92 max-[640px]:text-[var(--text-primary)] max-[640px]:shadow-[0_8px_18px_rgba(15,23,42,0.12)] min-[1201px]:hidden"
-              title="Назад"
-              aria-label="Назад"
-            >
-              <svg className="block -scale-x-100 mx-auto" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          )}
-
-          {canNext && (
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                onNext();
-              }}
-              className="flashcard-next-btn flashcard-nav-arrow flashcard-nav-arrow--inside absolute right-[-52px] top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border-0 bg-transparent text-[var(--text-secondary)] shadow-none transition-all duration-150 ease-out hover:scale-[1.04] active:scale-[0.98] max-[640px]:right-2 max-[640px]:h-10 max-[640px]:w-10 max-[640px]:bg-white/92 max-[640px]:text-[var(--text-primary)] max-[640px]:shadow-[0_8px_18px_rgba(15,23,42,0.12)] min-[1201px]:hidden"
-              title="Вперёд"
-              aria-label="Вперёд"
-            >
-              <svg className="block mx-auto" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          )}
-
-          {hasCard && (
-            <>
-              {/* Подсказка */}
-              <button
-                className={`flashcard-hint-btn flashcard-secondary-label flashcard-top-muted flashcard-mini-btn group absolute left-[clamp(20px,2vw,26px)] top-[clamp(12px,1.4vw,16px)] z-10 h-8 px-2 text-[11px] md:text-xs ${navLikeMiniControl}`}
-                onClick={e => {
-                  e.stopPropagation();
-                  const t = (card?.ru_meaning || '').trim();
-                  if (!t) return;
-                  trackEvent('open_hint', {
-                    episode_id: episodeId ?? null,
-                    word: card?.ge_text ?? null,
-                    source: 'flashcards',
-                  });
-                  const lettersTotal = Array.from(t).filter(ch =>
-                    /[A-Za-zА-Яа-яЁёІіЇїЄєҐґ\u0400-\u04FF]/.test(ch),
-                  ).length;
-                  setRevealCount(c => Math.min(lettersTotal, c + 1));
-                }}
-                onContextMenu={e => {
-                  e.preventDefault();
-                  setRevealCount(0);
-                }}
-                title="Показать перевод"
-                aria-pressed={revealCount > 0}
-              >
-                <span className="text-[13px] leading-none">💡</span>
-                {revealCount === 0 ? (
-                  <span className="flashcard-hint-label ml-1 max-[640px]:hidden">подсказка</span>
-                ) : (
-                  <span className="flashcard-hint-value ml-1 max-[640px]:hidden">{hintText}</span>
-                )}
-              </button>
-
-              {/* Справа сверху: избранное, транслит */}
-              <div className="absolute right-[clamp(20px,2vw,26px)] top-[clamp(12px,1.4vw,16px)] z-10 flex items-center gap-2">
-                <button
-                  className={`flashcard-top-muted flashcard-mini-btn h-8 w-8 text-[12px] ${navLikeMiniControl}`}
-                  onClick={e => {
-                    e.stopPropagation();
-                    setShowFlipHint(v => !v);
-                  }}
-                  title="Как пользоваться"
-                  aria-pressed={showFlipHint}
-                >
-                  ?
-                </button>
-                <button
-                  className={`flashcard-favorite-btn flashcard-top-muted flashcard-mini-btn h-8 w-8 text-[13px] ${navLikeMiniControl}`}
-                  onClick={e => {
-                    e.stopPropagation();
-                    toggleFav(card.ge_text);
-                  }}
-                  title={isFav ? 'Убрать из избранного' : 'В избранное'}
-                  aria-pressed={isFav}
-                >
-                  {isFav ? '⭐' : '☆'}
-                </button>
-                <button
-                  className={`flashcard-top-muted flashcard-mini-btn flashcard-translit-btn h-8 min-w-8 px-2 text-[10px] md:text-[11px] ${navLikeMiniControl}`}
-                  onClick={e => {
-                    e.stopPropagation();
-                    setShowTranslit(v => !v);
-                  }}
-                  title="Показать чтение"
-                  aria-pressed={showTranslit}
-                >
-                  Aa
-                </button>
-              </div>
-
-            </>
-          )}
-
-          {/* Контент */}
-          <div className="flashcard-content grid h-full w-full select-none place-items-center text-center">
-            {!hasCard ? (
-              <div className="flashcard-empty text-[var(--text-secondary)]">
-                <h2>{isFavoritesPage ? 'В избранном пока пусто.' : 'В этом наборе пока нет карточек.'}</h2>
-                <p>Нажми на звёздочку в карточке урока, чтобы вернуться к ней здесь.</p>
-                <Link className="ui-button ui-button-secondary" href="/lessons" onClick={event => event.stopPropagation()}>Выбрать урок →</Link>
-              </div>
-            ) : !flipped ? (
-              <div key={`front-${idx}`} className="flex -translate-y-[14px] flex-col items-center justify-center gap-3">
-                <div
-                  className={`flashcard-ge-text mx-auto w-full max-w-[20ch] max-[640px]:max-w-full whitespace-normal break-normal text-[clamp(34px,5vw,56px)] ${geMobileTextClass} ${geMobileLayoutClass} leading-[1.12] text-slate-800`}
-                  style={{
-                    fontFamily:
-                      "'Noto Sans Georgian','DejaVu Sans',system-ui,sans-serif",
-                  }}
-                >
-                  {isGeDialog ? (
-                    <div className="flex flex-col items-center gap-2">
-                      {geDialogLines.map((line, lineIdx) => (
-                        <div
-                          key={`${line}-${lineIdx}`}
-                          className={`flashcard-dialog-line ${
-                            lineIdx === 0 ? 'flashcard-dialog-line--question' : 'flashcard-dialog-line--answer'
-                          }`}
-                        >
-                          {renderLessonLetterHighlight(line)}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    renderCardText(card.ge_text, 'ge')
-                  )}
-                </div>
-                {showTranslit && (
-                  <div className="mb-2 max-[640px]:mb-4 max-[460px]:mb-5 text-[clamp(16px,2vw,22px)] text-emerald-600/90">
-                    {isGeDialog && translitDialogLines.length > 1 ? (
-                      <div className="flex flex-col items-center gap-1.5">
-                        {translitDialogLines.map((line, lineIdx) => (
-                          <div
-                            key={`${line}-${lineIdx}`}
-                            className={`flashcard-dialog-line ${
-                              lineIdx === 0 ? 'flashcard-dialog-line--question' : 'flashcard-dialog-line--answer'
-                            }`}
-                          >
-                            {line}
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      cardTranslit
-            )}
-          </div>
-        )}
-      </div>
-    ) : (
-      <div key={`back-${idx}`} className="flex -translate-y-[14px] flex-col items-center justify:center gap-3">
-        <div className={`flashcard-ru-text mx-auto w-full max-w-[20ch] max-[640px]:max-w-full whitespace-normal break-normal text-[clamp(30px,5vw,48px)] ${ruMobileTextClass} ${ruMobileLayoutClass} leading-tight text-[var(--text-primary)]`}>
-          {isRuDialog ? (
-            <div className="flex flex-col items-center gap-1.5">
-              {ruDialogLines.map((line, lineIdx) => (
-                <div
-                          key={`${line}-${lineIdx}`}
-                          className={`flashcard-dialog-line ${
-                            lineIdx === 0 ? 'flashcard-dialog-line--question' : 'flashcard-dialog-line--answer'
-                          }`}
-                        >
-                          {line}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    renderCardText(card.ru_meaning || '—', 'ru')
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-
-            <div
-              className="flashcard-corner-fold pointer-events-none absolute bottom-[clamp(12px,1.8vw,18px)] right-[clamp(16px,1.8vw,22px)] z-10"
-              aria-hidden="true"
-            />
-
-          </div>
-        </div>
-
-        {showFlipHint && hasCard && (
-          <div className="ui-surface-card mt-3 flex w-full max-w-[420px] items-center justify-between gap-3 px-3.5 py-3 text-left text-[11px] text-[var(--text-secondary)] [@media(max-width:640px)]:mt-2.5 [@media(max-width:640px)]:flex-col [@media(max-width:640px)]:items-stretch [@media(max-width:640px)]:gap-2">
-            <span className="leading-relaxed">
-              Сначала прочитай слово. Если сложно, используй «Aa» или алфавит. Чтобы узнать перевод, нажми на карточку.
-            </span>
-            <button
-              type="button"
-              onClick={e => {
-                e.stopPropagation();
-                dismissFlipHint();
-              }}
-              className="inline-flex min-h-[34px] shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-white/88 px-4 text-[11px] font-semibold text-[var(--text-primary)] shadow-[0_6px_14px_rgba(15,23,42,0.06)] transition-all duration-200 hover:bg-white hover:shadow-[0_10px_22px_rgba(15,23,42,0.08)] [@media(max-width:640px)]:w-full"
-            >
-              Понятно
-            </button>
+      <div className="paired-study-stage">
+        {hasCard && (
+          <div className="paired-study-toolbar" role="group" aria-label="Помощь с карточкой">
+            <button type="button" onClick={() => setShowTranslit(value => !value)} aria-pressed={showTranslit} aria-label="Показать чтение">Aa <span>Чтение</span></button>
+            <button type="button" onClick={() => {
+              const meaning = (card.ru_meaning || '').trim();
+              if (!meaning) return;
+              trackEvent('open_hint', { episode_id: episodeId ?? null, word: card.ge_text, source: 'flashcards' });
+              const letters = Array.from(meaning).filter(ch => /[A-Za-zА-Яа-яЁёІіЇїЄєҐґ\u0400-\u04FF]/.test(ch)).length;
+              setRevealCount(count => Math.min(letters, count + 1));
+            }} onContextMenu={event => { event.preventDefault(); setRevealCount(0); }} aria-label="Открыть букву перевода" disabled={translationVisible}>Подсказка</button>
+            <button type="button" className="paired-study-favorite" onClick={() => toggleFav(card.ge_text)} aria-label={isFav ? 'Убрать из избранного' : 'В избранное'} aria-pressed={isFav}><span aria-hidden="true">{isFav ? '★' : '☆'}</span></button>
+            <button type="button" onClick={() => setShowFlipHint(value => !value)} aria-label="Как пользоваться" aria-expanded={showFlipHint}>?</button>
           </div>
         )}
 
-        {/* Controls: below card, centered by the card wrapper */}
-        <div className="flashcard-controls-wrap relative h-[clamp(31px,7.2vw,56px)] min-w-0">
-          <div className="flashcard-cat-inline pointer-events-none absolute z-[20] select-none max-[640px]:hidden">
-            <Image
-              src="/images/deda-cat_2.png"
-              alt="Deda cat"
-              width={160}
-              height={107}
-              priority
-              className="flashcard-cat drop-shadow-[0_2px_8px_rgba(15,23,42,0.06)]"
-              style={{ filter: 'saturate(0.9) brightness(1)' }}
-            />
-          </div>
-
-          <div className="flashcard-controls-compact absolute left-1/2 top-1/2 inline-flex h-[clamp(31px,7.2vw,56px)] -translate-x-1/2 -translate-y-1/2 items-center gap-[clamp(22px,6vw,40px)] max-[640px]:rounded-full max-[640px]:bg-white/72 max-[640px]:px-4 max-[640px]:shadow-[0_10px_24px_rgba(15,23,42,0.08)]">
-            <button
-              onClick={() => {
-                setShuffled(s => {
-                  const next = !s;
-                  setOrder(next ? shuffleArr(order) : visible.map((_, i) => i));
-                  return next;
-                });
-              }}
-              className={`flashcard-shuffle-btn ${shuffleControl}`}
-              title="Перемешать"
-              aria-pressed={shuffled}
-            >
-              <span className="relative inline-flex h-full w-full items-center justify-center">
-                <span>⇄</span>
+        {hasCard ? (
+          <div className="paired-study-cards" role="group" aria-label="Слово и перевод">
+            <section className="paired-study-face paired-study-source" aria-label="Грузинский текст">
+              <span className="paired-study-caption">По-грузински</span>
+              <div className="paired-study-face-content">
+                <div lang="ka" className={`paired-study-ge ${geLength >= 24 ? 'is-long' : ''}`}>
+                  {isGeDialog ? geDialogLines.map((line, lineIndex) => <p key={lineIndex}>{renderLessonLetterHighlight(line)}</p>) : renderCardText(card.ge_text, 'ge')}
+                </div>
+                {showTranslit && <div className="paired-study-translit">{isGeDialog && translitDialogLines.length > 1 ? translitDialogLines.map((line, lineIndex) => <p key={lineIndex}>{line}</p>) : cardTranslit}</div>}
+              </div>
+              <span className="paired-study-face-note">Прочитай вслух</span>
+            </section>
+            <button type="button" className={`paired-study-face paired-study-translation ${translationVisible ? 'is-revealed' : ''}`} aria-label={`${translationVisible ? 'Скрыть' : 'Показать'} перевод: ${card.ge_text}`} aria-expanded={translationVisible} onClick={() => {
+              trackEvent('toggle_card_translation', { episode_id: episodeId ?? null, source: 'card_click', revealed: !translationVisible });
+              setTranslationVisible(value => !value);
+            }}>
+              <span className="paired-study-caption">Перевод</span>
+              <span className="paired-study-face-content">
+                {translationVisible ? <span className={`paired-study-ru ${ruLength >= 30 ? 'is-long' : ''}`}>{isRuDialog ? ruDialogLines.map((line, lineIndex) => <span className="paired-study-dialog-line" key={lineIndex}>{line}</span>) : renderCardText(card.ru_meaning || '—', 'ru')}</span> : <>
+                  {revealCount > 0 ? <span className="paired-study-hint">{hintText}</span> : <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>}
+                  <span className="paired-study-reveal-label">Показать перевод</span>
+                </>}
               </span>
+              <span className="paired-study-face-note">{translationVisible ? 'Нажми, чтобы скрыть' : 'Сначала попробуй прочитать'}</span>
             </button>
+          </div>
+        ) : (
+          <div className="paired-study-empty flashcard-empty">
+            <h2>{isFavoritesPage ? 'В избранном пока пусто.' : 'В этом наборе пока нет карточек.'}</h2>
+            <p>Нажми на звёздочку в карточке урока, чтобы вернуться к ней здесь.</p>
+            <Link className="ui-button ui-button-secondary" href="/lessons">Выбрать урок →</Link>
+          </div>
+        )}
 
-            <button
-              onClick={() => setAuto(a => !a)}
-              className={`flashcard-play-btn ${playControl}`}
-              title="Автопрокрутка"
-              aria-pressed={auto}
-            >
-              {auto ? (
-                <span className="inline-flex h-[0.54em] items-center gap-[4px]" aria-hidden="true">
-                  <span className="block h-full w-[4px] rounded-full bg-current" />
-                  <span className="block h-full w-[4px] rounded-full bg-current" />
-                </span>
-              ) : (
-                <span
-                  className="flashcard-play-triangle inline-block translate-x-[1px]"
-                  aria-hidden="true"
-                />
-              )}
-            </button>
+        {showFlipHint && hasCard && <div className="paired-study-help">
+          <p>Прочитай текст слева. Нажми на карточку справа, чтобы открыть перевод. «Aa» покажет чтение, а «Подсказка» откроет перевод по буквам.</p>
+          <button type="button" onClick={dismissFlipHint}>Понятно</button>
+        </div>}
 
-            <div className="relative flex items-center justify-center max-[640px]:hidden" ref={speedMenuRef}>
-              <button
-                type="button"
-                onClick={() => setSpeedMenuOpen(v => !v)}
-                className="flashcard-speed-btn ui-ghost-icon h-[clamp(32px,9vw,44px)] min-w-0 rounded-full border-0 bg-transparent px-[clamp(8px,1.4vw,12px)] text-[clamp(11px,2.5vw,13px)] leading-none font-medium text-current outline-none transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] focus:outline-none"
-                aria-label="Скорость автопрокрутки"
-                title={`Скорость: ${currentSpeedLabel}`}
-                aria-haspopup="menu"
-                aria-expanded={speedMenuOpen}
-              >
-                {currentSpeedLabel}
-              </button>
-              {speedMenuOpen && (
-                <div className="ui-surface-card absolute left-1/2 top-full mt-2 z-30 flex min-w-[84px] -translate-x-1/2 flex-col items-stretch gap-1 p-1.5">
-                  {speedOptions.map(option => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      onClick={() => {
-                        setAutoSpeedMs(option.value);
-                        setSpeedMenuOpen(false);
-                      }}
-                      title={`Установить скорость ${option.label}`}
-                      className={`flashcard-speed-option rounded-full min-w-0 px-2.5 py-1 text-center text-[11px] leading-none transition-all duration-150 active:scale-[0.99] ${
-                        autoSpeedMs === option.value
-                          ? 'bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] font-semibold text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]'
-                          : 'text-current hover:bg-[color-mix(in_srgb,var(--button-hover)_72%,transparent)]'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              )}
+        {hasCard && <div className="paired-study-footer">
+          <button type="button" className="paired-study-nav" onClick={onPrev} disabled={!canPrev} aria-label="Назад"><span aria-hidden="true">←</span> Назад</button>
+          <div className="paired-study-playback" role="group" aria-label="Порядок и скорость карточек">
+            <button type="button" onClick={() => {
+              const next = !shuffled;
+              setShuffled(next);
+              setOrder(next ? shuffleArr(order) : visible.map((_, index) => index));
+              setIdx(0);
+              setProgressStep(total ? 1 : 0);
+              setTranslationVisible(false);
+              setShowTranslit(false);
+              setRevealCount(0);
+            }} aria-label="Перемешать" aria-pressed={shuffled}>⇄</button>
+            <button type="button" onClick={() => setAuto(value => !value)} aria-label={auto ? 'Остановить автопрокрутку' : 'Автопрокрутка'} aria-pressed={auto}>{auto ? <span aria-hidden="true">Ⅱ</span> : <span className="flashcard-play-triangle" aria-hidden="true"/>}</button>
+            <div className="paired-study-speed" ref={speedMenuRef}>
+              <button type="button" onClick={() => setSpeedMenuOpen(value => !value)} aria-label="Интервал автопрокрутки" aria-expanded={speedMenuOpen}>{currentSpeedLabel}</button>
+              {speedMenuOpen && <div className="paired-study-speed-menu">
+                {speedOptions.map(option => <button type="button" key={option.value} onClick={() => { setAutoSpeedMs(option.value); setSpeedMenuOpen(false); }} aria-pressed={autoSpeedMs === option.value}>{option.label}</button>)}
+              </div>}
             </div>
           </div>
-        </div>
-
-        {hasCard && <p className="flashcard-keyboard-help hidden min-[701px]:block">← → — карточки · Пробел — переворот · S — в избранное</p>}
+          <button type="button" className="paired-study-nav" onClick={onNext} disabled={!canNext} aria-label="Вперёд">Дальше <span aria-hidden="true">→</span></button>
+        </div>}
+        {hasCard && <p className="paired-study-keyboard">← → — карточки · Пробел — перевод · S — в избранное</p>}
 
         {total > 0 && cardsRemaining === 0 && (
           <div className="learning-completion ui-surface-card mt-5 w-full max-w-[440px] overflow-hidden px-4 py-4 text-center">
@@ -1041,7 +702,7 @@ export default function FlashcardDeck({
                 onClick={() => {
                   setIdx(0);
                   setProgressStep(total ? 1 : 0);
-                  setFlipped(false);
+                  setTranslationVisible(false);
                   setShowTranslit(false);
                   setRevealCount(0);
                 }}
