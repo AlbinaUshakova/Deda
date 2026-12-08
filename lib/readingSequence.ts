@@ -20,3 +20,9 @@ export function readingLetters(cards: ReadingCard[], index: number) {
 export function readGameWords<T extends { ge: string; sourceEpisodeId?: string }>(words: T[], deckId: string, readIds: Set<string>): T[] {
   return words.filter(word => readIds.has(`${word.sourceEpisodeId ?? deckId}:${word.ge}`));
 }
+
+export function readGameWordsAtEntry<T extends {ge:string;sourceEpisodeId?:string}>(orderedWords:T[],deckId:string,readIds:Set<string>,cursorId?:string):T[] {
+  const current=orderedWords.findIndex(word=>`${word.sourceEpisodeId ?? deckId}:${word.ge}`===cursorId);
+  if(current<0) return [];
+  return readGameWords(orderedWords.slice(0,current+1),deckId,readIds);
+}

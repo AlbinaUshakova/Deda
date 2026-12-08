@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildGameAnswerChoices } from '../lib/gameAnswerChoices.ts';
-import { readingCardId, readingLetters, resumeReadingIndex, readGameWords } from '../lib/readingSequence.ts';
+import { readingCardId, readingLetters, resumeReadingIndex, readGameWords, readGameWordsAtEntry } from '../lib/readingSequence.ts';
 import { orderReadingCards } from '../lib/lessonCardOrder.ts';
 import { emptyPractice, parsePractice, visitReadingCard } from '../lib/practice.ts';
 
@@ -57,13 +57,14 @@ for (const count of [5,150,315]) {
     let state = emptyPractice();
     for (const card of cards.slice(0,count)) state = visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-08');
     const idsAtEntry = new Set(Object.keys(state.words));
+    const cursorAtEntry=state.reading.all;
     const pool = cards.map(card => ({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
-    const questions = readGameWords(pool,'all',idsAtEntry);
+    const questions = readGameWordsAtEntry(pool,'all',idsAtEntry,cursorAtEntry);
     assert.equal(questions.length,count);
     assert.deepEqual(questions.map(word=>`${word.sourceEpisodeId}:${word.ge}`),cards.slice(0,count).map(card=>readingCardId(card,'all')));
     for (const card of cards.slice(count)) state = visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-08');
-    assert.equal(readGameWords(pool,'all',idsAtEntry).length,count,'new reading cannot enlarge the entry snapshot');
-    assert.equal(readGameWords(pool,'all',new Set(Object.keys(state.words))).length,315,'re-entering can use the newly viewed cards');
+    assert.equal(readGameWordsAtEntry(pool,'all',idsAtEntry,cursorAtEntry).length,count,'new reading cannot enlarge the entry snapshot');
+    assert.equal(readGameWordsAtEntry(pool,'all',new Set(Object.keys(state.words)),state.reading.all).length,315,'re-entering can use the newly viewed cards');
   });
 }
 
@@ -72,6 +73,20 @@ test('seeking to card 150 does not count the skipped cards as viewed', () => {
   const afterSeek = visitReadingCard(first,'all',readingCardId(cards[149],'all'),'2026-12-08');
   const pool=cards.map(card=>({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
   assert.deepEqual(readGameWords(pool,'all',new Set(Object.keys(afterSeek.words))).map(word=>word.ge),[cards[0].ge_text,cards[149].ge_text]);
+});
+
+test('old history cannot include cards beyond the current reading position',()=>{
+  let state=emptyPractice();
+  for(const card of cards) state=visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-08');
+  const pool=cards.map(card=>({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
+  for(const count of [5,150,315]) {
+    state=visitReadingCard(state,'all',readingCardId(cards[count-1],'all'),'2026-12-08');
+    const questions=readGameWordsAtEntry(pool,'all',new Set(Object.keys(state.words)),state.reading.all);
+    assert.equal(questions.length,count);
+    assert.deepEqual(questions.map(word=>`${word.sourceEpisodeId}:${word.ge}`),cards.slice(0,count).map(card=>readingCardId(card,'all')));
+  }
+  assert.deepEqual(readGameWordsAtEntry(pool,'all',new Set(Object.keys(state.words)),'deleted-card'),[]);
+  assert.deepEqual(readGameWordsAtEntry(pool,'all',new Set(Object.keys(state.words))),[]);
 });
 
 // One seen card must remain the only prompt while the full source can supply distractors.

@@ -6,10 +6,12 @@ import { useEffect, useMemo } from 'react';
 import BlocksGame from '@/components/BlocksGame';
 import { trackEvent } from '@/lib/analytics';
 import { useReadingGameWords } from '@/lib/useReadingGameWords';
+import { orderReadingCards } from '@/lib/lessonCardOrder';
+import { getEpisodesDataSync } from '@/lib/clientContentCache';
 
 type Word = { ge: string; ru: string; audio?: string; sourceEpisodeId?: string };
 type Card = { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string; sourceEpisodeId?: string; topic?: string };
-type Episode = { id: string; title: string; cards: Card[] };
+type Episode = { id: string; title: string; cards: Card[]; letters?:string[] };
 
 export default function PlayClient({
   episodeId,
@@ -26,13 +28,15 @@ export default function PlayClient({
       c => c.type === 'word' || c.type === 'phrase',
     );
 
-    return cards.map((c: Card) => ({
+    const letters=getEpisodesDataSync().lettersByEpisode;
+    const ordered=orderReadingCards(cards,episodeId,{...letters,...(bundled.letters?{[episodeId]:bundled.letters}:{})});
+    return ordered.map((c: Card) => ({
       ge: c.ge_text,
       ru: c.ru_meaning,
       audio: c.audio_url,
       sourceEpisodeId: c.sourceEpisodeId,
     })) satisfies Word[];
-  }, [bundled]);
+  }, [bundled,episodeId]);
 
   const choiceWords = useMemo(() => (bundled?.cards ?? [])
     .filter(card => card.type === 'word' || card.type === 'phrase')
@@ -58,7 +62,7 @@ export default function PlayClient({
   }, [episodeId, words.length]);
 
   return (
-    <main className="app-exercise app-screen-fixed relative min-h-screen bg-transparent text-[var(--text-primary)]">
+    <main className="app-exercise app-screen-fixed relative min-h-screen bg-transparent text-[var(--text-primary)]" data-reading-card-count={game.words.length}>
       <div className="app-exercise-inner mx-auto h-full w-full overflow-hidden px-3 sm:px-4 md:px-6 py-8 lg:pl-[124px]">
         <ExerciseHeader episodeId={episodeId} title={title} view="play" />
 

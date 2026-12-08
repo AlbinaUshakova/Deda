@@ -2,16 +2,15 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { readPractice } from './practiceStorage';
-import { readGameWords } from './readingSequence';
+import { readGameWordsAtEntry } from './readingSequence';
 
 export function useReadingGameWords<T extends { ge: string; sourceEpisodeId?: string }>(words: T[], episodeId: string) {
-  const [readIds, setReadIds] = useState<Set<string>>(new Set());
-  const [ready, setReady] = useState(false);
+  const [entry,setEntry]=useState<{episodeId:string;readIds:Set<string>;cursorId?:string}|null>(null);
   useEffect(() => {
     // A party keeps the cards encountered before entering this game screen.
     // Reading in another tab is available on the next visit, not mid-party.
-    setReadIds(new Set(Object.keys(readPractice().words)));
-    setReady(true);
+    const state=readPractice();
+    setEntry({episodeId,readIds:new Set(Object.keys(state.words)),cursorId:state.reading?.[episodeId]});
   }, [episodeId]);
-  return useMemo(() => ({ words: readGameWords(words, episodeId, readIds), ready }), [words, episodeId, readIds, ready]);
+  return useMemo(()=>({words:entry?.episodeId===episodeId ? readGameWordsAtEntry(words,episodeId,entry.readIds,entry.cursorId):[],ready:entry?.episodeId===episodeId}),[words,episodeId,entry]);
 }
