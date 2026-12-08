@@ -681,3 +681,5 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 .game-piece-button[aria-pressed='true'] { outline:2px solid var(--accent); }
 .blocks-grid-cell { padding:0; border:0; }
 .sound-alphabet-grid button:focus-visible,.simple-popover-heading button:focus-visible,.site-footer-links a:focus-visible,.legal-page a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.landing-reader-joke { display:block; margin-top:14px; color:var(--accent); font-size:15px; line-height:1.65; }
+.game-piece-button svg { pointer-events:none; }

@@ -3,6 +3,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import {readGameRecord,saveGameRecord} from '@/lib/gameRecord';
 import { createPortal } from 'react-dom';
 
 const BOARD_SIZE = 8;
@@ -469,6 +470,9 @@ export default function BlocksGrid({
   const [hover, setHover] = useState<HoverPos>(null);
 
   const [score, setScore] = useState(0);
+  const [record,setRecord] = useState(0);
+  useEffect(()=>{const update=()=>setRecord(readGameRecord());update();window.addEventListener('storage',update);return()=>window.removeEventListener('storage',update);},[]);
+  useEffect(()=>{if(score>record)setRecord(saveGameRecord(score));},[score,record]);
   const [gameOver, setGameOver] = useState(false);
   const [selectedPiece, setSelectedPiece] = useState<Piece | null>(null);
   const lossTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -650,7 +654,7 @@ export default function BlocksGrid({
         >
           <div className="mb-[clamp(4px,0.8vh,8px)] px-1 relative z-[70]">
             <div className="blocks-grid-score">
-              <span>Очки: <strong>{score}</strong></span>
+              <span>Очки: <strong>{score}</strong></span><span>Рекорд: <strong>{record}</strong></span>
               {topActions}
             </div>
           </div>

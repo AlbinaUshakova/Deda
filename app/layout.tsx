@@ -96,7 +96,7 @@ export default function RootLayout({
         </main>
         <footer className="border-t border-[var(--header-border)] bg-[var(--header-bg)] px-4 py-4 text-center text-xs tracking-[0.01em] text-[var(--text-secondary)]">
           <div className="mx-auto w-full max-w-[1820px]">
-            <span>© 2026 Дедо</span>
+            <span>© 2026 Deda</span>
             <nav className="site-footer-links" aria-label="Информация о сайте"><Link href="/privacy">Конфиденциальность</Link><Link href="/terms">Условия</Link><Link href="/cookies">Данные в браузере</Link><Link href="/contact">Контакты</Link></nav>
           </div>
         </footer>
