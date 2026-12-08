@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getSiteUrl } from '@/lib/seo';
 import LandingAlphabet, { AlphabetTransliterationSwitch, AlphabetPronunciationNote } from './LandingAlphabet';
 import LandingPracticeStart from './LandingPracticeStart';
+import SoundIcon from './SoundIcon';
 
 export default function ReadingLanding() {
   const jsonLd = [
@@ -22,7 +23,7 @@ export default function ReadingLanding() {
           <Link href="/pancakes" className="grandmother-secret" aria-label="Рецепт панкейков от сванской бабушки" title="Секрет бабушки"><Image className="alphabet-grandmother" src="/images/grandmother-pancakes.webp" width={210} height={140} sizes="(max-width: 760px) 100px, 210px" loading="eager" alt="" aria-hidden="true"/></Link>
           <div className="homepage-alphabet-tools">
             <h2 id="homepage-alphabet-title">Грузинский алфавит</h2>
-            <p className="native-voice-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span>Нажми на букву — услышишь голос из Сванетии</span></p>
+            <p className="native-voice-badge"><SoundIcon/><span>Нажми на букву — услышишь голос из Сванетии</span></p>
             <AlphabetTransliterationSwitch/>
           </div>
         </div>

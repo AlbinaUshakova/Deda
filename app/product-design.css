@@ -832,3 +832,44 @@ html[data-theme='dark'] #main-content:has(.study-card-screen)::before { opacity:
 body.app-no-page-scroll { height:100dvh; min-height:0; }
 body.app-no-page-scroll > .app-header { flex-shrink:0; }
 body.app-no-page-scroll .app-main-inner { height:100%; }
+
+.app-header .header-control-btn--alphabet { gap:7px; padding-inline:12px; border:1px solid var(--border-soft) !important; border-radius:10px; background:var(--reader-surface) !important; color:var(--reader-ink) !important; font-size:12px; font-weight:550; box-shadow:none !important; }
+.app-header .header-control-btn--alphabet[aria-expanded='true'] { background:var(--deda-sky) !important; border-color:var(--reader-ink) !important; }
+.simple-alphabet-popover { position:fixed; top:84px; right:max(24px,calc((100vw - 1120px)/2)); width:min(680px,calc(100vw - 48px)); max-height:calc(100dvh - 144px); overflow-y:auto; padding:20px; border:1px solid var(--border-soft); border-radius:20px; background:var(--reader-paper); color:var(--reader-ink); box-shadow:var(--shadow-panel); }
+.simple-popover-heading { position:sticky; top:-20px; z-index:2; gap:12px; margin-bottom:6px; padding-block:4px; background:var(--reader-paper); }
+.simple-popover-heading h2 { font-size:21px; line-height:1.25; letter-spacing:-.025em; font-weight:550; }
+.simple-popover-heading button { min-width:36px; min-height:36px; border:1px solid var(--border-soft); border-radius:9px; background:var(--reader-surface); color:var(--reader-ink); font-size:22px; }
+.alphabet-popover-hint { display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 12px; color:var(--text-secondary); font-size:12px; line-height:1.5; }
+.alphabet-popover-hint svg { flex-shrink:0; color:var(--accent); }
+.simple-alphabet-popover .alphabet-transliteration { margin:0 auto 16px; }
+.simple-alphabet-popover .sound-alphabet-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+.simple-alphabet-popover .sound-alphabet-grid button { flex:0 0 calc((100% - 60px)/11); min-height:70px; padding:5px 3px; gap:2px; border-radius:10px; }
+.simple-alphabet-popover .sound-alphabet-grid button span { font-size:28px; }
+.simple-alphabet-popover .sound-alphabet-grid button small { font-size:13px; font-weight:550; color:var(--text-primary); }
+.simple-alphabet-popover .alphabet-pronunciation-note { margin-top:14px; text-align:center; }
+@media(max-width:760px) {
+  .app-header .header-control-btn--alphabet { padding-inline:9px; gap:5px; font-size:11px; }
+  .simple-alphabet-popover { top:74px; right:20px; width:calc(100vw - 40px); max-height:calc(100dvh - 168px); padding:12px; border-radius:15px; }
+  .simple-popover-heading { top:-12px; }
+  .simple-popover-heading h2 { font-size:18px; }
+  .alphabet-popover-hint { font-size:11px; }
+  .simple-alphabet-popover .sound-alphabet-grid { gap:6px; }
+  .simple-alphabet-popover .sound-alphabet-grid button { flex-basis:calc((100% - 30px)/6); min-height:54px; padding:3px 2px; gap:1px; border-radius:8px; }
+  .simple-alphabet-popover .sound-alphabet-grid button span { font-size:24px; line-height:1.2; }
+  .simple-alphabet-popover .sound-alphabet-grid button small { font-size:12px; line-height:1.25; }
+}
+
+/* The two header panels use the same paper, scale and controls. */
+.app-header .header-control-btn--menu { width:40px; height:40px; border:1px solid var(--border-soft) !important; border-radius:10px; color:var(--reader-ink) !important; box-shadow:none !important; }
+.app-header .header-control-btn--menu[aria-expanded='true'] { background:var(--deda-sky) !important; border-color:var(--reader-ink) !important; }
+.settings-popover { position:fixed; z-index:230; top:84px; right:max(24px,calc((100vw - 1120px)/2)); width:320px; max-width:calc(100vw - 48px); max-height:calc(100dvh - 144px); overflow-y:auto; padding:20px; border:1px solid var(--border-soft); border-radius:20px; background:var(--reader-paper); color:var(--reader-ink); box-shadow:var(--shadow-panel); }
+.settings-section { margin-top:18px; }
+.settings-section h3 { margin:0 0 9px; font-size:12px; line-height:1.5; font-weight:550; color:var(--text-secondary); }
+.settings-section .alphabet-transliteration { width:100%; }
+.settings-section .alphabet-transliteration button { flex:1; min-height:40px; font-size:12px; }
+.settings-popover button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.legal-page [id] { scroll-margin-top:90px; }
+@media(max-width:760px) {
+  .settings-popover { top:74px; right:20px; max-width:calc(100vw - 40px); max-height:calc(100dvh - 168px); padding:16px; border-radius:15px; }
+  .settings-popover .simple-popover-heading { top:-16px; }
+}

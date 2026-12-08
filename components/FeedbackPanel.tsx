@@ -2,7 +2,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 
 const MESSAGE_MAX_LENGTH = 2000;
 const CONTACT_MAX_LENGTH = 200;
@@ -169,7 +168,7 @@ export default function FeedbackPanel({
                     </div>
                 )}
 
-                <p className="feedback-privacy-note">Сообщение и указанный контакт нужны только для ответа. <Link href="/privacy">О данных</Link>.</p>
+                <p className="feedback-privacy-note">Сообщение и указанный контакт нужны только для ответа.</p>
                 <div className="pt-2">
                     <button
                         className="ui-button ui-button-primary w-full"

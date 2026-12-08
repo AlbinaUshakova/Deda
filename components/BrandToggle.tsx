@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import DedaSymbol from './DedaSymbol';
+import SoundIcon from './SoundIcon';
 
 export default function BrandToggle() {
   const pathname = usePathname();
@@ -35,9 +36,10 @@ export default function BrandToggle() {
           window.dispatchEvent(new CustomEvent('deda:toggle-alphabet'));
         }}
         aria-label="Показать или скрыть грузинский алфавит"
-        title="Показать/скрыть алфавит"
+        aria-expanded={alphabetOpen}
+        aria-controls="game-alphabet"
       >
-        Алфавит
+        <SoundIcon size={16}/> <span>Алфавит</span>
       </button>}
     </div>
   );

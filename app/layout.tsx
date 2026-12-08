@@ -97,7 +97,7 @@ export default function RootLayout({
         <footer className="site-footer shrink-0 border-t border-[var(--header-border)] bg-[var(--header-bg)] text-xs tracking-[0.01em] text-[var(--text-secondary)]">
           <div className="site-footer-inner">
             <span>© 2026 Deda</span>
-            <nav className="site-footer-links" aria-label="Информация о сайте"><Link href="/privacy">Конфиденциальность</Link><Link href="/terms">Условия</Link><Link href="/cookies">Данные в браузере</Link><Link href="/contact">Контакты</Link></nav>
+            <nav className="site-footer-links" aria-label="Информация о сайте"><Link href="/privacy">Конфиденциальность</Link><Link href="/terms">Условия</Link><Link href="/contact">Контакты</Link></nav>
           </div>
         </footer>
 
