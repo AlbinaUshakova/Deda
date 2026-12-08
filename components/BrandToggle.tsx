@@ -19,11 +19,12 @@ export default function BrandToggle() {
 
   return (
     <div className="header-brand-wrap inline-flex items-center gap-4">
-      <Link href="/" className="header-brand-label" aria-label="Deda — к чтению">
+      <Link href="/" className="header-brand-label" aria-label="Deda — главная">
         <span className="deda-brand-mark" lang="ka" aria-hidden="true">დ</span><span>Deda<span className="deda-brand-period">.</span></span>
       </Link>
       <button
         type="button"
+        data-alphabet-trigger
         className={`header-control-btn header-control-btn--alphabet header-control-btn--alphabet-secondary inline-flex items-center justify-center px-2.5 ${
           alphabetOpen ? 'header-control-btn--active' : ''
         }`}

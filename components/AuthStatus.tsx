@@ -1,14 +1,13 @@
 // components/AuthStatus.tsx
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import SettingsPanel from '@/components/SettingsPanel';
 import FeedbackPanel from '@/components/FeedbackPanel';
 import { getSettings, setSettings, type Settings } from '@/lib/settings';
 
 export default function AuthStatus() {
     const [open, setOpen] = useState(false);
-    const [showSettings, setShowSettings] = useState(false);
     const [showFeedback, setShowFeedback] = useState(false);
     const [theme, setTheme] = useState<Settings['theme']>('light');
     const [transliterationMode, setTransliterationMode] = useState<Settings['transliterationMode']>('ru');
@@ -31,7 +30,6 @@ export default function AuthStatus() {
     };
     const closeAllProfileLayers = () => {
         setOpen(false);
-        setShowSettings(false);
         setShowFeedback(false);
     };
     const menuLabel = 'Меню';
@@ -98,6 +96,7 @@ export default function AuthStatus() {
                 <button
                     onClick={toggleMenu}
                     aria-label="Открыть меню"
+                    aria-expanded={open}
                     className={`header-control-btn header-control-btn--menu inline-flex items-center justify-center ${
                         open ? 'header-control-btn--active' : ''
                     }`}
@@ -128,18 +127,6 @@ export default function AuthStatus() {
                         </div>
 
                         <div className="space-y-0.5 pt-2 pb-1">
-                            {/* Настройки игры */}
-                            <button
-                                className={menuItemClass}
-                                onClick={() => {
-                                    closeMenu();
-                                    setShowSettings(true);
-                                }}
-                            >
-                                <span aria-hidden>⚙️</span>
-                                <span>Настройки игры</span>
-                            </button>
-
                             {/* Помощь и обратная связь */}
                             <button
                                 className={menuItemClass}
@@ -267,21 +254,11 @@ export default function AuthStatus() {
                             </div>
                         </div>
 
+                        <div className="menu-site-links"><Link href="/privacy" onClick={closeMenu}>О данных</Link><Link href="/contact" onClick={closeMenu}>Контакты</Link></div>
                     </div>
                 )}
             </div>
 
-            {showSettings && (
-                <SettingsPanel
-                    onClose={() => {
-                        setShowSettings(false);
-                    }}
-                    onBack={() => {
-                        setShowSettings(false);
-                        openMenu();
-                    }}
-                />
-            )}
             {showFeedback && (
                 <FeedbackPanel
                     onClose={() => {

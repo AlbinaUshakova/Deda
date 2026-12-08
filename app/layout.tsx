@@ -1,14 +1,12 @@
 import "./globals.css";
 import "./product-design.css";
+import Link from "next/link";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import AuthStatus from "@/components/AuthStatus";
 import BrandToggle from "@/components/BrandToggle";
 import GlobalAlphabetOverlay from "@/components/GlobalAlphabetOverlay";
 import StandaloneModeSync from "@/components/StandaloneModeSync";
 import ThemeSync from "@/components/ThemeSync";
-import VercelAnalytics from "@/components/VercelAnalytics";
-import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -75,6 +73,7 @@ export default function RootLayout({
   return (
     <html lang="ru">
       <body className="min-h-screen min-h-[100dvh] text-[var(--app-text)]">
+        <a className="skip-link" href="#main-content">К содержимому</a>
         <ThemeSync />
         <StandaloneModeSync />
         <header className="app-header sticky top-0 z-[260] h-[clamp(48px,7.2vh,66px)] w-full border-b border-[var(--header-border)] bg-[var(--header-bg)] text-[var(--header-text)] backdrop-blur-md">
@@ -90,20 +89,18 @@ export default function RootLayout({
         </header>
         <GlobalAlphabetOverlay />
 
-        <main className="min-h-screen min-h-[100dvh] w-full bg-[var(--app-bg)]">
+        <main id="main-content" tabIndex={-1} className="min-h-screen min-h-[100dvh] w-full bg-[var(--app-bg)]">
           <div className="app-main-inner mx-auto w-full bg-[var(--app-bg)] lg:w-[92vw] xl:w-[86vw] 2xl:w-[78vw] min-[1900px]:w-[70vw] min-[2100px]:w-[68vw] max-w-[1820px]">
             {children}
           </div>
         </main>
         <footer className="border-t border-[var(--header-border)] bg-[var(--header-bg)] px-4 py-4 text-center text-xs tracking-[0.01em] text-[var(--text-secondary)]">
           <div className="mx-auto w-full max-w-[1820px]">
-            © 2026 Deda. Учимся читать по-грузински играя.
+            <span>© 2026 Дедо</span>
+            <nav className="site-footer-links" aria-label="Информация о сайте"><Link href="/privacy">Конфиденциальность</Link><Link href="/terms">Условия</Link><Link href="/cookies">Данные в браузере</Link><Link href="/contact">Контакты</Link></nav>
           </div>
         </footer>
-        <Suspense fallback={null}>
-          <GoogleAnalytics />
-        </Suspense>
-        <VercelAnalytics />
+
       </body>
     </html>
   );

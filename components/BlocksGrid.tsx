@@ -1,7 +1,8 @@
 // src/components/BlocksGrid.tsx
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { createPortal } from 'react-dom';
 
 const BOARD_SIZE = 8;
@@ -25,8 +26,6 @@ type BlocksGridProps = {
   onRoundFinished: () => void;
   onRestartRequested: () => void;
   onGameOver: () => void;
-  initialBestScore?: number;
-  onBestScoreChange?: (best: number) => void;
   topActions?: React.ReactNode;
   paletteSlotId?: string;
   palettePlacement?: 'side' | 'bottom';
@@ -460,8 +459,6 @@ export default function BlocksGrid({
   onRoundFinished,
   onRestartRequested,
   onGameOver,
-  initialBestScore = 0,
-  onBestScoreChange,
   topActions,
   paletteSlotId = 'blocks-palette-slot',
   palettePlacement = 'side',
@@ -472,8 +469,9 @@ export default function BlocksGrid({
   const [hover, setHover] = useState<HoverPos>(null);
 
   const [score, setScore] = useState(0);
-  const [bestScore, setBestScore] = useState(initialBestScore);
   const [gameOver, setGameOver] = useState(false);
+  const [selectedPiece, setSelectedPiece] = useState<Piece | null>(null);
+  const lossTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [clearedCells, setClearedCells] = useState<ClearedCell[]>([]);
 
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -486,10 +484,6 @@ export default function BlocksGrid({
     palettePlacement === 'bottom'
       ? 'min(54dvh, clamp(160px, 92vw, 480px))'
       : BOARD_PIXEL_SIZE;
-
-  useEffect(() => {
-    setBestScore(initialBestScore || 0);
-  }, [initialBestScore]);
 
   useEffect(() => {
     const el = document.getElementById(paletteSlotId);
@@ -522,6 +516,26 @@ export default function BlocksGrid({
     };
   }, []);
 
+  const queueGameOver = useCallback(() => {
+    if (lossTimerRef.current) clearTimeout(lossTimerRef.current);
+    lossTimerRef.current = setTimeout(() => { setGameOver(true); setSelectedPiece(null); onGameOver(); }, 600);
+  }, [onGameOver]);
+  useEffect(() => () => { if(lossTimerRef.current) clearTimeout(lossTimerRef.current); }, []);
+
+  const commitMove = useCallback((piece: Piece, row: number, col: number) => {
+    if(gameOver || !bag.some(item => item.id === piece.id) || !canPlace(board,piece.shape,row,col)) return;
+    const result = clearLines(placePiece(board,piece.shape,row,col,piece.color));
+    setBoard(result.board); setScore(value => value + result.cleared); setHover(null); setSelectedPiece(null);
+    if(result.cleared > 0 && result.clearedCellsRaw.length) {
+      setClearedCells(result.clearedCellsRaw.map(cell => ({...cell,color1:randomPaletteColor(),color2:randomPaletteColor()})));
+      setTimeout(() => setClearedCells([]),1900);
+    }
+    const rest = bag.filter(item => item.id !== piece.id);
+    setBag(rest);
+    if(rest.length === 0) onRoundFinished();
+    else if(!hasAnyMove(result.board,rest)) queueGameOver();
+  },[bag,board,gameOver,onRoundFinished,queueGameOver]);
+
   // новый раунд: подбираем мешок
   useEffect(() => {
     if (roundId <= 0) return;
@@ -530,10 +544,7 @@ export default function BlocksGrid({
     setBag(newBag);
 
     if (newBag.length === 0 || !hasAnyMove(board, newBag)) {
-      setTimeout(() => {
-        setGameOver(true);
-        // onGameOver();
-      }, 2000);
+      queueGameOver();
     } else {
       setGameOver(false);
     }
@@ -580,88 +591,17 @@ export default function BlocksGrid({
       setHover(nearest);
     };
 
-    const onUp = () => {
-      setDrag(prev => {
-        if (!prev || gameOver) {
-          setHover(null);
-          return null;
-        }
-        const piece = prev.piece;
-        if (!boardRef.current) {
-          setHover(null);
-          return null;
-        }
-
-        const rect = boardRef.current.getBoundingClientRect();
-        const relX = prev.pointerX - rect.left;
-        const relY = prev.pointerY - rect.top;
-        const maxCol = Math.max(...piece.shape.cells.map(c => c.c)) + 1;
-        const maxRow = Math.max(...piece.shape.cells.map(c => c.r)) + 1;
-        const baseCol = Math.round(relX / cellSize - maxCol / 2);
-        const baseRow = Math.round(relY / cellSize - maxRow / 2);
-        const finalPos = findNearestValidPos(board, piece.shape, baseRow, baseCol, 2);
-
-        if (!finalPos) {
-          setHover(null);
-          return null;
-        }
-
-        const { row, col } = finalPos;
-
-        if (canPlace(board, piece.shape, row, col)) {
-          const placed = placePiece(board, piece.shape, row, col, piece.color);
-          const {
-            board: clearedBoard,
-            cleared,
-            clearedCellsRaw,
-          } = clearLines(placed);
-
-          const gainedLines = cleared;
-          const newScore = score + gainedLines;
-
-          setBoard(clearedBoard);
-          setScore(newScore);
-          setBestScore(prevBest => {
-            const updated = newScore > prevBest ? newScore : prevBest;
-            if (onBestScoreChange) onBestScoreChange(updated);
-            return updated;
-          });
-
-          if (cleared > 0 && clearedCellsRaw.length) {
-            const withColors: ClearedCell[] = clearedCellsRaw.map(cell => ({
-              r: cell.r,
-              c: cell.c,
-              color1: randomPaletteColor(),
-              color2: randomPaletteColor(),
-            }));
-            setClearedCells(withColors);
-            setTimeout(() => setClearedCells([]), 1900);
-          }
-
-          setBag(oldBag => {
-            const rest = oldBag.filter(p => p.id !== piece.id);
-            setHover(null);
-
-            if (rest.length > 0) {
-              if (!hasAnyMove(clearedBoard, rest)) {
-                setTimeout(() => {
-                  setGameOver(true);
-                  // onGameOver();
-                }, 2000);
-                return rest;
-              }
-              return rest;
-            }
-
-            onRoundFinished();
-            return rest;
-          });
-        } else {
-          setHover(null);
-        }
-
-        return null;
-      });
+    const onUp = (event: PointerEvent) => {
+      const piece=drag.piece;
+      const rect=boardRef.current?.getBoundingClientRect();
+      setDrag(null);setHover(null);
+      if(!rect || gameOver) return;
+      const width=Math.max(...piece.shape.cells.map(cell => cell.c))+1;
+      const height=Math.max(...piece.shape.cells.map(cell => cell.r))+1;
+      const col=Math.round((event.clientX-rect.left)/cellSize-width/2);
+      const row=Math.round((event.clientY-rect.top)/cellSize-height/2);
+      const position=findNearestValidPos(board,piece.shape,row,col,2);
+      if(position) commitMove(piece,position.row,position.col);
     };
 
     window.addEventListener('pointermove', onMove);
@@ -670,17 +610,7 @@ export default function BlocksGrid({
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
     };
-  }, [
-    drag,
-    board,
-    hover,
-    score,
-    cellSize,
-    gameOver,
-    onRoundFinished,
-    onGameOver,
-    onBestScoreChange,
-  ]);
+  }, [drag,board,cellSize,gameOver,commitMove]);
 
   const dragPiece = drag?.piece ?? null;
 
@@ -691,6 +621,8 @@ export default function BlocksGrid({
   };
 
   const handleRestart = () => {
+    if(lossTimerRef.current) clearTimeout(lossTimerRef.current);
+    setSelectedPiece(null);
     setBoard(createEmptyBoard());
     setScore(0);
     setBag([]);
@@ -718,7 +650,7 @@ export default function BlocksGrid({
         >
           <div className="mb-[clamp(4px,0.8vh,8px)] px-1 relative z-[70]">
             <div className="blocks-grid-score">
-              <span>Очки: <strong>{score}</strong></span><span>Рекорд: {bestScore}</span>
+              <span>Очки: <strong>{score}</strong></span>
               {topActions}
             </div>
           </div>
@@ -753,8 +685,20 @@ export default function BlocksGrid({
                 );
 
                 return (
-                  <div
+                  <button
                     key={`${r}-${c}`}
+                    type="button"
+                    data-row={r}
+                    data-col={c}
+                    aria-label={`Ряд ${r+1}, клетка ${c+1}${color ? ', занята' : ', свободна'}`}
+                    disabled={gameOver}
+                    tabIndex={selectedPiece && r===0 && c===0 ? 0 : -1}
+                    onClick={() => { if(selectedPiece) commitMove(selectedPiece,r,c); }}
+                    onKeyDown={event => {
+                      const offset:Record<string,[number,number]>={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
+                      const delta=offset[event.key]; if(!delta) return;event.preventDefault();
+                      boardRef.current?.querySelector<HTMLButtonElement>(`[data-row="${Math.max(0,Math.min(7,r+delta[0]))}"][data-col="${Math.max(0,Math.min(7,c+delta[1]))}"]`)?.focus();
+                    }}
                     className="blocks-grid-cell relative overflow-hidden rounded-lg bg-[var(--grid-cell)] transition-all duration-150 hover:-translate-y-[1px] hover:bg-[var(--grid-cell-hover)]"
                   >
                     {color && (
@@ -779,28 +723,19 @@ export default function BlocksGrid({
                         }
                       />
                     )}
-                  </div>
+                  </button>
                 );
               }),
             )}
 
             {gameOver && (
-              <div className="absolute inset-0 rounded-3xl flex items-center justify-center pointer-events-none">
-                <div className="blocks-grid-gameover-overlay absolute inset-0 rounded-3xl bg-slate-900/24" />
-                <div className="blocks-grid-gameover-card pointer-events-auto relative mx-4 w-[min(100%,286px)] rounded-[24px] border border-white/80 bg-white px-5 py-4 text-center shadow-[0_16px_34px_rgba(15,23,42,0.16)]">
-                  <div className="blocks-grid-gameover-title text-slate-800 text-[19px] font-semibold tracking-[-0.02em]">
-                    Ходов больше нет
-                  </div>
-                  <div className="blocks-grid-gameover-text mt-1.5 text-[14px] leading-[1.3] text-slate-600">
-                    Фигуры разместить нельзя
-                  </div>
-                  <div className="mt-3 flex justify-center">
-                    <button
-                      onClick={handleRestart}
-                      className="blocks-grid-gameover-button inline-flex min-h-[42px] min-w-[160px] items-center justify-center rounded-2xl bg-indigo-600 px-5 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(79,70,229,0.18)] transition-all duration-150 hover:bg-indigo-700"
-                    >
-                      Сыграть снова
-                    </button>
+              <div className="game-over-backdrop">
+                <div className="game-over-dialog" role="dialog" aria-labelledby="game-over-title">
+                  <h2 id="game-over-title">Ходов больше нет</h2>
+                  <p>Можно сыграть ещё или вернуться к чтению.</p>
+                  <div className="game-over-actions">
+                    <button autoFocus type="button" onClick={handleRestart} className="ui-button ui-button-primary">Сыграть снова</button>
+                    <Link href="/study/all" className="ui-button ui-button-secondary">Читать</Link>
                   </div>
                 </div>
               </div>
@@ -825,7 +760,7 @@ export default function BlocksGrid({
       )}
 
       {/* палитра фигур слева */}
-      {paletteContainer &&
+      {paletteContainer && !gameOver &&
         createPortal(
           <div
             className={
@@ -834,7 +769,7 @@ export default function BlocksGrid({
                 : 'flex h-full w-full flex-col items-center justify-center gap-[clamp(16px,2.8vh,30px)] overflow-visible py-1'
             }
           >
-            {bag.map(piece => {
+            {bag.map((piece,index) => {
               const widthCells =
                 Math.max(...piece.shape.cells.map(c => c.c)) + 1;
               const heightCells =
@@ -844,10 +779,14 @@ export default function BlocksGrid({
               const previewCellSize = cellSize * PREVIEW_SCALE;
 
               return (
-                <div
+                <button
                   key={piece.id}
+                  type="button"
+                  aria-label={`Фигура ${index+1}, ${piece.shape.cells.length} клеток`}
+                  aria-pressed={selectedPiece?.id === piece.id}
+                  onClick={event => {setSelectedPiece(piece);if(event.detail===0) boardRef.current?.querySelector<HTMLButtonElement>('[data-row="0"][data-col="0"]')?.focus();}}
                   onPointerDown={e => startDrag(piece, e)}
-                  className="cursor-pointer touch-none"
+                  className="game-piece-button cursor-pointer touch-none"
                   style={{
                     width: widthCells * previewCellSize,
                     height: heightCells * previewCellSize,
@@ -855,7 +794,7 @@ export default function BlocksGrid({
                   }}
                 >
                   <PieceSVG piece={piece} cellSize={previewCellSize} />
-                </div>
+                </button>
               );
             })}
           </div>,

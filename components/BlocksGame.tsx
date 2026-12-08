@@ -5,8 +5,6 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import BlocksGrid from './BlocksGrid';
 import DiscoverySignal from './DiscoverySignal';
-import { upsertProgress } from '@/lib/supabase';
-import { getSettings } from '@/lib/settings';
 import { trackEvent } from '@/lib/analytics';
 import { buildGameAnswerChoices } from '@/lib/gameAnswerChoices';
 
@@ -16,8 +14,6 @@ type BlocksGameProps = {
   words: Word[];
   choiceWords?: Word[];
   episodeId?: string;
-  // рекорд уровня, который пришёл с карты
-  initialBest?: number;
   topActions?: React.ReactNode;
 };
 
@@ -472,7 +468,6 @@ export default function BlocksGame({
   words,
   choiceWords = words,
   episodeId,
-  initialBest = 0,
   topActions,
 }: BlocksGameProps) {
   const gameStartTrackedRef = useRef(false);
@@ -481,10 +476,7 @@ export default function BlocksGame({
 
   const [mode, setMode] = useState<Mode>('question');
   const [roundId, setRoundId] = useState(0);
-  const [direction, setDirection] = useState<TranslationDirection>(() => {
-    if (typeof window === 'undefined') return getSettings().translationDirection;
-    return getSettings().translationDirection;
-  });
+  const direction: TranslationDirection = 'ge-ru';
 
   const [question, setQuestion] = useState<Question | null>(null);
   const [rejectedChoices, setRejectedChoices] = useState<string[]>([]);
@@ -516,11 +508,6 @@ export default function BlocksGame({
     ? buildGameAnswerChoices(question, words, direction, isSameAnswer, roundId, choiceWords)
     : [], [question, words, choiceWords, direction, roundId]);
 
-  // рекорд уровня (тот же, что на карте)
-  const [bestScore, setBestScore] = useState(initialBest);
-  useEffect(() => {
-    setBestScore(initialBest);
-  }, [initialBest]);
 
   // helper: очистить таймер показа правильного ответа
   const clearRevealTimer = () => {
@@ -545,19 +532,6 @@ export default function BlocksGame({
       clearCorrectTimer();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    const syncDirectionFromSettings = () => {
-      const next = getSettings().translationDirection;
-      setDirection(prev => (prev === next ? prev : next));
-    };
-
-    syncDirectionFromSettings();
-    window.addEventListener('deda:settings-updated', syncDirectionFromSettings as EventListener);
-    return () => {
-      window.removeEventListener('deda:settings-updated', syncDirectionFromSettings as EventListener);
-    };
   }, []);
 
   useEffect(() => {
@@ -829,12 +803,10 @@ export default function BlocksGame({
   const handleGameOver = () => {
     trackEvent('finish_play_session', {
       episode_id: episodeId ?? null,
-      best_score: bestScore,
       words_total: words.length,
     });
     setMode('gameOver');
     setHardGameOver(true);
-    // прогресс уже сохранён при обновлении рекорда
   };
 
   const handleRestartRequested = () => {
@@ -848,15 +820,7 @@ export default function BlocksGame({
     gotoNextFromQueue(false);
   };
 
-  // когда из BlocksGrid приходит новый рекорд — обновляем прогресс и карту
-  const handleBestScoreChange = (newBest: number) => {
-    setBestScore(newBest);
-    if (!episodeId) return;
-    upsertProgress(episodeId, newBest).catch(console.error);
-  };
-
   const isQuestionVisible = mode === 'question';
-  const isGameOver = mode === 'gameOver';
   const shouldRenderQuestionPanel = isQuestionVisible && !hardGameOver;
   const showQuestionStage = !isNarrowLayout || (shouldRenderQuestionPanel && isQuestionVisible);
   const paletteSlotId = isNarrowLayout ? 'blocks-palette-slot-mobile' : 'blocks-palette-slot';
@@ -973,7 +937,7 @@ export default function BlocksGame({
 
                       {answerState === 'correct' && !showCorrect && <div className="game-discovery" role="status"><DiscoverySignal label="Ага, верно!"/></div>}
                       {error && !showCorrect && (
-                        <div role="status" className="mt-2 text-[13px] text-red-500">
+                        <div role="status" className="mt-2 text-[13px] text-[var(--accent)]">
                           {attempts >= 3
                             ? 'Неверно, сейчас покажем верный ответ.'
                             : 'Неверно, попробуй ещё раз.'}
@@ -1011,8 +975,6 @@ export default function BlocksGame({
             onRoundFinished={handleRoundFinished}
             onRestartRequested={handleRestartRequested}
             onGameOver={handleGameOver}
-            initialBestScore={bestScore}
-            onBestScoreChange={handleBestScoreChange}
             topActions={topActions}
             paletteSlotId={paletteSlotId}
             palettePlacement={isNarrowLayout ? 'bottom' : 'side'}
@@ -1024,11 +986,7 @@ export default function BlocksGame({
               ' w-full min-h-[clamp(82px,15vh,140px)] items-center justify-center'
             }
           />
-          {isGameOver && (
-            <div className="learning-completion ui-surface-card mt-4 w-full max-w-[388px] px-4 py-4 text-center">
-              <Link href="/" className="ui-button ui-button-primary" onClick={() => trackEvent('open_study', {episode_id:'all',source:'play_game_over'})}>Читать дальше →</Link>
-            </div>
-          )}
+
         </div>
       </div>
     </div>

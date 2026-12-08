@@ -1,0 +1,2 @@
+import type { MetadataRoute } from 'next';
+export default function manifest():MetadataRoute.Manifest {return {name:'Дедо — читать по-грузински',short_name:'Дедо',description:'Слушай буквы, читай слова и фразы, закрепляй в игре.',start_url:'/',display:'standalone',lang:'ru',background_color:'#f7f1e7',theme_color:'#233a55',icons:[{src:'/images/deda-app-icon.png',sizes:'1024x1024',type:'image/png',purpose:'any'}]};}

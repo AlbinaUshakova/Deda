@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import ExerciseHeader from '@/components/ExerciseHeader';
-import { useEffect, useState, useMemo } from 'react';
-import { loadProgressMap, getLocalProgress } from '@/lib/supabase';
+import { useEffect, useMemo } from 'react';
 import BlocksGame from '@/components/BlocksGame';
 import { trackEvent } from '@/lib/analytics';
 import { useReadingGameWords } from '@/lib/useReadingGameWords';
@@ -19,36 +18,6 @@ export default function PlayClient({
   episodeId: string;
   bundled: Episode | null;
 }) {
-  const [initialBest, setInitialBest] = useState<number>(0);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    let localBest = 0;
-    if (typeof window !== 'undefined') {
-      const local = getLocalProgress();
-      const row = local.find(r => r.episodeId === episodeId);
-      if (row) localBest = row.best;
-    }
-    setInitialBest(localBest);
-
-    loadProgressMap()
-      .then(progressMap => {
-        if (cancelled) return;
-        const serverBest = progressMap[episodeId] ?? 0;
-        if (serverBest > localBest) {
-          setInitialBest(serverBest);
-        }
-      })
-      .catch(e => {
-        console.error('load progress for episode error', e);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [episodeId]);
-
   const title = bundled?.title || episodeId;
   const words = useMemo(() => {
     if (!bundled) return [];
@@ -112,13 +81,12 @@ export default function PlayClient({
               words={game.words}
               choiceWords={choiceWords}
               episodeId={episodeId}
-              initialBest={initialBest}
             />
           ) : (
             <div className="learning-empty">
               <h2>Сначала почитай карточки</h2>
               <p>В игре — только просмотренные слова.</p>
-              <Link className="ui-button ui-button-primary" href="/">Читать →</Link>
+              <Link className="ui-button ui-button-primary" href="/study/all">Читать →</Link>
             </div>
           )}
         </div>
