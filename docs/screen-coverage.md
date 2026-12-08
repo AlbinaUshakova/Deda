@@ -50,7 +50,7 @@ The owner-only feedback administration route is not part of the learner navigati
 - Figma creation results: all roots have editable layers/components and zero missing fonts. Desktop card and complete alphabet screenshots were inspected, plus the earlier core flow/landing/game-control/state screenshots.
 - Live Vercel preview: layouts inspected at 390 × 844, 1280 × 800 and 1440 × 900. All nine study routes load 35 cards without horizontal overflow at 390 px.
 - Browser interactions: one ArrowRight advances one card; Space flips once; adding/removing a favorite changes the Favorites deck; a one-card Favorites game offers typed answers.
-- Game: four answer choices, rejected wrong choice and feedback, correct-answer transition to figures, and a successful typed answer were exercised. Dragging figures was attempted but placement was not confirmed.
+- Game: four answer choices, rejected wrong choice and feedback, correct-answer transition to figures, a successful typed answer and dragging a 3 × 3 figure onto the board were exercised. Long question controls remain inside the card in the final preview.
 - Reading step: five reveals and five checks complete the step, save 5/35, and continue into the next five cards of the same lesson. Browser review exposed the need for a first sentence using only the actual first-step letters; the archive test now uses the real lesson-card ordering.
 - Reader: lesson selection, strict letters, optional unfamiliar-letter highlighting and sound buttons, empty archive and archive counts were exercised. After the first five-card step, the updated preview offers “Первая фиалка” in strict archive mode with no new letters.
 - Homepage alphabet: all 33 keys remain present; the header scrolls to them and letter buttons respond without console errors. Menus, settings, progress and feedback form were inspected in dark mode; light mode was restored.
@@ -59,6 +59,6 @@ The owner-only feedback administration route is not part of the learner navigati
 ## Verification boundaries
 
 - Audible playback was not independently heard. Audio asset existence, button interactions and absence of console errors were checked.
-- Drag placement/game-over progression, every card's auto-play timing, feedback submission and destructive progress reset were not exercised end to end.
+- Line clearing/game-over progression, every card's auto-play timing, feedback submission and destructive progress reset were not exercised end to end.
 - Some Figma composition screenshots were blocked by the Starter MCP limit. Do not label all desktop/game/reader layouts visually approved. The alphabet mockup has clipped small hints and needs taller key instances.
 - The implementation is deployed to a Vercel preview from draft PR #4. Production/main was not changed. Local server binding remains blocked with `EPERM`, so browser checks use the deployed preview.
