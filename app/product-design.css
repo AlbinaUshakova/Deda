@@ -311,6 +311,8 @@ html[data-theme='dark'] {
 .ui-button[aria-disabled='true'] { opacity: .5; cursor: default; }
 .app-header .header-control-btn { background: var(--reader-surface) !important; }
 .app-exercise.app-screen-fixed { min-height: 0 !important; height: calc(100dvh - 72px); overflow-y: auto; overflow-x: hidden; }
+body.app-no-page-scroll > main { min-height: 0 !important; height: calc(100dvh - 72px); }
+body.app-no-page-scroll > footer { display: none; }
 .app-exercise > .app-exercise-inner { width: 100%; max-width: 1168px; height: auto; min-height: 100%; margin-inline: auto; padding: 24px 40px 48px; overflow: visible; }
 .app-exercise .topButtons { padding-right: 0; }
 .app-exercise .topButtons a { min-height: 42px; padding: 10px 18px; font-size: 13px; }
@@ -378,6 +380,7 @@ html[data-theme] .flashcard-main-card--flipped { background: var(--reader-paper)
 @media (max-width: 1000px) { .reader-layout { grid-template-columns: 220px minmax(0,1fr); gap: 24px; }.reader-paper { padding: 28px; }.reader-paper-actions { align-items: stretch; flex-direction: column; } }
 @media (max-width: 700px) {
   .app-exercise.app-screen-fixed { height: calc(100dvh - 62px); }
+  body.app-no-page-scroll > main { height: calc(100dvh - 62px); }
   .app-exercise > .app-exercise-inner { padding: 18px 20px 40px; }
   .app-exercise .topButtons a { min-height: 40px; font-size: 12px; }
   .flashcard-content { padding-inline: 38px !important; }
