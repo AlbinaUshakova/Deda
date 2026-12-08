@@ -18,6 +18,13 @@ export default function ReadingLanding() {
         <h1>И вдруг —<br/><span>ты читаешь</span></h1>
         <p className="landing-reader-description">меню, вывески и чеки на грузинском</p>
       </div>
+      <div className="home-reading-start">
+        <ol className="home-reading-steps" role="list">
+          <li>Читай карточки: новые буквы добавляются постепенно</li>
+          <li>Закрепляй в «Блоках»: верный перевод даёт фигуры для игры</li>
+        </ol>
+        <LandingPracticeStart/>
+      </div>
       <section id="landing-alphabet" className="homepage-alphabet" aria-labelledby="homepage-alphabet-title">
         <div className="homepage-alphabet-intro">
           <Link href="/pancakes" className="grandmother-secret" aria-label="Рецепт панкейков от сванской бабушки" title="Секрет бабушки"><Image className="alphabet-grandmother" src="/images/grandmother-pancakes.webp" width={210} height={140} sizes="(max-width: 760px) 100px, 210px" loading="eager" alt="" aria-hidden="true"/></Link>
@@ -30,13 +37,6 @@ export default function ReadingLanding() {
         <LandingAlphabet/>
         <AlphabetPronunciationNote/>
       </section>
-      <div className="home-reading-start">
-        <ol className="home-reading-steps" role="list">
-          <li>Читай карточки: новые буквы добавляются постепенно</li>
-          <li>Закрепляй в «Блоках»: верный перевод даёт фигуры для игры</li>
-        </ol>
-        <LandingPracticeStart/>
-      </div>
     </section>
   </div>;
 }

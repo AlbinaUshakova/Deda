@@ -728,7 +728,7 @@ html[data-theme='dark'] .app-exercise::after { opacity:.38; }
 }
 @media(max-width:760px) {
   .alphabet-first-home { width:calc(100% - 40px); }
-  .alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(0,1fr); grid-template-areas:'intro' 'alphabet' 'start'; grid-template-rows:auto; gap:24px; padding:28px 0 20px; }
+  .alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(0,1fr); grid-template-areas:'intro' 'start' 'alphabet'; grid-template-rows:auto; gap:24px; padding:28px 0 20px; }
   .alphabet-first-home .landing-reader-copy h1 { font-size:42px; margin:14px 0; }
   .alphabet-first-home .landing-reader-description { font-size:14px; line-height:1.65; max-width:37ch; }
   .homepage-alphabet { padding:16px; }
