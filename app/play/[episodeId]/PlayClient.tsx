@@ -86,6 +86,10 @@ export default function PlayClient({
     })) satisfies Word[];
   }, [bundled]);
 
+  const choiceWords = useMemo(() => (bundled?.cards ?? [])
+    .filter(card => card.type === 'word' || card.type === 'phrase')
+    .map(card => ({ ge: card.ge_text, ru: card.ru_meaning })), [bundled]);
+
   const game = useFavoriteGameWords(words, episodeId);
   const hasWords = game.words.length > 0;
   const studyHref = `/study/${episodeId}` as Route;
@@ -120,6 +124,7 @@ export default function PlayClient({
           {!game.ready ? <p className="learning-empty" role="status">Загружаем избранные карточки…</p> : hasWords ? (
             <BlocksGame
               words={game.words}
+              choiceWords={choiceWords}
               episodeId={episodeId}
               initialBest={initialBest}
               nextStudyHref={nextStudyHref}

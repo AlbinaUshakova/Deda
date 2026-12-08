@@ -35,7 +35,7 @@ export default function BlocksClient({
     <main className="app-exercise app-screen-fixed relative overflow-hidden"><div className="app-exercise-inner">
       <ExerciseHeader episodeId={episodeId} title={title} view="play" />
       {!game.ready ? <p role="status">Загружаем избранное…</p> : bundled && game.words.length > 0 ? (
-        <BlocksGame words={game.words} episodeId={episodeId} />
+        <BlocksGame words={game.words} choiceWords={words} episodeId={episodeId} />
       ) : (
         <div className="learning-empty"><h2>Пока нет карточек для игры.</h2><p>Добавь карточки в избранное или выбери урок.</p><Link className="ui-button ui-button-primary" href="/lessons">Выбрать урок →</Link></div>
       )}
