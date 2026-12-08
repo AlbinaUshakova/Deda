@@ -682,3 +682,38 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 .blocks-grid-cell { padding:0; border:0; }
 .sound-alphabet-grid button:focus-visible,.simple-popover-heading button:focus-visible,.site-footer-links a:focus-visible,.legal-page a:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
 .game-piece-button svg { pointer-events:none; }
+
+/* The alphabet is the main interaction on the homepage. */
+.alphabet-first-home { max-width:1160px; width:calc(100% - 48px); }
+.alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(260px,.8fr) minmax(0,1.35fr); grid-template-areas:'intro alphabet' 'start alphabet'; gap:24px 54px; align-items:start; padding:44px 0 48px; }
+.alphabet-first-home .landing-reader-copy { grid-area:intro; }
+.alphabet-first-home .landing-reader-copy h1 { margin:18px 0; font-size:clamp(43px,4.4vw,62px); line-height:1.05; }
+.alphabet-first-home .landing-reader-description { font-size:15px; line-height:1.7; margin-bottom:0; max-width:36ch; }
+.homepage-alphabet { grid-area:alphabet; min-width:0; padding:26px; border:1px solid color-mix(in srgb,var(--deda-honey) 58%,var(--border-soft)); border-radius:22px; background:color-mix(in srgb,var(--reader-paper) 45%,var(--reader-surface)); }
+.homepage-alphabet-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.homepage-alphabet-heading h2 { margin:0; font-size:22px; font-weight:550; letter-spacing:-.025em; line-height:1.3; }
+.homepage-alphabet-heading > span { flex-shrink:0; font-size:11px; color:var(--text-secondary); }
+.native-voice-badge { display:flex; align-items:center; gap:8px; margin:12px 0 22px; font-size:12px; line-height:1.5; color:var(--text-secondary); }
+.native-voice-badge svg { flex-shrink:0; color:var(--accent); }
+.homepage-alphabet .sound-alphabet-grid { gap:8px; }
+.homepage-alphabet .sound-alphabet-grid button { position:relative; min-height:74px; border-radius:12px; transition:background .15s,border-color .15s,transform .15s; }
+.homepage-alphabet .sound-alphabet-grid button > span { font-size:33px; }
+.homepage-alphabet .sound-alphabet-grid button small { font-size:11px; }
+.homepage-alphabet .sound-alphabet-grid button:hover { transform:translateY(-2px); }
+.homepage-alphabet .sound-alphabet-grid button.is-playing { background:var(--deda-light); border-color:var(--deda-light-ink); box-shadow:0 0 0 2px color-mix(in srgb,var(--deda-honey) 45%,transparent); }
+.home-reading-start { grid-area:start; align-self:end; max-width:37ch; }
+.home-reading-start > p { margin:0 0 20px; font-size:13px; line-height:1.8; color:var(--text-secondary); }
+.home-reading-meta { display:block; margin-top:12px; font-size:10px; line-height:1.6; color:var(--text-secondary); }
+@media(max-width:1000px) and (min-width:701px) { .alphabet-first-home .landing-reader-hero { column-gap:30px; grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr); }.homepage-alphabet { padding:20px; }.homepage-alphabet .sound-alphabet-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }.homepage-alphabet .sound-alphabet-grid button { min-height:65px; }.homepage-alphabet .sound-alphabet-grid button > span { font-size:29px; }.homepage-alphabet-heading h2 { font-size:19px; } }
+@media(max-width:700px) { .alphabet-first-home { width:calc(100% - 40px); }.alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(0,1fr); grid-template-areas:'intro' 'alphabet' 'start'; gap:24px; padding:28px 0 34px; }.alphabet-first-home .landing-reader-copy h1 { font-size:42px; margin:14px 0; }.alphabet-first-home .landing-reader-description { font-size:14px; line-height:1.65; max-width:37ch; }.homepage-alphabet { padding:16px; border-radius:17px; }.homepage-alphabet-heading h2 { font-size:20px; }.homepage-alphabet-heading > span { font-size:10px; }.native-voice-badge { font-size:11px; gap:7px; margin:10px 0 16px; }.native-voice-badge svg { width:17px; height:17px; }.homepage-alphabet .sound-alphabet-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }.homepage-alphabet .sound-alphabet-grid button { min-height:58px; border-radius:9px; padding:5px 2px; gap:2px; }.homepage-alphabet .sound-alphabet-grid button > span { font-size:27px; }.homepage-alphabet .sound-alphabet-grid button small { font-size:10px; }.home-reading-start { max-width:none; }.home-reading-start > p { margin-bottom:16px; font-size:13px; }.home-reading-start .ui-button { width:100%; }.home-reading-meta { text-align:center; } }
+@media(max-width:360px) { .alphabet-first-home .landing-reader-copy h1 { font-size:38px; }.homepage-alphabet { padding:12px; }.homepage-alphabet-heading h2 { font-size:17px; }.homepage-alphabet .sound-alphabet-grid { gap:5px; }.homepage-alphabet .sound-alphabet-grid button { min-height:52px; }.homepage-alphabet .sound-alphabet-grid button > span { font-size:24px; }.native-voice-badge { font-size:10px; } }
+@media(prefers-reduced-motion:reduce) { .homepage-alphabet .sound-alphabet-grid button { transition:none; }.homepage-alphabet .sound-alphabet-grid button:hover { transform:none; } }
+
+/* Snowy Svaneti: a quiet regional signature, away from the reading surface. */
+.home-mountain-signature { display:block; width:220px; height:108px; object-fit:contain; margin-top:18px; opacity:.86; pointer-events:none; user-select:none; }
+.app-exercise { position:relative; isolation:isolate; }
+.app-exercise::before { content:''; position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); height:min(30vw,350px); background:url('/images/ushba-svaneti.webp') center bottom/contain no-repeat; opacity:.2; pointer-events:none; }
+html[data-theme='dark'] .app-exercise::before { opacity:.16; }
+html[data-theme='dark'] .home-mountain-signature { opacity:.72; }
+@media(max-width:700px) { .home-mountain-signature { width:166px; height:80px; margin-top:12px; margin-left:auto; }.app-exercise::before { width:380px; height:186px; right:-100px; bottom:-12px; opacity:.17; } }
+@media(prefers-reduced-motion:reduce) { .home-mountain-signature { animation:none; } }
