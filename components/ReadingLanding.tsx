@@ -36,7 +36,6 @@ export default function ReadingLanding() {
           <li>Закрепляй в «Блоках»: верный перевод даёт фигуры для игры</li>
         </ol>
         <LandingPracticeStart/>
-        <span className="home-reading-meta">Без регистрации</span>
       </div>
     </section>
   </div>;
