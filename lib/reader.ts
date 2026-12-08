@@ -18,6 +18,7 @@ export type ReaderPassage = {
 // Each line comes from an existing course card. Curated groups keep related
 // sentences together instead of treating arbitrary word combinations as Georgian.
 export const READER_TEXTS = [
+  { id: 'first-flower', title: 'Первая фиалка', lessonId: 'ep1', lines: ['აი ია'] },
   { id: 'first-look', title: 'Посмотри вокруг', lessonId: 'ep1', lines: ['აი სოსო', 'აი ია'] },
   { id: 'soso', title: 'Сосо и его вещи', lessonId: 'ep1', lines: ['აი სოსო', 'აი სოსოს სია', 'აი სოსოს ოთახი'] },
   { id: 'flowers', title: 'Фиалки Ии', lessonId: 'ep1', lines: ['აი ია', 'იას ოთხი ია'] },

@@ -389,7 +389,7 @@ html[data-theme] .flashcard-main-card--flipped { background: var(--reader-paper)
 .blocks-game .game-answer-choices { margin-block: 18px 14px; }
 .blocks-game .game-answer-choices button { min-height: 64px; font-size: 14px; }
 .blocks-board-stage { display: flex; flex-direction: column; align-items: center; padding-top: 28px; }
-.blocks-grid-score { display: flex; justify-content: space-between; gap: 16px; color: var(--text-secondary) !important; font-size: 12px; opacity: 1; padding-bottom: 16px; }
+.blocks-grid-score { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 0 0 12px 68px; color: var(--text-secondary) !important; font-size: 12px; opacity: 1; }
 .blocks-grid-score strong { color: var(--text-primary); font-weight: 550; }
 .blocks-game.is-narrow .blocks-game-layout { grid-template-columns: minmax(0,1fr); max-width: 480px; gap: 24px; }
 .blocks-game.is-narrow .blocks-question-region { min-height: 0; }
@@ -412,7 +412,7 @@ html[data-theme] .flashcard-main-card--flipped { background: var(--reader-paper)
 @media (max-width: 1050px) { .exercise-heading { gap: 20px; }.exercise-navigation { gap: 10px; }.exercise-view-tabs a { padding-inline: 10px; }.blocks-game-layout { grid-template-columns: 320px minmax(0,1fr); gap: 24px; }.blocks-question-card { padding: 20px; } }
 @media (max-width: 700px) {
   .exercise-heading { align-items: flex-start; flex-direction: column; gap: 18px; margin-bottom: 24px; }.exercise-heading h1 { font-size: 22px; }.exercise-navigation { width: 100%; justify-content: space-between; gap: 8px; }.exercise-view-tabs a { padding-inline: 10px; font-size: 12px; }
-  .header-lesson-title { max-width: 21vw; font-size: 11px; }.alphabet-overlay { top: 74px !important; }.alphabet-overlay .home-alphabet-panel { max-height: calc(100dvh - 96px); }
+  .header-lesson-title { display: none; }.alphabet-overlay { top: 74px !important; }.alphabet-overlay .home-alphabet-panel { max-height: calc(100dvh - 96px); }
   .course-more > div:last-child { grid-template-columns: 1fr; }.course-more .ui-button { width: 100%; }
 }
 @media (max-width: 370px) {

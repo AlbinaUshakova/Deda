@@ -942,13 +942,8 @@ export default function BlocksGrid({
               catHintTimeoutRef.current = setTimeout(() => setShowCatLangHint(false), 3200);
             }}
             aria-label="Подсказка по выбору языка"
-            className="absolute left-0 z-[60] select-none"
-            style={{
-              top: palettePlacement === 'bottom' ? -cellSize * 1.18 : -cellSize * 1.48,
-              left: palettePlacement === 'bottom' ? cellSize * 0.08 : -cellSize * 0.02,
-              width: palettePlacement === 'bottom' ? cellSize * 1.95 : cellSize * 2.2,
-              transform: undefined,
-            }}
+            className="blocks-grid-cat absolute left-0 top-0 z-[60] select-none"
+            style={{ width: 56 }}
           >
             {catReaction && (
               <div

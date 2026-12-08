@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { READER_TEXTS, planReaderTexts, readerKnowledge, isGeorgianLetter } from '../lib/reader.ts';
+import { orderLessonCardsByLetterProgression } from '../lib/lessonCardOrder.ts';
 
 const lessons = Array.from({ length: 9 }, (_, index) => {
   const value = JSON.parse(readFileSync(new URL(`../public/content/ka_ru_ep${index + 1}.json`, import.meta.url), 'utf8'));
@@ -37,7 +38,9 @@ test('new letters are all identified, deduplicated and may be allowed explicitly
 });
 
 test('archive uses completed card IDs and offers a text after the first five cards', () => {
-  const readIds = lessons[0].cards.slice(0, 5).map(card => `ep1:${card.ge}`);
+  const firstStep = orderLessonCardsByLetterProgression(lessons[0].cards.map(card => ({ ...card, ge_text: card.ge })), lessons[0].letters).slice(0, 5);
+  assert.deepEqual(firstStep.map(card => card.ge), ['აი', 'ია', 'აი ია', 'სია', 'იას']);
+  const readIds = firstStep.map(card => `ep1:${card.ge}`);
   assert.equal(planReaderTexts(lessons, { lessonId: 'ep9', source: 'archive', readIds: [], allowNewLetters: true }).length, 0);
   const known = readerKnowledge(lessons, 'ep9', readIds, 'archive');
   assert.equal(known.readCount, 5);
