@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getSiteUrl } from '@/lib/seo';
-import LandingAlphabet, { AlphabetTransliterationSwitch } from './LandingAlphabet';
+import LandingAlphabet, { AlphabetTransliterationSwitch, AlphabetPronunciationNote } from './LandingAlphabet';
 import LandingPracticeStart from './LandingPracticeStart';
 
 export default function ReadingLanding() {
@@ -27,11 +27,12 @@ export default function ReadingLanding() {
           </div>
         </div>
         <LandingAlphabet/>
+        <AlphabetPronunciationNote/>
       </section>
       <div className="home-reading-start">
         <ol className="home-reading-steps" role="list">
           <li>Читай карточки: новые буквы добавляются постепенно</li>
-          <li>Закрепляй в «Блоках»: верный перевод даёт фигуры</li>
+          <li>Закрепляй в «Блоках»: верный перевод даёт фигуры для игры</li>
         </ol>
         <LandingPracticeStart/>
         <span className="home-reading-meta">Без регистрации · Продолжишь с того же места</span>

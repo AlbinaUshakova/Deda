@@ -23,8 +23,12 @@ export function AlphabetTransliterationSwitch() {
       <button type="button" aria-pressed={mode==='ru'} onClick={()=>setSettings({transliterationMode:'ru'})}>Кириллица</button>
       <button type="button" aria-pressed={mode==='latin'} onClick={()=>setSettings({transliterationMode:'latin'})}>Латиница</button>
     </div>
-    <p className="alphabet-pronunciation-note">’ — резкий звук, без выдоха{mode==='ru' && <span>«Къ» и «хь» — условно. Точный звук — в озвучке.</span>}</p>
   </div>;
+}
+
+export function AlphabetPronunciationNote() {
+  const mode=useAlphabetMode();
+  return <p className="alphabet-pronunciation-note">’ — резкий звук, без выдоха{mode==='ru' && <span>«Къ» и «хь» — условно. Точный звук — в озвучке.</span>}</p>;
 }
 
 export default function LandingAlphabet() {

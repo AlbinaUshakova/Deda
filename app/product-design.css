@@ -787,6 +787,7 @@ html[data-theme='dark'] .app-exercise::after { opacity:.38; }
 
 .alphabet-pronunciation-note { margin:7px 0 0; font-size:11px; line-height:1.5; color:var(--text-secondary); }
 .alphabet-pronunciation-note span { display:block; margin-top:3px; }
+.homepage-alphabet > .alphabet-pronunciation-note { margin-top:12px; text-align:center; }
 .grandmother-secret { display:block; border-radius:16px; transition:transform .2s; }
 .grandmother-secret:hover { transform:rotate(-2deg); }
 .grandmother-secret:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
