@@ -11,8 +11,8 @@ import { getEpisodesDataSync } from '@/lib/clientContentCache';
 import { getNextLesson } from '@/lib/lessonFlow';
 import { useFavoriteGameWords } from '@/lib/useFavoriteGameWords';
 
-type Word = { ge: string; ru: string; audio?: string };
-type Card = { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string; topic?: string };
+type Word = { ge: string; ru: string; audio?: string; sourceEpisodeId?: string };
+type Card = { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string; sourceEpisodeId?: string; topic?: string };
 type Episode = { id: string; title: string; cards: Card[] };
 
 function getEpisodeFallbackTitle(episodeId: string): string {
@@ -83,6 +83,7 @@ export default function PlayClient({
       ge: c.ge_text,
       ru: c.ru_meaning,
       audio: c.audio_url,
+      sourceEpisodeId: c.sourceEpisodeId,
     })) satisfies Word[];
   }, [bundled]);
 
@@ -121,7 +122,7 @@ export default function PlayClient({
         <ExerciseHeader episodeId={episodeId} title={title} view="play" />
 
         <div className="relative z-50 w-full">
-          {!game.ready ? <p className="learning-empty" role="status">Загружаем избранные карточки…</p> : hasWords ? (
+          {!game.ready ? <p className="learning-empty" role="status">Загружаем игру…</p> : hasWords ? (
             <BlocksGame
               words={game.words}
               choiceWords={choiceWords}

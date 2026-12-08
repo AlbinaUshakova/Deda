@@ -1,6 +1,7 @@
 // components/AuthStatus.tsx
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import SettingsPanel from '@/components/SettingsPanel';
 import ProgressPanel from '@/components/ProgressPanel';
@@ -131,6 +132,10 @@ export default function AuthStatus() {
                         </div>
 
                         <div className="space-y-0.5 pt-2 pb-1">
+                            <Link href="/study/all" className={menuItemClass} onClick={closeMenu}>Читать</Link>
+                            <Link href="/play/all" className={menuItemClass} onClick={closeMenu}>Играть</Link>
+                            <Link href="/study/favorites" className={menuItemClass} onClick={closeMenu}>Избранное</Link>
+                            <Link href="/reader" className={menuItemClass} onClick={closeMenu}>Тексты</Link>
                             {/* Прогресс */}
                             <button
                                 className={menuItemClass}

@@ -12,6 +12,7 @@ export type PracticeState = {
   words: Record<string, WordMemory>;
   days: Record<string, PracticeDay>;
   active: PracticeSession | null;
+  reading?: Record<string, string>;
 };
 
 export const DAILY_WORDS = 5;
@@ -35,6 +36,9 @@ export function parsePractice(raw: string | null): PracticeState {
     const value = JSON.parse(raw);
     if (value?.version !== 1 || !value.words || !value.days) return emptyPractice();
     const state = emptyPractice();
+    if (value.reading && typeof value.reading === 'object') {
+      state.reading = Object.fromEntries(Object.entries(value.reading).filter(([deck, id]) => deck.length < 100 && typeof id === 'string' && id.length < 1000)) as Record<string, string>;
+    }
     for (const [id, entry] of Object.entries(value.words)) {
       const memory = entry as WordMemory;
       if (memory && Number.isInteger(memory.level) && memory.level >= 0 && memory.level < INTERVALS.length && DATE_PATTERN.test(memory.dueOn) && DATE_PATTERN.test(memory.reviewedOn)) {
@@ -55,6 +59,16 @@ export function parsePractice(raw: string | null): PracticeState {
   } catch {
     return emptyPractice();
   }
+}
+
+// Viewing a card adds it to the reading archive, without grading it or changing game scores.
+export function visitReadingCard(state: PracticeState, deckId: string, cardId: string, today: string): PracticeState {
+  if (state.reading?.[deckId] === cardId && state.words[cardId]) return state;
+  return {
+    ...state,
+    reading: { ...state.reading, [deckId]: cardId },
+    words: state.words[cardId] ? state.words : { ...state.words, [cardId]: { level: 0, dueOn: addPracticeDays(today, 1), reviewedOn: today } },
+  };
 }
 
 export function planPractice(cards: PracticeCard[], state: PracticeState, today: string): PracticeCard[] {

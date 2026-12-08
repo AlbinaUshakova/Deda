@@ -62,3 +62,14 @@ export function orderLessonCardsByLetterProgression<T extends LessonCard>(
 
   return ordered;
 }
+
+export function orderReadingCards<T extends LessonCard & { sourceEpisodeId?: string }>(cards: T[], deckId: string, letters: Record<string, string[]>) {
+  const groups = new Map<string, T[]>();
+  for (const card of cards) {
+    const id = card.sourceEpisodeId ?? deckId;
+    const group = groups.get(id) ?? [];
+    group.push(card);
+    groups.set(id, group);
+  }
+  return [...groups].flatMap(([id, group]) => orderLessonCardsByLetterProgression(group, letters[id]));
+}

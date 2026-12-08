@@ -7,18 +7,13 @@ export default function ExerciseHeader({ episodeId, title, view, playHref }: {
   view: 'study' | 'play';
   playHref?: Route;
 }) {
-  const studyHref = `/study/${episodeId}` as Route;
-  const gameHref = playHref ?? (`/play/${episodeId}` as Route);
-  const readerHref = { pathname: '/reader', query: /^ep\d+$/.test(episodeId) ? { lesson: episodeId } : undefined };
-
   return <header className="exercise-heading">
-    <div><h1>{title.replace(/^⭐\s*/, '')}<span> · {view === 'study' ? 'карточки' : 'игра'}</span></h1></div>
+    <h1>{episodeId === 'all' ? 'Грузинский' : title.replace(/^⭐\s*/, '')}</h1>
     <nav className="exercise-navigation" aria-label="Навигация занятия">
-      <Link href="/lessons" className="exercise-back">← К урокам</Link>
+      <Link href="/lessons" className="exercise-back">Уроки</Link>
       <div className="exercise-view-tabs">
-        <Link href={studyHref} aria-current={view === 'study' ? 'page' : undefined}>Карточки</Link>
-        <Link href={gameHref} aria-current={view === 'play' ? 'page' : undefined}>Игра</Link>
-        <Link href={readerHref}>Читалка</Link>
+        <Link href={`/study/${episodeId}` as Route} aria-current={view === 'study' ? 'page' : undefined}>Читать</Link>
+        <Link href={playHref ?? `/play/${episodeId}` as Route} aria-current={view === 'play' ? 'page' : undefined}>Играть</Link>
       </div>
     </nav>
   </header>;

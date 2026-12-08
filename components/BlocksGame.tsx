@@ -977,7 +977,6 @@ export default function BlocksGame({
                         ['--prompt-size' as any]: 'clamp(32px,3.8vw,48px)',
                       }}
                     >
-                      <p className="game-choice-note">{direction === 'ge-ru' ? 'Прочитай слово и выбери перевод.' : 'Выбери слово по-грузински.'}</p>
                       {/* строка с грузинским словом и кнопкой избранного */}
                       <div className="labelRow mb-2 sm:mb-3 md:mb-4 flex items-center gap-2">
                         <div
@@ -1066,7 +1065,7 @@ export default function BlocksGame({
                         )}
                       </div>
 
-                      {answerState === 'correct' && !showCorrect && <div className="game-discovery" role="status"><DiscoverySignal label="Ага, верно!"/><span>Теперь — фигуры на поле.</span></div>}
+                      {answerState === 'correct' && !showCorrect && <div className="game-discovery" role="status"><DiscoverySignal label="Ага, верно!"/></div>}
                       {error && !showCorrect && (
                         <div role="status" className="mt-2 text-[13px] text-red-500">
                           {attempts >= 3

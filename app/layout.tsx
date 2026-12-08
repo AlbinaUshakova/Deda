@@ -5,7 +5,6 @@ import { Suspense } from "react";
 import AuthStatus from "@/components/AuthStatus";
 import BrandToggle from "@/components/BrandToggle";
 import GlobalAlphabetOverlay from "@/components/GlobalAlphabetOverlay";
-import HeaderLessonTitle from "@/components/HeaderLessonTitle";
 import StandaloneModeSync from "@/components/StandaloneModeSync";
 import ThemeSync from "@/components/ThemeSync";
 import VercelAnalytics from "@/components/VercelAnalytics";
@@ -83,9 +82,7 @@ export default function RootLayout({
             <div className="justify-self-start">
               <BrandToggle />
             </div>
-            <div className="justify-self-center h-full">
-              <HeaderLessonTitle />
-            </div>
+            <div aria-hidden="true" />
             <div className="justify-self-end">
               <AuthStatus />
             </div>

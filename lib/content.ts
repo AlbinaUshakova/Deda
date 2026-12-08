@@ -12,8 +12,7 @@ import ep8Json from '@/public/content/ka_ru_ep8.json';
 import ep9Json from '@/public/content/ka_ru_ep9.json';
 
 type Card =
-  | { type: 'word'; ge_text: string; ru_meaning: string; audio_url?: string }
-  | { type: 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string };
+  { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string; sourceEpisodeId?: string };
 
 export type Episode = {
   id: string;
@@ -293,6 +292,7 @@ function loadSingleEp(id: string): Episode | null {
       ge_text: c.ge_text,
       ru_meaning: c.ru_meaning,
       audio_url: c.audio_url,
+      sourceEpisodeId: raw.id,
     })),
   });
 }
