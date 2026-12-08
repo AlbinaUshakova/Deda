@@ -685,7 +685,7 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 
 /* The alphabet is the main interaction on the homepage. */
 .alphabet-first-home { max-width:1160px; width:calc(100% - 48px); }
-.alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(260px,.8fr) minmax(0,1.35fr); grid-template-areas:'intro alphabet' 'start alphabet'; gap:24px 54px; align-items:start; padding:44px 0 48px; }
+.alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(260px,.8fr) minmax(0,1.35fr); grid-template-areas:'intro alphabet' 'scene alphabet' 'start alphabet'; grid-template-rows:auto minmax(180px,1fr) auto; gap:18px 54px; align-items:start; padding:44px 0 48px; }
 .alphabet-first-home .landing-reader-copy { grid-area:intro; }
 .alphabet-first-home .landing-reader-copy h1 { margin:18px 0; font-size:clamp(43px,4.4vw,62px); line-height:1.05; }
 .alphabet-first-home .landing-reader-description { font-size:15px; line-height:1.7; margin-bottom:0; max-width:36ch; }
@@ -693,7 +693,7 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 .homepage-alphabet-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .homepage-alphabet-heading h2 { margin:0; font-size:22px; font-weight:550; letter-spacing:-.025em; line-height:1.3; }
 .homepage-alphabet-heading > span { flex-shrink:0; font-size:11px; color:var(--text-secondary); }
-.native-voice-badge { display:flex; align-items:center; gap:8px; margin:12px 0 22px; font-size:12px; line-height:1.5; color:var(--text-secondary); }
+.native-voice-badge { display:flex; align-items:center; gap:8px; margin:8px 0 16px; font-size:12px; line-height:1.5; color:var(--text-secondary); }
 .native-voice-badge svg { flex-shrink:0; color:var(--accent); }
 .homepage-alphabet .sound-alphabet-grid { gap:8px; }
 .homepage-alphabet .sound-alphabet-grid button { position:relative; min-height:74px; border-radius:12px; transition:background .15s,border-color .15s,transform .15s; }
@@ -705,29 +705,70 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 .home-reading-start > p { margin:0 0 20px; font-size:13px; line-height:1.8; color:var(--text-secondary); }
 .home-reading-meta { display:block; margin-top:12px; font-size:10px; line-height:1.6; color:var(--text-secondary); }
 @media(max-width:1000px) and (min-width:701px) { .alphabet-first-home .landing-reader-hero { column-gap:30px; grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr); }.homepage-alphabet { padding:20px; }.homepage-alphabet .sound-alphabet-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }.homepage-alphabet .sound-alphabet-grid button { min-height:65px; }.homepage-alphabet .sound-alphabet-grid button > span { font-size:29px; }.homepage-alphabet-heading h2 { font-size:19px; } }
-@media(max-width:700px) { .alphabet-first-home { width:calc(100% - 40px); }.alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(0,1fr); grid-template-areas:'intro' 'alphabet' 'start'; gap:24px; padding:28px 0 34px; }.alphabet-first-home .landing-reader-copy h1 { font-size:42px; margin:14px 0; }.alphabet-first-home .landing-reader-description { font-size:14px; line-height:1.65; max-width:37ch; }.homepage-alphabet { padding:16px; border-radius:17px; }.homepage-alphabet-heading h2 { font-size:20px; }.homepage-alphabet-heading > span { font-size:10px; }.native-voice-badge { font-size:11px; gap:7px; margin:10px 0 16px; }.native-voice-badge svg { width:17px; height:17px; }.homepage-alphabet .sound-alphabet-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }.homepage-alphabet .sound-alphabet-grid button { min-height:58px; border-radius:9px; padding:5px 2px; gap:2px; }.homepage-alphabet .sound-alphabet-grid button > span { font-size:27px; }.homepage-alphabet .sound-alphabet-grid button small { font-size:10px; }.home-reading-start { max-width:none; }.home-reading-start > p { margin-bottom:16px; font-size:13px; }.home-reading-start .ui-button { width:100%; }.home-reading-meta { text-align:center; } }
+@media(max-width:700px) { .alphabet-first-home { width:calc(100% - 40px); }.alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(0,1fr); grid-template-areas:'intro' 'alphabet' 'start' 'scene'; grid-template-rows:auto; gap:24px; padding:28px 0 34px; }.alphabet-first-home .landing-reader-copy h1 { font-size:42px; margin:14px 0; }.alphabet-first-home .landing-reader-description { font-size:14px; line-height:1.65; max-width:37ch; }.homepage-alphabet { padding:16px; border-radius:17px; }.homepage-alphabet-heading h2 { font-size:20px; }.homepage-alphabet-heading > span { font-size:10px; }.native-voice-badge { font-size:11px; gap:7px; margin:10px 0 16px; }.native-voice-badge svg { width:17px; height:17px; }.homepage-alphabet .sound-alphabet-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; }.homepage-alphabet .sound-alphabet-grid button { min-height:58px; border-radius:9px; padding:5px 2px; gap:2px; }.homepage-alphabet .sound-alphabet-grid button > span { font-size:27px; }.homepage-alphabet .sound-alphabet-grid button small { font-size:10px; }.home-reading-start { max-width:none; }.home-reading-start > p { margin-bottom:16px; font-size:13px; }.home-reading-start .ui-button { width:100%; }.home-reading-meta { text-align:center; } }
 @media(max-width:360px) { .alphabet-first-home .landing-reader-copy h1 { font-size:38px; }.homepage-alphabet { padding:12px; }.homepage-alphabet-heading h2 { font-size:17px; }.homepage-alphabet .sound-alphabet-grid { gap:5px; }.homepage-alphabet .sound-alphabet-grid button { min-height:52px; }.homepage-alphabet .sound-alphabet-grid button > span { font-size:24px; }.native-voice-badge { font-size:10px; } }
 @media(prefers-reduced-motion:reduce) { .homepage-alphabet .sound-alphabet-grid button { transition:none; }.homepage-alphabet .sound-alphabet-grid button:hover { transform:none; } }
 
-/* Snowy Svaneti: a quiet regional signature, away from the reading surface. */
-.home-mountain-signature { display:block; width:220px; height:108px; object-fit:contain; margin-top:18px; opacity:.86; pointer-events:none; user-select:none; }
+/* The larger homepage artwork has its own space beside the sound alphabet. */
+.home-georgia-scene {
+  grid-area:scene;
+  position:relative;
+  align-self:center;
+  height:230px;
+  min-width:0;
+  pointer-events:none;
+  user-select:none;
+}
+.home-mountain-signature {
+  position:absolute;
+  right:0;
+  bottom:0;
+  width:100%;
+  height:210px;
+  object-fit:contain;
+  opacity:.92;
+}
+.home-grapevine {
+  position:absolute;
+  left:-12px;
+  top:-12px;
+  width:140px;
+  height:260px;
+  object-fit:contain;
+}
+.native-voice-badge > span { flex:1; }
+.alphabet-grandmother {
+  display:block;
+  flex:0 0 auto;
+  width:210px;
+  height:140px;
+  object-fit:contain;
+  pointer-events:none;
+  user-select:none;
+}
+
+/* The exercise decoration remains quiet behind reading and game controls. */
 .app-exercise { position:relative; isolation:isolate; }
 .app-exercise::before { content:''; position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); height:min(30vw,350px); background:url('/images/ushba-svaneti.webp') center bottom/contain no-repeat; opacity:.2; pointer-events:none; }
-html[data-theme='dark'] .app-exercise::before { opacity:.16; }
-html[data-theme='dark'] .home-mountain-signature { opacity:.72; }
-@media(max-width:700px) { .home-mountain-signature { width:166px; height:80px; margin-top:12px; margin-left:auto; }.app-exercise::before { width:380px; height:186px; right:-100px; bottom:-12px; opacity:.17; } }
-@media(prefers-reduced-motion:reduce) { .home-mountain-signature { animation:none; } }
-.voice-mountain-mini { display:none; object-fit:contain; pointer-events:none; }
-@media(max-width:700px) { .home-mountain-signature { display:none; }.native-voice-badge > span { flex:1; }.voice-mountain-mini { display:block; width:48px; height:26px; margin-left:auto; } }
-
-/* A sparse vine stays at the edge; the small baker occupies unused grid space. */
-.homepage-alphabet { position:relative; isolation:isolate; }
-.homepage-alphabet::before { content:''; position:absolute; z-index:-1; top:10px; right:-16px; width:140px; height:320px; background:url('/images/grapevine-georgia.webp') center/contain no-repeat; transform:scaleX(-1); opacity:.34; pointer-events:none; }
-.alphabet-decoration { grid-column:span 2; min-width:0; display:flex; justify-content:center; align-items:center; height:74px; pointer-events:none; }
-.alphabet-grandmother { width:100%; max-width:150px; height:74px; object-fit:contain; }
 .app-exercise::after { content:''; position:fixed; z-index:-1; top:110px; left:24px; width:160px; height:340px; background:url('/images/grapevine-georgia.webp') center/contain no-repeat; opacity:.18; pointer-events:none; }
-html[data-theme='dark'] .homepage-alphabet::before { opacity:.25; }
+html[data-theme='dark'] .app-exercise::before { opacity:.16; }
 html[data-theme='dark'] .app-exercise::after { opacity:.13; }
-@media(max-width:1000px) { .alphabet-decoration { grid-column:span 3; height:65px; }.alphabet-grandmother { height:65px; } }
-@media(max-width:700px) { .homepage-alphabet::before { top:6px; right:-12px; width:90px; height:230px; opacity:.28; }.alphabet-decoration,.alphabet-grandmother { height:58px; }.alphabet-grandmother { max-width:120px; }.app-exercise::after { left:auto; right:0; top:84px; width:90px; height:230px; transform:scaleX(-1); opacity:.14; } }
-@media(max-width:360px) { .alphabet-decoration,.alphabet-grandmother { height:52px; } }
+@media(max-width:1000px) and (min-width:701px) {
+  .alphabet-grandmother { width:150px; height:110px; }
+  .home-georgia-scene { height:200px; }
+  .home-mountain-signature { height:170px; }
+  .home-grapevine { left:-8px; width:110px; height:230px; }
+}
+@media(max-width:700px) {
+  .alphabet-grandmother { width:130px; height:90px; }
+  .native-voice-badge { gap:6px; margin:4px 0 14px; }
+  .home-georgia-scene { height:200px; margin-top:0; }
+  .home-mountain-signature { height:180px; }
+  .home-grapevine { left:0; top:-8px; width:100px; height:210px; }
+  .app-exercise::before { width:380px; height:186px; right:-100px; bottom:-12px; opacity:.17; }
+  .app-exercise::after { left:auto; right:0; top:84px; width:90px; height:230px; transform:scaleX(-1); opacity:.14; }
+}
+@media(max-width:360px) {
+  .alphabet-grandmother { width:112px; height:84px; }
+  .native-voice-badge > span { max-width:112px; }
+}
