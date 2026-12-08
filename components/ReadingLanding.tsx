@@ -12,7 +12,7 @@ export default function ReadingLanding() {
   return <div className="reading-landing">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
     <section className="landing-reader-hero">
-      <div className="landing-reader-copy"><p className="ui-kicker"><span className="ui-status-dot"/> Грузинский алфавит · с самого начала</p><h1>И вдруг —<br/><span>ты читаешь.</span></h1><p className="landing-reader-description">Читай меню, вывески и чеки по-грузински — без вечного «а что тут написано?»</p><LandingPracticeStart/><div className="landing-reader-meta"><span>Без регистрации</span><span>В своём темпе</span><span>Со звуком букв</span></div></div>
+      <div className="landing-reader-copy"><p className="ui-kicker"><span className="ui-status-dot"/> Грузинский алфавит · с самого начала</p><h1>И вдруг —<br/><span>ты читаешь</span></h1><p className="landing-reader-description">меню, вывески и чеки по-грузински — без вечного «а что тут написано?»</p><LandingPracticeStart/><div className="landing-reader-meta"><span>Без регистрации</span><span>В своём темпе</span><span>Со звуком букв</span></div></div>
       <LetterDiscovery/>
     </section>
     <section className="landing-simple-method" aria-label="Как работает Deda"><article><span>01</span><h2>Слушай буквы</h2><p>Узнавай их форму и звук. Новые буквы появляются постепенно.</p></article><article><span>02</span><h2>Читай</h2><p>Слова переходят во фразы. Чтение и перевод всегда рядом.</p></article><article><span>03</span><h2>Закрепляй в игре</h2><p>Верный ответ — новые фигуры для поля. Собирай ряды и повторяй слова между ходами.</p></article></section>
