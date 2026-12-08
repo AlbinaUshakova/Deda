@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function BrandToggle() {
+  const pathname = usePathname();
   const [alphabetOpen, setAlphabetOpen] = useState(false);
 
   useEffect(() => {
@@ -22,7 +24,7 @@ export default function BrandToggle() {
       <Link href="/" className="header-brand-label" aria-label="Deda — главная">
         <span className="deda-brand-mark" lang="ka" aria-hidden="true">დ</span><span>Deda<span className="deda-brand-period">.</span></span>
       </Link>
-      <button
+      {pathname.startsWith('/play/') && <button
         type="button"
         data-alphabet-trigger
         className={`header-control-btn header-control-btn--alphabet header-control-btn--alphabet-secondary inline-flex items-center justify-center px-2.5 ${
@@ -35,7 +37,7 @@ export default function BrandToggle() {
         title="Показать/скрыть алфавит"
       >
         Алфавит
-      </button>
+      </button>}
     </div>
   );
 }

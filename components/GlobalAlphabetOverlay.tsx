@@ -26,6 +26,6 @@ export default function GlobalAlphabetOverlay() {
     document.addEventListener('keydown',escape);
     return () => {document.removeEventListener('mousedown',outside);document.removeEventListener('keydown',escape);};
   },[open]);
-  if (!open) return null;
+  if (!open || !pathname.startsWith('/play/')) return null;
   return <div ref={panel} className="simple-alphabet-popover" role="dialog" aria-label="Алфавит со звуком"><div className="simple-popover-heading"><h2>Алфавит</h2><button type="button" onClick={()=>setOpen(false)} aria-label="Скрыть алфавит">×</button></div><LandingAlphabet/></div>;
 }

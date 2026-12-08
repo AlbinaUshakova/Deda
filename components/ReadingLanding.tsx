@@ -23,7 +23,7 @@ export default function ReadingLanding() {
           <span>Живой голос из Сванетии</span>
         </div>
         <div className="homepage-alphabet-heading"><h2 id="homepage-alphabet-title">Грузинский алфавит</h2></div>
-        <LandingAlphabet/>
+        <LandingAlphabet showTransliterationSwitch/>
       </section>
       <div className="home-reading-start">
         <ol className="home-reading-steps" role="list">
