@@ -712,12 +712,14 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 
 /* The same lower-right mountain placement is used in reading and play. */
 .home-mountain-signature { position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); max-width:none; height:min(30vw,350px); object-fit:contain; opacity:.55; pointer-events:none; user-select:none; }
-.app-exercise { position:relative; isolation:isolate; }
-.app-exercise::before { content:''; position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); height:min(30vw,350px); background:url('/images/ushba-svaneti.webp') center bottom/contain no-repeat; opacity:.2; pointer-events:none; }
-.app-exercise::after { content:''; position:fixed; z-index:-1; top:110px; left:24px; width:160px; height:340px; background:url('/images/grapevine-georgia.webp') center/contain no-repeat; opacity:.18; pointer-events:none; }
+.app-exercise,.legal-page { position:relative; isolation:isolate; }
+.app-exercise::before,.legal-page::before { content:''; position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); height:min(30vw,350px); background:url('/images/ushba-svaneti.webp') center bottom/contain no-repeat; opacity:.55; pointer-events:none; }
+.app-exercise::after,.legal-page::after { content:''; position:fixed; z-index:-1; top:110px; left:24px; width:124px; height:min(720px,calc(100dvh - 130px)); background:url('/images/grapevine-continuous.webp') center top/contain no-repeat; opacity:.58; pointer-events:none; }
+.legal-page::before { opacity:.3; }
+.legal-page::after { opacity:.2; }
 html[data-theme='dark'] .home-mountain-signature { opacity:.35; }
-html[data-theme='dark'] .app-exercise::before { opacity:.16; }
-html[data-theme='dark'] .app-exercise::after { opacity:.13; }
+html[data-theme='dark'] .app-exercise::before { opacity:.35; }
+html[data-theme='dark'] .app-exercise::after { opacity:.38; }
 @media(max-width:1000px) and (min-width:761px) {
   .alphabet-first-home .landing-reader-hero { column-gap:30px; grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr); }
   .alphabet-first-home .landing-reader-copy,.home-reading-start { padding-left:70px; }
@@ -750,10 +752,12 @@ html[data-theme='dark'] .app-exercise::after { opacity:.13; }
   .home-reading-steps { margin-bottom:20px; }
   .home-reading-start .ui-button { width:100%; min-width:0; min-height:60px; }
   .home-reading-meta { text-align:center; }
-  .home-mountain-signature,.app-exercise::before { width:380px; height:186px; right:-100px; bottom:-12px; }
+  .home-mountain-signature,.app-exercise::before,.legal-page::before { width:380px; height:186px; right:-100px; bottom:-12px; }
   .home-mountain-signature { opacity:.4; }
-  .app-exercise::before { opacity:.17; }
-  .app-exercise::after { left:auto; right:0; top:84px; width:90px; height:230px; transform:scaleX(-1); opacity:.14; }
+  .app-exercise::before { opacity:.4; }
+  .legal-page::before { opacity:.18; }
+  .app-exercise::after,.legal-page::after { left:-28px; top:96px; width:96px; height:min(558px,calc(100dvh - 116px)); opacity:.32; }
+  .legal-page::after { opacity:.12; }
 }
 @media(max-width:360px) {
   .alphabet-first-home .landing-reader-copy h1 { font-size:31px; }
