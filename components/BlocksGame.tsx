@@ -3,22 +3,18 @@
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import type { Route } from 'next';
 import BlocksGrid from './BlocksGrid';
-import { upsertProgress } from '@/lib/supabase';
-import { getSettings } from '@/lib/settings';
+import DiscoverySignal from './DiscoverySignal';
 import { trackEvent } from '@/lib/analytics';
+import { buildGameAnswerChoices } from '@/lib/gameAnswerChoices';
 
 type Word = { ge: string; ru: string; audio?: string };
 
 type BlocksGameProps = {
   words: Word[];
+  choiceWords?: Word[];
   episodeId?: string;
-  // рекорд уровня, который пришёл с карты
-  initialBest?: number;
   topActions?: React.ReactNode;
-  nextStudyHref?: Route | null;
-  nextStudyLabel?: string;
 };
 
 type Question = {
@@ -28,7 +24,6 @@ type Question = {
 
 type Mode = 'question' | 'pieces' | 'gameOver';
 type AnswerState = 'idle' | 'wrong' | 'correct';
-type LetterCellState = 'correct' | 'present' | 'absent';
 type TranslationDirection = 'ge-ru' | 'ru-ge';
 const RECENT_WORD_GAP = 4;
 const NUMBER_WORDS_RU: Record<string, number> = {
@@ -63,8 +58,6 @@ const NUMBER_WORDS: Record<string, number> = {
 };
 
 // ключи избранного — новый (общий с карточками) и старый (из BlocksGame)
-const FAVORITES_KEY = 'deda_fav_ge';
-const OLD_FAVORITES_KEY = 'deda_favorite_words';
 
 function normalizeGeorgianCase(str: string) {
   return Array.from(str)
@@ -338,50 +331,6 @@ function buildAcceptedAnswerVariants(correctAnswer: string): string[] {
   return Array.from(variants);
 }
 
-function tokenizeAnswerCells(str: string): string[] {
-  return Array.from(normalizeRu(str).replace(/[^\p{L}\p{N}]+/gu, ''));
-}
-
-function evaluateLetterCells(
-  guessRaw: string,
-  solutionRaw: string,
-): Array<{ char: string; state: LetterCellState }> {
-  const guess = tokenizeAnswerCells(guessRaw);
-  const solution = tokenizeAnswerCells(solutionRaw);
-  if (!guess.length || !solution.length) return [];
-
-  const states: LetterCellState[] = Array(guess.length).fill('absent');
-  const remaining = new Map<string, number>();
-  const overlapLen = Math.min(guess.length, solution.length);
-
-  // 1) точные совпадения позиции
-  for (let i = 0; i < overlapLen; i += 1) {
-    if (guess[i] === solution[i]) {
-      states[i] = 'correct';
-    } else {
-      const ch = solution[i];
-      remaining.set(ch, (remaining.get(ch) ?? 0) + 1);
-    }
-  }
-  for (let i = overlapLen; i < solution.length; i += 1) {
-    const ch = solution[i];
-    remaining.set(ch, (remaining.get(ch) ?? 0) + 1);
-  }
-
-  // 2) есть в ответе, но в другой позиции
-  for (let i = 0; i < guess.length; i += 1) {
-    if (states[i] === 'correct') continue;
-    const ch = guess[i];
-    const cnt = remaining.get(ch) ?? 0;
-    if (cnt > 0) {
-      states[i] = 'present';
-      remaining.set(ch, cnt - 1);
-    }
-  }
-
-  return guess.map((char, i) => ({ char, state: states[i] }));
-}
-
 // сравнение ответов: сначала числовые формы, потом "только буквы/цифры"
 function isSameAnswer(userInput: string, correctAnswer: string): boolean {
   const nu = normalizeRu(userInput);
@@ -517,29 +466,22 @@ function pickNextIndexFromQueue(
 
 export default function BlocksGame({
   words,
+  choiceWords = words,
   episodeId,
-  initialBest = 0,
   topActions,
-  nextStudyHref,
-  nextStudyLabel,
 }: BlocksGameProps) {
-  const isFavoritesEpisode = episodeId === 'favorites';
   const gameStartTrackedRef = useRef(false);
 
   const hasWords = useMemo(() => words && words.length > 0, [words]);
 
   const [mode, setMode] = useState<Mode>('question');
   const [roundId, setRoundId] = useState(0);
-  const [direction, setDirection] = useState<TranslationDirection>(() => {
-    if (typeof window === 'undefined') return getSettings().translationDirection;
-    return getSettings().translationDirection;
-  });
+  const direction: TranslationDirection = 'ge-ru';
 
   const [question, setQuestion] = useState<Question | null>(null);
-  const [answer, setAnswer] = useState('');
+  const [rejectedChoices, setRejectedChoices] = useState<string[]>([]);
   const [error, setError] = useState(false);
   const [answerState, setAnswerState] = useState<AnswerState>('idle');
-  const [isAnswerFocused, setIsAnswerFocused] = useState(false);
 
   const [attempts, setAttempts] = useState(0);
   const [showCorrect, setShowCorrect] = useState(false);
@@ -555,22 +497,17 @@ export default function BlocksGame({
   const [isRevealing, setIsRevealing] = useState(false);
   const revealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const correctTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const answerInputRef = useRef<HTMLInputElement | null>(null);
   const recentWordIndicesRef = useRef<number[]>([]);
   const recentWordKeysRef = useRef<string[]>([]);
 
-  // ИЗБРАННЫЕ СЛОВА (по грузинскому слову)
-  const [favoriteWords, setFavoriteWords] = useState<Set<string>>(
-    () => new Set(),
-  );
   const [isNarrowLayout, setIsNarrowLayout] = useState(false);
 
+  useEffect(() => { setRejectedChoices([]); }, [question, direction]);
 
-  // рекорд уровня (тот же, что на карте)
-  const [bestScore, setBestScore] = useState(initialBest);
-  useEffect(() => {
-    setBestScore(initialBest);
-  }, [initialBest]);
+  const answerChoices = useMemo(() => question
+    ? buildGameAnswerChoices(question, words, direction, isSameAnswer, roundId, choiceWords)
+    : [], [question, words, choiceWords, direction, roundId]);
+
 
   // helper: очистить таймер показа правильного ответа
   const clearRevealTimer = () => {
@@ -597,51 +534,6 @@ export default function BlocksGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // загрузка избранных слов из localStorage (мерджим старый и новый ключ)
-  useEffect(() => {
-    try {
-      const rawNew = window.localStorage.getItem(FAVORITES_KEY);
-      const rawOld = window.localStorage.getItem(OLD_FAVORITES_KEY);
-
-      const merged = new Set<string>();
-
-      if (rawNew) {
-        const arr: string[] = JSON.parse(rawNew);
-        arr.forEach(ge => merged.add(ge));
-      }
-
-      if (rawOld) {
-        const arrOld: string[] = JSON.parse(rawOld);
-        arrOld.forEach(ge => merged.add(ge));
-      }
-
-      if (merged.size > 0) {
-        setFavoriteWords(merged);
-        // сразу сохраняем в новый ключ и можно забыть про старый
-        window.localStorage.setItem(
-          FAVORITES_KEY,
-          JSON.stringify(Array.from(merged)),
-        );
-        window.localStorage.removeItem(OLD_FAVORITES_KEY);
-      }
-    } catch (e) {
-      console.error('Failed to load favorites', e);
-    }
-  }, []);
-
-  useEffect(() => {
-    const syncDirectionFromSettings = () => {
-      const next = getSettings().translationDirection;
-      setDirection(prev => (prev === next ? prev : next));
-    };
-
-    syncDirectionFromSettings();
-    window.addEventListener('deda:settings-updated', syncDirectionFromSettings as EventListener);
-    return () => {
-      window.removeEventListener('deda:settings-updated', syncDirectionFromSettings as EventListener);
-    };
-  }, []);
-
   useEffect(() => {
     const updateLayout = () => {
       setIsNarrowLayout(window.innerWidth < 900);
@@ -652,7 +544,6 @@ export default function BlocksGame({
   }, []);
 
   useEffect(() => {
-    setAnswer('');
     setError(false);
     setAnswerState('idle');
     setAttempts(0);
@@ -663,34 +554,6 @@ export default function BlocksGame({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [direction]);
-
-  // переключение избранного для конкретного грузинского слова
-  const toggleFavorite = (ge: string) => {
-    setFavoriteWords(prev => {
-      const next = new Set(prev);
-      const action = next.has(ge) ? 'remove' : 'add';
-      if (next.has(ge)) {
-        next.delete(ge);
-      } else {
-        next.add(ge);
-      }
-      try {
-        window.localStorage.setItem(
-          FAVORITES_KEY,
-          JSON.stringify(Array.from(next)),
-        );
-      } catch (e) {
-        console.error('Failed to save favorites', e);
-      }
-      trackEvent('toggle_favorite', {
-        episode_id: episodeId ?? null,
-        word: ge,
-        source: 'play',
-        action,
-      });
-      return next;
-    });
-  };
 
   const rememberRecentWord = (idx: number) => {
     const w = words[idx];
@@ -751,7 +614,6 @@ export default function BlocksGame({
         setCurrentWordIndex(nextIdx);
         rememberRecentWord(nextIdx);
         setQuestion({ ge: w.ge, ru: w.ru });
-        setAnswer('');
         setError(false);
         setAnswerState('idle');
         setAttempts(0);
@@ -803,7 +665,6 @@ export default function BlocksGame({
       setQueue(rest);
       setHardSet(newHard);
 
-      setAnswer('');
       setError(false);
       setAnswerState('idle');
       setAttempts(0);
@@ -840,28 +701,22 @@ export default function BlocksGame({
     setShowPalette(false);
   }, [mode]);
 
-  const isCurrentAnswerCorrect = useMemo(() => {
-    if (!question) return false;
-    const correctAnswer = direction === 'ge-ru' ? question.ru : question.ge;
-    return isSameAnswer(answer, correctAnswer);
-  }, [answer, question, direction]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitAnswer = (value: string) => {
     if (mode !== 'question' || !question || hardGameOver) return;
 
-    // если уже ждём автопоказ правильного ответа — игнорируем ввод
-    if (isRevealing) return;
+    // Пока показываем результат выбора, повторное нажатие не принимаем.
+    if (isRevealing || correctTimeoutRef.current) return;
 
     if (showCorrect) {
       gotoNextFromQueue(true);
       return;
     }
 
-    if (!normalizeRu(answer)) return;
+    if (!normalizeRu(value)) return;
 
     const correctAnswer = direction === 'ge-ru' ? question.ru : question.ge;
-    const isCorrect = isSameAnswer(answer, correctAnswer);
+    const isCorrect = isSameAnswer(value, correctAnswer);
+    trackEvent('submit_game_answer', { episode_id: episodeId ?? null, answer_mode: 'choice', correct: isCorrect });
 
     if (isCorrect) {
       clearRevealTimer();
@@ -871,13 +726,13 @@ export default function BlocksGame({
       setAttempts(0);
       setShowCorrect(false);
       correctTimeoutRef.current = setTimeout(() => {
-        setAnswer('');
         setAnswerState('idle');
         setMode('pieces');
         setRoundId(prev => (prev > 0 ? prev + 1 : 1));
         correctTimeoutRef.current = null;
-      }, 180);
+      }, 650);
     } else {
+      setRejectedChoices(previous => [...previous, value]);
       if (currentWordIndex !== null) {
         setHardSet(prev => {
           const next = new Set(prev);
@@ -890,19 +745,15 @@ export default function BlocksGame({
         const next = prev + 1;
 
         if (next >= 3) {
-          // третья ошибка — поле остаётся красным 4 секунды,
-          // затем автоматически показываем правильный ответ
+          // После третьей ошибки подсвечиваем правильный вариант.
           if (!isRevealing && !showCorrect) {
             setError(true);
             setIsRevealing(true);
 
             revealTimeoutRef.current = setTimeout(() => {
               setShowCorrect(true);
-              if (question) {
-                setAnswer(correctAnswer);
-              }
-              setError(false);
-              setAnswerState('idle');
+      setError(false);
+      setAnswerState('idle');
               setIsRevealing(false);
               revealTimeoutRef.current = null;
             }, 2000);
@@ -927,12 +778,10 @@ export default function BlocksGame({
     if (showCorrect || isRevealing) return;
     clearRevealTimer();
     clearCorrectTimer();
-    const correctAnswer = direction === 'ge-ru' ? question.ru : question.ge;
     setError(false);
     setAnswerState('idle');
     setAttempts(0);
     setShowCorrect(true);
-    setAnswer(correctAnswer);
     if (currentWordIndex !== null) {
       setHardSet(prev => {
         const next = new Set(prev);
@@ -954,12 +803,10 @@ export default function BlocksGame({
   const handleGameOver = () => {
     trackEvent('finish_play_session', {
       episode_id: episodeId ?? null,
-      best_score: bestScore,
       words_total: words.length,
     });
     setMode('gameOver');
     setHardGameOver(true);
-    // прогресс уже сохранён при обновлении рекорда
   };
 
   const handleRestartRequested = () => {
@@ -973,87 +820,49 @@ export default function BlocksGame({
     gotoNextFromQueue(false);
   };
 
-  // когда из BlocksGrid приходит новый рекорд — обновляем прогресс и карту
-  const handleBestScoreChange = (newBest: number) => {
-    setBestScore(newBest);
-    if (!episodeId) return;
-    upsertProgress(episodeId, newBest).catch(console.error);
-  };
-
   const isQuestionVisible = mode === 'question';
-  const isGameOver = mode === 'gameOver';
-  const shouldRenderQuestionPanel = !isGameOver && !hardGameOver;
+  const shouldRenderQuestionPanel = isQuestionVisible && !hardGameOver;
   const showQuestionStage = !isNarrowLayout || (shouldRenderQuestionPanel && isQuestionVisible);
-  const showBoardStage = !isNarrowLayout || !isQuestionVisible;
   const paletteSlotId = isNarrowLayout ? 'blocks-palette-slot-mobile' : 'blocks-palette-slot';
   const sidePaletteSlotStyle = isNarrowLayout
     ? undefined
     : {
         top: '50%',
-        height: 'min(64dvh, 620px)',
+        height: 'var(--game-board-size, min(56dvh, 480px))',
         transform: 'translateY(-50%)',
       } as const;
 
-  // текущий флаг избранности для показываемого слова
-  const currentGe = question?.ge ?? null;
-  const isCurrentFavorite =
-    currentGe != null ? favoriteWords.has(currentGe) : false;
   const promptText = question
     ? (direction === 'ge-ru' ? question.ge : question.ru)
     : '';
-  const inputPlaceholder = 'Введите перевод';
-  const isAnswerRowActive =
-    mode === 'question' &&
-    !showCorrect &&
-    (isAnswerFocused || normalizeRu(answer).length > 0);
   const currentCorrectAnswer = question
     ? (direction === 'ge-ru' ? question.ru : question.ge)
     : '';
-  const answerCells = useMemo(() => {
-    if (!question || !normalizeRu(answer) || showCorrect) return [];
-    return evaluateLetterCells(answer, currentCorrectAnswer);
-  }, [answer, currentCorrectAnswer, question, showCorrect]);
-
   return (
-    <div className="flex w-full justify-center lg:justify-start mt-1 md:mt-2">
-      <div
-        className={
-          'relative flex w-full max-w-5xl rounded-[28px] bg-transparent px-1 sm:px-3 md:px-6 py-2 md:py-4 lg:py-5 ' +
-          (isNarrowLayout
-            ? 'flex-col items-center gap-2'
-            : 'flex-row items-start gap-1 sm:gap-1.5 md:gap-2 lg:gap-2 xl:gap-2')
-        }
-      >
+    <div className={`blocks-game ${isNarrowLayout ? 'is-narrow' : 'is-wide'}`} data-mode={mode}>
+      <div className="blocks-game-layout">
         {/* ЛЕВАЯ ОБЛАСТЬ: задание / фигуры */}
         <div
-          className={
-            (isNarrowLayout
-              ? 'w-full max-w-[420px] shrink-0 ml-0 px-2'
-              : 'w-[clamp(200px,30vw,340px)] shrink-0 ml-0 md:ml-[-10px] lg:ml-[-18px] -mt-2 md:-mt-4 lg:-mt-6') +
-            (showQuestionStage ? '' : ' hidden')
-          }
+          className={`blocks-question-stage ${showQuestionStage ? '' : 'hidden'}`}
         >
           <div
-            className="relative mt-0"
-            style={{ height: isNarrowLayout ? 'auto' : 'min(67dvh, 620px)' }}
+            className="blocks-question-region"
           >
             {shouldRenderQuestionPanel && (
               <div
                 className={
-                  (isNarrowLayout ? 'relative' : 'absolute inset-0 ') +
-                  'transition-all duration-700 ' +
+                  'relative blocks-question-transition transition-all duration-300 ' +
                   (isQuestionVisible
                     ? 'opacity-100 translate-y-0'
                     : 'opacity-0 translate-y-16 pointer-events-none')
                 }
               >
-                <div className="flex flex-col items-start justify-start h-full px-2 pt-[clamp(28px,12vh,112px)]">
+                <div className="blocks-question-content">
                   {hasWords && question && (
                     <div
-                      className="w-full lg:translate-x-3 rounded-3xl bg-transparent p-2.5 sm:p-3 md:p-4"
+                      className="blocks-question-card"
                       style={{
-                        ['--input-size' as any]: 'clamp(16px,1.8vw,22px)',
-                        ['--prompt-size' as any]: 'clamp(22px,2.5vw,31px)',
+                        ['--prompt-size' as any]: 'clamp(32px,3.8vw,48px)',
                       }}
                     >
                       {/* строка с грузинским словом и кнопкой избранного */}
@@ -1071,51 +880,24 @@ export default function BlocksGame({
                       </div>
 
                       <div className="-mt-1 mb-1 w-full rounded-2xl bg-transparent transition-all duration-200">
-                        <form onSubmit={handleSubmit} className="w-full md:-mt-0.5">
-                          <div className="blocks-answer-stack">
-                            <input
-                              type="text"
-                              ref={answerInputRef}
-                              value={answer}
-                              onChange={e => {
-                                const nextValue = e.target.value;
-                                setAnswer(nextValue);
-                                if (error) setError(false);
-                                if (!question || showCorrect) {
-                                  if (answerState !== 'idle') setAnswerState('idle');
-                                  return;
-                                }
-                                if (!normalizeRu(nextValue)) {
-                                  if (answerState !== 'idle') setAnswerState('idle');
-                                  return;
-                                }
-                                const correctAnswer = direction === 'ge-ru' ? question.ru : question.ge;
-                                const liveCorrect = isSameAnswer(nextValue, correctAnswer);
-                                setAnswerState(liveCorrect ? 'correct' : 'idle');
-                              }}
-                              onFocus={() => setIsAnswerFocused(true)}
-                              onBlur={() => setIsAnswerFocused(false)}
-                              onKeyDown={e => {
-                                if (e.key === 'Enter') {
-                                  e.preventDefault();
-                                  e.currentTarget.form?.requestSubmit();
-                                }
-                              }}
-                              placeholder={inputPlaceholder}
-                              readOnly={showCorrect}
-                              autoComplete="off"
-                              spellCheck={false}
-                              className={
-                                'blocks-answer-input w-full rounded-2xl border-2 border-transparent outline-none tracking-[-0.01em] resize-none overflow-hidden transition-all duration-200 focus:ring-0 focus:shadow-none ' +
-                                (answerState === 'wrong' && !showCorrect
-                                  ? 'animate-input-shake bg-red-50/85 text-slate-800'
-                                  : answerState === 'correct'
-                                    ? 'bg-white/70 text-slate-800 shadow-none'
-                                    : 'bg-white/70 text-slate-800 shadow-none')
-                              }
-                            />
-                          </div>
-                        </form>
+                        <div className="game-answer-choices" role="group" aria-label="Четыре варианта ответа">
+                          {answerChoices.map((choice, index) => {
+                            const correctShown = (showCorrect || answerState === 'correct') && isSameAnswer(choice, currentCorrectAnswer);
+                            const rejected = rejectedChoices.includes(choice);
+                            return (
+                              <button
+                                key={choice}
+                                type="button"
+                                disabled={mode !== 'question' || showCorrect || isRevealing || answerState === 'correct' || rejected}
+                                className={`${correctShown ? 'is-correct' : ''} ${rejected ? 'is-rejected' : ''}`}
+                                onClick={() => submitAnswer(choice)}
+                              >
+                                <span aria-hidden="true">{correctShown ? '✓' : rejected ? '×' : index + 1}</span>
+                                <span>{choice}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
 
                       <div className="mt-1 inline-flex w-full items-center gap-[clamp(6px,1.1vw,12px)] flex-wrap">
@@ -1150,29 +932,12 @@ export default function BlocksGame({
                             </>
                           )}
                         </button>
-                        {!isFavoritesEpisode && (
-                          <button
-                            type="button"
-                            onClick={() => toggleFavorite(question.ge)}
-                            className={
-                              'h-[clamp(29px,4vh,38px)] w-[clamp(29px,4vh,38px)] inline-flex shrink-0 items-center justify-center rounded-xl border-0 bg-transparent text-[clamp(18px,2.24vw,24px)] transition-all duration-150 ' +
-                              (isCurrentFavorite
-                                ? 'text-amber-500 hover:text-amber-600'
-                                : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]')
-                            }
-                            title={
-                              isCurrentFavorite
-                                ? 'Убрать из избранного'
-                                : 'Добавить в избранное'
-                            }
-                          >
-                            {isCurrentFavorite ? '★' : '☆'}
-                          </button>
-                        )}
+
                       </div>
 
+                      {answerState === 'correct' && !showCorrect && <div className="game-discovery" role="status"><DiscoverySignal label="Ага, верно!"/></div>}
                       {error && !showCorrect && (
-                        <div className="mt-2 text-[13px] text-red-500">
+                        <div role="status" className="mt-2 text-[13px] text-[var(--accent)]">
                           {attempts >= 3
                             ? 'Неверно, сейчас покажем верный ответ.'
                             : 'Неверно, попробуй ещё раз.'}
@@ -1193,7 +958,7 @@ export default function BlocksGame({
             <div
               id="blocks-palette-slot"
               className={
-                'absolute left-0 right-0 flex items-center justify-end pr-4 md:pr-5 lg:pr-6 transition-opacity duration-300 ' +
+                'blocks-palette-side absolute left-0 right-0 flex items-center justify-center transition-opacity duration-300 ' +
                 (showPalette ? 'opacity-100' : 'opacity-0 pointer-events-none')
               }
               style={sidePaletteSlotStyle}
@@ -1203,23 +968,14 @@ export default function BlocksGame({
 
         {/* ПРАВАЯ ОБЛАСТЬ: игровое поле */}
         <div
-          className={
-            'min-w-0 flex flex-col items-center ' +
-            (isNarrowLayout
-              ? 'w-full max-w-[540px] px-2'
-              : 'flex-1 justify-center lg:justify-start ml-0 lg:ml-0 xl:ml-0 -mt-2 md:-mt-4 lg:-mt-6') +
-            (showBoardStage ? '' : ' hidden')
-          }
+          className="blocks-board-stage"
         >
           <BlocksGrid
             roundId={roundId}
             onRoundFinished={handleRoundFinished}
             onRestartRequested={handleRestartRequested}
             onGameOver={handleGameOver}
-            initialBestScore={bestScore}
-            onBestScoreChange={handleBestScoreChange}
             topActions={topActions}
-            answerState={answerState}
             paletteSlotId={paletteSlotId}
             palettePlacement={isNarrowLayout ? 'bottom' : 'side'}
           />
@@ -1230,45 +986,7 @@ export default function BlocksGame({
               ' w-full min-h-[clamp(82px,15vh,140px)] items-center justify-center'
             }
           />
-          {isGameOver && (
-            <div className="ui-surface-card mt-4 w-full max-w-[388px] overflow-hidden border border-[color-mix(in_srgb,var(--accent)_12%,rgba(148,163,184,0.24))] bg-[linear-gradient(180deg,rgba(255,255,255,0.84)_0%,rgba(255,255,255,0.62)_100%)] px-4 py-4 text-center shadow-[0_12px_30px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-[18px]">
-              <div className="mx-auto inline-flex rounded-full border border-[color-mix(in_srgb,var(--accent)_16%,rgba(148,163,184,0.18))] bg-[color-mix(in_srgb,var(--accent)_8%,white_92%)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]">
-                Что дальше
-              </div>
-              <div className="mt-3 text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                Продолжить
-              </div>
-              <div className="mx-auto mt-2 max-w-[240px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                Еще немного практики, и слова начнут узнаваться сами.
-              </div>
-              <div className="mt-4 grid w-full gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(132px,1fr))]">
-                <Link
-                  href={`/study/${episodeId ?? 'favorites'}` as Route}
-                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full border border-[rgba(148,163,184,0.2)] bg-white/68 px-4 text-xs font-semibold text-[var(--text-primary)] shadow-[0_10px_24px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/82"
-                  onClick={() =>
-                    trackEvent('open_study', {
-                      episode_id: episodeId ?? null,
-                      source: 'play_game_over',
-                    })}
-                >
-                  Карточки
-                </Link>
-                {nextStudyHref && (
-                  <Link
-                    href={nextStudyHref}
-                    className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#fb923c_0%,#f97316_100%)] px-4 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(249,115,22,0.24)] transition-all duration-200 hover:-translate-y-[1px] hover:brightness-[1.03]"
-                    onClick={() =>
-                      trackEvent('start_study_click', {
-                        episode_id: nextStudyHref.split('/').pop() ?? null,
-                        source: 'play_game_over_next',
-                      })}
-                  >
-                    {nextStudyLabel ?? 'Следующий урок'}
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
+
         </div>
       </div>
     </div>

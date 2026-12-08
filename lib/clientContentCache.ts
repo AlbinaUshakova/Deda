@@ -57,6 +57,10 @@ const STATIC_RAW_EPISODES: StaticEpisodeWithCards[] = [
   ep9Json as StaticEpisodeWithCards,
 ];
 
+export function getReadingLessonTotals(): Record<string, number> {
+  return Object.fromEntries(STATIC_RAW_EPISODES.map(episode => [episode.id, new Set((episode.cards ?? []).map(card => card.ge_text).filter(Boolean)).size]));
+}
+
 const SPECIAL_EPISODES: EpisodesListItem[] = [
   { id: 'favorites', title: '⭐ Избранное' },
   { id: 'all', title: 'Все уроки' },

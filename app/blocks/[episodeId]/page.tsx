@@ -1,7 +1,7 @@
+import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { listRoutableEpisodeIds, loadEpisode } from '@/lib/content';
 import { buildEpisodeMetadata } from '@/lib/seo';
-import BlocksClient from './BlocksClient';
 
 export async function generateStaticParams() {
   const episodeIds = await listRoutableEpisodeIds();
@@ -17,7 +17,6 @@ export async function generateMetadata({
   return buildEpisodeMetadata(params.episodeId, ep?.title, 'blocks');
 }
 
-export default async function BlocksPage({ params }: { params: { episodeId: string } }) {
-  const ep = await loadEpisode(params.episodeId);
-  return <BlocksClient episodeId={params.episodeId} bundled={ep} />;
+export default function BlocksPage() {
+  redirect('/play/all');
 }

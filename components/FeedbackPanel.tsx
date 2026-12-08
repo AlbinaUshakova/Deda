@@ -9,8 +9,10 @@ const CONTACT_MAX_LENGTH = 200;
 export default function FeedbackPanel({
     onClose,
     onBack,
+    embedded = false,
 }: {
-    onClose: () => void;
+    embedded?: boolean;
+    onClose?: () => void;
     onBack?: () => void;
 }) {
     const [message, setMessage] = useState('');
@@ -58,7 +60,7 @@ export default function FeedbackPanel({
                 if (res.status === 429) {
                     setError('Слишком часто. Попробуйте через минуту.');
                 } else if (res.status === 503) {
-                    setError('Почта не настроена. Напишите позже.');
+                    setError('Отправка пока недоступна. Попробуйте позже.');
                 } else if (res.status === 400) {
                     setError('Проверьте длину сообщения и контакта и попробуйте ещё раз.');
                 } else {
@@ -73,10 +75,6 @@ export default function FeedbackPanel({
             setMessage('');
             setContact('');
 
-            // чуть подождём и закроем модалку
-            setTimeout(() => {
-                onClose();
-            }, 800);
         } catch (e) {
             console.error('feedback insert exception', e);
             setError('Что-то пошло не так. Попробуйте ещё раз.');
@@ -85,9 +83,9 @@ export default function FeedbackPanel({
     };
 
     return (
-        <div className="menu-floating-anchor">
-            <div className="menu-panel-shell menu-panel-size animate-modal-in overflow-y-auto rounded-2xl border border-[var(--menu-border)] bg-[var(--menu-bg)] p-[clamp(8px,1.5vw,10px)] space-y-2 text-[clamp(11px,1.8vw,12px)] text-[var(--menu-text)] shadow-[var(--menu-shadow)]">
-                <div
+        <div className={embedded ? "contact-form" : "menu-floating-anchor"}>
+            <div className={embedded ? "contact-form-inner" : "menu-panel-shell menu-panel-size animate-modal-in overflow-y-auto rounded-2xl border border-[var(--menu-border)] bg-[var(--menu-bg)] p-[clamp(8px,1.5vw,10px)] space-y-2 text-[clamp(11px,1.8vw,12px)] text-[var(--menu-text)] shadow-[var(--menu-shadow)]"}>
+                {!embedded && (<div
                     className="relative flex h-7 items-center justify-center border-b px-0.5 pb-0"
                     style={{ borderColor: 'color-mix(in srgb, var(--menu-divider) 68%, transparent 32%)' }}
                 >
@@ -113,14 +111,15 @@ export default function FeedbackPanel({
                     >
                         ✕
                     </button>
-                </div>
+                </div>)}
 
                 <p className="pt-0.5 text-[clamp(10px,1.65vw,11px)] text-[var(--menu-text-muted)] leading-relaxed mb-1">
-                    Поделитесь, что можно улучшить 🤍
+                    Расскажи, что можно улучшить.
                 </p>
 
                 <div className="space-y-1 mt-1.5">
                     <textarea
+                        aria-label="Сообщение об ошибке или идея"
                         className="w-full rounded-lg bg-[var(--menu-segment-bg)] border border-[var(--menu-segment-border)] px-2 py-1 text-[clamp(10px,1.65vw,11px)] text-[var(--menu-text)] outline-none focus:border-[var(--menu-segment-active)] focus:ring-1 focus:ring-[var(--menu-focus)] resize-none min-h-[96px]"
                         maxLength={MESSAGE_MAX_LENGTH}
                         value={message}
@@ -137,10 +136,11 @@ export default function FeedbackPanel({
                 </div>
 
                 <div className="space-y-1">
-                    <label className="text-[clamp(10px,1.65vw,11px)] text-[var(--menu-text-muted)]">
+                    <label htmlFor="feedback-contact" className="text-[clamp(10px,1.65vw,11px)] text-[var(--menu-text-muted)]">
                         Контакт (необязательно)
                     </label>
                     <input
+                        id="feedback-contact"
                         className="w-full rounded-lg bg-[var(--menu-segment-bg)] border border-[var(--menu-segment-border)] px-2 py-1 text-[clamp(10px,1.65vw,11px)] text-[var(--menu-text)] outline-none focus:border-[var(--menu-segment-active)] focus:ring-1 focus:ring-[var(--menu-focus)]"
                         maxLength={CONTACT_MAX_LENGTH}
                         value={contact}
@@ -157,20 +157,21 @@ export default function FeedbackPanel({
                 </div>
 
                 {error && (
-                    <div className="text-[clamp(10px,1.65vw,11px)] text-red-500">
+                    <div role="alert" className="text-[clamp(10px,1.65vw,11px)] text-[var(--accent)]">
                         {error}
                     </div>
                 )}
 
                 {success && (
-                    <div className="text-[clamp(10px,1.65vw,11px)] text-emerald-500 animate-settings-bump">
-                        Спасибо! Сообщение отправлено 💌
+                    <div role="status" className="text-[clamp(10px,1.65vw,11px)] text-[var(--progress-good)] animate-settings-bump">
+                        Спасибо, сообщение отправлено.
                     </div>
                 )}
 
+                <p className="feedback-privacy-note">Сообщение и указанный контакт нужны только для ответа.</p>
                 <div className="pt-2">
                     <button
-                        className="w-full px-3 py-1.5 text-[clamp(10px,1.7vw,12px)] rounded-lg bg-[var(--menu-segment-active)] text-white font-semibold hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-3 focus-visible:outline-[var(--menu-focus)] focus-visible:outline-offset-2"
+                        className="ui-button ui-button-primary w-full"
                         onClick={handleSend}
                         disabled={!canSend}
                     >

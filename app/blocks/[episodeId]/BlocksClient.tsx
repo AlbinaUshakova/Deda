@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import BlocksGame from '@/components/BlocksGame';
+import ExerciseHeader from '@/components/ExerciseHeader';
+import { useReadingGameWords } from '@/lib/useReadingGameWords';
 
-type Word = { ge: string; ru: string; audio?: string };
-type Card = { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string };
+type Word = { ge: string; ru: string; audio?: string; sourceEpisodeId?: string };
+type Card = { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string; sourceEpisodeId?: string };
 type Episode = { id: string; title: string; cards: Card[] };
 export default function BlocksClient({
   episodeId,
@@ -15,9 +17,10 @@ export default function BlocksClient({
   bundled: Episode | null;
 }) {
   const title = bundled?.title || episodeId;
-  const words: Word[] = (bundled?.cards ?? [])
+  const words: Word[] = useMemo(() => (bundled?.cards ?? [])
     .filter(c => c.type === 'word')
-    .map(c => ({ ge: c.ge_text, ru: c.ru_meaning || '', audio: c.audio_url }));
+    .map(c => ({ ge: c.ge_text, ru: c.ru_meaning || '', audio: c.audio_url, sourceEpisodeId: c.sourceEpisodeId })), [bundled]);
+  const game = useReadingGameWords(words, episodeId);
 
   useEffect(() => {
     document.documentElement.classList.add('app-no-page-scroll');
@@ -29,16 +32,13 @@ export default function BlocksClient({
   }, []);
 
   return (
-    <main className="app-screen-fixed relative overflow-hidden">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="h1">Блоки (как в Quizlet) — {title || episodeId}</h1>
-        <Link className="btn" href="/lessons">Главная</Link>
-      </div>
-      {bundled ? (
-        <BlocksGame words={words} episodeId={episodeId} />
+    <main className="app-exercise app-screen-fixed relative overflow-hidden"><div className="app-exercise-inner">
+      <ExerciseHeader episodeId={episodeId} title={title} view="play" />
+      {!game.ready ? <p role="status">Загружаем игру…</p> : bundled && game.words.length > 0 ? (
+        <BlocksGame words={game.words} choiceWords={words} episodeId={episodeId} />
       ) : (
-        <div className="text-neutral-400">Загрузка…</div>
+        <div className="learning-empty"><h2>Сначала почитай карточки</h2><p>В игре — только просмотренные слова.</p><Link className="ui-button ui-button-primary" href="/">Читать →</Link></div>
       )}
-    </main>
+    </div></main>
   );
 }

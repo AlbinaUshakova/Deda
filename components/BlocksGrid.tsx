@@ -1,12 +1,14 @@
 // src/components/BlocksGrid.tsx
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import {readGameRecord,saveGameRecord} from '@/lib/gameRecord';
 import { createPortal } from 'react-dom';
 
 const BOARD_SIZE = 8;
 const PREVIEW_SCALE = 0.78;
-const BOARD_PIXEL_SIZE = 'min(64dvh, clamp(180px, 100%, 620px))';
+const BOARD_PIXEL_SIZE = 'var(--game-board-size, min(56dvh, clamp(240px, 100%, 480px)))';
 const GRID_GAP_PX = 4;
 
 type CellColor = string | null;
@@ -25,11 +27,7 @@ type BlocksGridProps = {
   onRoundFinished: () => void;
   onRestartRequested: () => void;
   onGameOver: () => void;
-  initialBestScore?: number;
-  onBestScoreChange?: (best: number) => void;
   topActions?: React.ReactNode;
-  leftOfCatAction?: React.ReactNode;
-  answerState?: 'idle' | 'wrong' | 'correct';
   paletteSlotId?: string;
   palettePlacement?: 'side' | 'bottom';
 };
@@ -462,11 +460,7 @@ export default function BlocksGrid({
   onRoundFinished,
   onRestartRequested,
   onGameOver,
-  initialBestScore = 0,
-  onBestScoreChange,
   topActions,
-  leftOfCatAction,
-  answerState = 'idle',
   paletteSlotId = 'blocks-palette-slot',
   palettePlacement = 'side',
 }: BlocksGridProps) {
@@ -476,31 +470,15 @@ export default function BlocksGrid({
   const [hover, setHover] = useState<HoverPos>(null);
 
   const [score, setScore] = useState(0);
-  const [bestScore, setBestScore] = useState(initialBestScore);
+  const [record,setRecord] = useState(0);
+  useEffect(()=>{const update=()=>setRecord(readGameRecord());update();window.addEventListener('storage',update);return()=>window.removeEventListener('storage',update);},[]);
+  useEffect(()=>{if(score>record)setRecord(saveGameRecord(score));},[score,record]);
   const [gameOver, setGameOver] = useState(false);
-  const [scorePop, setScorePop] = useState(false);
-  const [showCatLangHint, setShowCatLangHint] = useState(false);
-  const [catReaction, setCatReaction] = useState<{
-    emoji: string;
-    text?: string;
-    bounce?: boolean;
-  } | null>(null);
-  const [catReactionVisible, setCatReactionVisible] = useState(false);
-
+  const [selectedPiece, setSelectedPiece] = useState<Piece | null>(null);
+  const lossTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [clearedCells, setClearedCells] = useState<ClearedCell[]>([]);
 
   const boardRef = useRef<HTMLDivElement | null>(null);
-  const scorePopTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const catHintTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const reactionFadeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const reactionClearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
-  const prevAnswerStateRef = useRef(answerState);
-  const prevGameOverRef = useRef(gameOver);
-  const prevScoreRef = useRef(0);
   const [cellSize, setCellSize] = useState(48);
 
   const [paletteContainer, setPaletteContainer] = useState<HTMLElement | null>(
@@ -510,10 +488,6 @@ export default function BlocksGrid({
     palettePlacement === 'bottom'
       ? 'min(54dvh, clamp(160px, 92vw, 480px))'
       : BOARD_PIXEL_SIZE;
-
-  useEffect(() => {
-    setBestScore(initialBestScore || 0);
-  }, [initialBestScore]);
 
   useEffect(() => {
     const el = document.getElementById(paletteSlotId);
@@ -546,78 +520,25 @@ export default function BlocksGrid({
     };
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (scorePopTimeoutRef.current) {
-        clearTimeout(scorePopTimeoutRef.current);
-      }
-      if (catHintTimeoutRef.current) {
-        clearTimeout(catHintTimeoutRef.current);
-      }
-      if (reactionFadeTimeoutRef.current) {
-        clearTimeout(reactionFadeTimeoutRef.current);
-      }
-      if (reactionClearTimeoutRef.current) {
-        clearTimeout(reactionClearTimeoutRef.current);
-      }
-    };
-  }, []);
+  const queueGameOver = useCallback(() => {
+    if (lossTimerRef.current) clearTimeout(lossTimerRef.current);
+    lossTimerRef.current = setTimeout(() => { setGameOver(true); setSelectedPiece(null); onGameOver(); }, 600);
+  }, [onGameOver]);
+  useEffect(() => () => { if(lossTimerRef.current) clearTimeout(lossTimerRef.current); }, []);
 
-  const triggerCatReaction = (
-    emoji: string,
-    text?: string,
-    durationMs = 1500,
-  ) => {
-    if (reactionFadeTimeoutRef.current) {
-      clearTimeout(reactionFadeTimeoutRef.current);
+  const commitMove = useCallback((piece: Piece, row: number, col: number) => {
+    if(gameOver || !bag.some(item => item.id === piece.id) || !canPlace(board,piece.shape,row,col)) return;
+    const result = clearLines(placePiece(board,piece.shape,row,col,piece.color));
+    setBoard(result.board); setScore(value => value + result.cleared); setHover(null); setSelectedPiece(null);
+    if(result.cleared > 0 && result.clearedCellsRaw.length) {
+      setClearedCells(result.clearedCellsRaw.map(cell => ({...cell,color1:randomPaletteColor(),color2:randomPaletteColor()})));
+      setTimeout(() => setClearedCells([]),1900);
     }
-    if (reactionClearTimeoutRef.current) {
-      clearTimeout(reactionClearTimeoutRef.current);
-    }
-
-    setCatReaction({ emoji, text, bounce: emoji === '🎉' });
-    setCatReactionVisible(true);
-
-    const fadeDelay = Math.max(700, durationMs - 350);
-    reactionFadeTimeoutRef.current = setTimeout(() => {
-      setCatReactionVisible(false);
-      reactionFadeTimeoutRef.current = null;
-    }, fadeDelay);
-
-    reactionClearTimeoutRef.current = setTimeout(() => {
-      setCatReaction(null);
-      reactionClearTimeoutRef.current = null;
-    }, durationMs);
-  };
-
-  useEffect(() => {
-    if (score > prevScoreRef.current) {
-      setScorePop(true);
-      if (scorePopTimeoutRef.current) {
-        clearTimeout(scorePopTimeoutRef.current);
-      }
-      scorePopTimeoutRef.current = setTimeout(() => {
-        setScorePop(false);
-      }, 220);
-    }
-    prevScoreRef.current = score;
-  }, [score]);
-
-  useEffect(() => {
-    const prev = prevAnswerStateRef.current;
-    if (answerState !== prev) {
-      if (answerState === 'correct') triggerCatReaction('😄', undefined, 1400);
-      if (answerState === 'wrong') triggerCatReaction('🥺', undefined, 1600);
-      prevAnswerStateRef.current = answerState;
-    }
-  }, [answerState]);
-
-  useEffect(() => {
-    if (!prevGameOverRef.current && gameOver) {
-      triggerCatReaction('🥺', 'Давай ещё раз?', 1800);
-    }
-    prevGameOverRef.current = gameOver;
-  }, [gameOver]);
+    const rest = bag.filter(item => item.id !== piece.id);
+    setBag(rest);
+    if(rest.length === 0) onRoundFinished();
+    else if(!hasAnyMove(result.board,rest)) queueGameOver();
+  },[bag,board,gameOver,onRoundFinished,queueGameOver]);
 
   // новый раунд: подбираем мешок
   useEffect(() => {
@@ -627,10 +548,7 @@ export default function BlocksGrid({
     setBag(newBag);
 
     if (newBag.length === 0 || !hasAnyMove(board, newBag)) {
-      setTimeout(() => {
-        setGameOver(true);
-        // onGameOver();
-      }, 2000);
+      queueGameOver();
     } else {
       setGameOver(false);
     }
@@ -677,89 +595,17 @@ export default function BlocksGrid({
       setHover(nearest);
     };
 
-    const onUp = () => {
-      setDrag(prev => {
-        if (!prev || gameOver) {
-          setHover(null);
-          return null;
-        }
-        const piece = prev.piece;
-        if (!boardRef.current) {
-          setHover(null);
-          return null;
-        }
-
-        const rect = boardRef.current.getBoundingClientRect();
-        const relX = prev.pointerX - rect.left;
-        const relY = prev.pointerY - rect.top;
-        const maxCol = Math.max(...piece.shape.cells.map(c => c.c)) + 1;
-        const maxRow = Math.max(...piece.shape.cells.map(c => c.r)) + 1;
-        const baseCol = Math.round(relX / cellSize - maxCol / 2);
-        const baseRow = Math.round(relY / cellSize - maxRow / 2);
-        const finalPos = findNearestValidPos(board, piece.shape, baseRow, baseCol, 2);
-
-        if (!finalPos) {
-          setHover(null);
-          return null;
-        }
-
-        const { row, col } = finalPos;
-
-        if (canPlace(board, piece.shape, row, col)) {
-          const placed = placePiece(board, piece.shape, row, col, piece.color);
-          const {
-            board: clearedBoard,
-            cleared,
-            clearedCellsRaw,
-          } = clearLines(placed);
-
-          const gainedLines = cleared;
-          const newScore = score + gainedLines;
-
-          setBoard(clearedBoard);
-          setScore(newScore);
-          setBestScore(prevBest => {
-            const updated = newScore > prevBest ? newScore : prevBest;
-            if (onBestScoreChange) onBestScoreChange(updated);
-            return updated;
-          });
-
-          if (cleared > 0 && clearedCellsRaw.length) {
-            const withColors: ClearedCell[] = clearedCellsRaw.map(cell => ({
-              r: cell.r,
-              c: cell.c,
-              color1: randomPaletteColor(),
-              color2: randomPaletteColor(),
-            }));
-            setClearedCells(withColors);
-            setTimeout(() => setClearedCells([]), 1900);
-            triggerCatReaction('🎉', undefined, 1400);
-          }
-
-          setBag(oldBag => {
-            const rest = oldBag.filter(p => p.id !== piece.id);
-            setHover(null);
-
-            if (rest.length > 0) {
-              if (!hasAnyMove(clearedBoard, rest)) {
-                setTimeout(() => {
-                  setGameOver(true);
-                  // onGameOver();
-                }, 2000);
-                return rest;
-              }
-              return rest;
-            }
-
-            onRoundFinished();
-            return rest;
-          });
-        } else {
-          setHover(null);
-        }
-
-        return null;
-      });
+    const onUp = (event: PointerEvent) => {
+      const piece=drag.piece;
+      const rect=boardRef.current?.getBoundingClientRect();
+      setDrag(null);setHover(null);
+      if(!rect || gameOver) return;
+      const width=Math.max(...piece.shape.cells.map(cell => cell.c))+1;
+      const height=Math.max(...piece.shape.cells.map(cell => cell.r))+1;
+      const col=Math.round((event.clientX-rect.left)/cellSize-width/2);
+      const row=Math.round((event.clientY-rect.top)/cellSize-height/2);
+      const position=findNearestValidPos(board,piece.shape,row,col,2);
+      if(position) commitMove(piece,position.row,position.col);
     };
 
     window.addEventListener('pointermove', onMove);
@@ -768,17 +614,7 @@ export default function BlocksGrid({
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
     };
-  }, [
-    drag,
-    board,
-    hover,
-    score,
-    cellSize,
-    gameOver,
-    onRoundFinished,
-    onGameOver,
-    onBestScoreChange,
-  ]);
+  }, [drag,board,cellSize,gameOver,commitMove]);
 
   const dragPiece = drag?.piece ?? null;
 
@@ -789,6 +625,8 @@ export default function BlocksGrid({
   };
 
   const handleRestart = () => {
+    if(lossTimerRef.current) clearTimeout(lossTimerRef.current);
+    setSelectedPiece(null);
     setBoard(createEmptyBoard());
     setScore(0);
     setBag([]);
@@ -807,51 +645,26 @@ export default function BlocksGrid({
     ghostWidth = maxCol * cellSize;
     ghostHeight = maxRow * cellSize;
   }
-  const catMoodClass =
-    answerState === 'correct'
-      ? 'animate-cat-happy'
-      : answerState === 'wrong'
-        ? 'animate-cat-sad'
-        : '';
-  const sidePaletteStackShift = React.useMemo(() => {
-    if (palettePlacement !== 'side' || bag.length === 0) return 0;
-
-    const previewCellSize = cellSize * PREVIEW_SCALE;
-    const widths = bag.map(piece => Math.max(...piece.shape.cells.map(c => c.c)) + 1);
-    const totalCells = widths.reduce((sum, width) => sum + width, 0);
-    const anchorCell = Math.ceil(totalCells / 2);
-    const anchorCenter = anchorCell - 0.5;
-    const safeGap = previewCellSize * 0.7;
-    return -(anchorCenter * previewCellSize * 0.42) - safeGap;
-  }, [bag, cellSize, palettePlacement]);
-
   return (
-    <div className="flex justify-center w-full py-2">
+    <div className="blocks-grid-root flex justify-center w-full py-2">
       <div className="flex w-full max-w-6xl justify-center">
         <div
           className="flex flex-col items-stretch relative"
-          style={{ width: boardPixelSize }}
+          style={{ width: `min(100%, ${boardPixelSize})` }}
         >
           <div className="mb-[clamp(4px,0.8vh,8px)] px-1 relative z-[70]">
-            <div className="blocks-grid-score mt-0 text-center text-[clamp(11px,1.2vw,13px)] font-medium tracking-[-0.01em] text-slate-700 opacity-72">
-              {score} / {bestScore}
+            <div className="blocks-grid-score">
+              <span>Очки: <strong>{score}</strong></span><span>Рекорд: <strong>{record}</strong></span>
+              {topActions}
             </div>
           </div>
 
-          {topActions && (
-            <div className="absolute right-0 -top-[5.5rem] md:-top-24 z-[95] flex items-center gap-2">
-              {topActions}
-            </div>
-          )}
-          {leftOfCatAction && (
-            <div className="absolute left-0 -top-[2.35rem] md:-top-[2.75rem] z-[96] translate-x-[245%] origin-top-left scale-150">
-              {leftOfCatAction}
-            </div>
-          )}
           {/* поле */}
           <div
             ref={boardRef}
-            className="blocks-grid-board relative grid grid-cols-8 gap-[4px]"
+            role="group"
+            aria-label="Игровое поле 8 на 8"
+            className={`blocks-grid-board relative grid grid-cols-8 gap-[4px]${gameOver ? ' is-finished' : ''}`}
             style={{
               width: '100%',
               aspectRatio: '1 / 1',
@@ -876,8 +689,20 @@ export default function BlocksGrid({
                 );
 
                 return (
-                  <div
+                  <button
                     key={`${r}-${c}`}
+                    type="button"
+                    data-row={r}
+                    data-col={c}
+                    aria-label={`Ряд ${r+1}, клетка ${c+1}${color ? ', занята' : ', свободна'}`}
+                    disabled={gameOver}
+                    tabIndex={selectedPiece && r===0 && c===0 ? 0 : -1}
+                    onClick={() => { if(selectedPiece) commitMove(selectedPiece,r,c); }}
+                    onKeyDown={event => {
+                      const offset:Record<string,[number,number]>={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]};
+                      const delta=offset[event.key]; if(!delta) return;event.preventDefault();
+                      boardRef.current?.querySelector<HTMLButtonElement>(`[data-row="${Math.max(0,Math.min(7,r+delta[0]))}"][data-col="${Math.max(0,Math.min(7,c+delta[1]))}"]`)?.focus();
+                    }}
                     className="blocks-grid-cell relative overflow-hidden rounded-lg bg-[var(--grid-cell)] transition-all duration-150 hover:-translate-y-[1px] hover:bg-[var(--grid-cell-hover)]"
                   >
                     {color && (
@@ -902,28 +727,19 @@ export default function BlocksGrid({
                         }
                       />
                     )}
-                  </div>
+                  </button>
                 );
               }),
             )}
 
             {gameOver && (
-              <div className="absolute inset-0 rounded-3xl flex items-center justify-center pointer-events-none">
-                <div className="blocks-grid-gameover-overlay absolute inset-0 rounded-3xl bg-slate-900/24" />
-                <div className="blocks-grid-gameover-card pointer-events-auto relative mx-4 w-[min(100%,286px)] rounded-[24px] border border-white/80 bg-white px-5 py-4 text-center shadow-[0_16px_34px_rgba(15,23,42,0.16)]">
-                  <div className="blocks-grid-gameover-title text-slate-800 text-[19px] font-semibold tracking-[-0.02em]">
-                    Ходов больше нет
-                  </div>
-                  <div className="blocks-grid-gameover-text mt-1.5 text-[14px] leading-[1.3] text-slate-600">
-                    Фигуры разместить нельзя
-                  </div>
-                  <div className="mt-3 flex justify-center">
-                    <button
-                      onClick={handleRestart}
-                      className="blocks-grid-gameover-button inline-flex min-h-[42px] min-w-[160px] items-center justify-center rounded-2xl bg-indigo-600 px-5 text-[15px] font-semibold text-white shadow-[0_6px_14px_rgba(79,70,229,0.18)] transition-all duration-150 hover:bg-indigo-700"
-                    >
-                      Сыграть снова
-                    </button>
+              <div className="game-over-backdrop">
+                <div className="game-over-dialog" role="dialog" aria-labelledby="game-over-title" aria-describedby="game-over-description">
+                  <h2 id="game-over-title">Ходов больше нет</h2>
+                  <p id="game-over-description">Можно сыграть ещё или вернуться к чтению.</p>
+                  <div className="game-over-actions">
+                    <button autoFocus type="button" onClick={handleRestart} className="ui-button ui-button-primary">Сыграть снова</button>
+                    <Link href="/study/all" className="ui-button ui-button-secondary">Читать</Link>
                   </div>
                 </div>
               </div>
@@ -931,66 +747,6 @@ export default function BlocksGrid({
 
           </div>
 
-          {/* кот + подсказка языка */}
-          <button
-            type="button"
-            onClick={() => {
-              setShowCatLangHint(true);
-              if (catHintTimeoutRef.current) clearTimeout(catHintTimeoutRef.current);
-              catHintTimeoutRef.current = setTimeout(() => setShowCatLangHint(false), 3200);
-            }}
-            aria-label="Подсказка по выбору языка"
-            className="absolute left-0 z-[60] select-none"
-            style={{
-              top: palettePlacement === 'bottom' ? -cellSize * 1.18 : -cellSize * 1.48,
-              left: palettePlacement === 'bottom' ? cellSize * 0.08 : -cellSize * 0.02,
-              width: palettePlacement === 'bottom' ? cellSize * 1.95 : cellSize * 2.2,
-              transform: undefined,
-            }}
-          >
-            {catReaction && (
-              <div
-                className={`pointer-events-none absolute top-1 right-0 px-1.5 py-0.5 text-[15px] transition-opacity duration-300 ${
-                  catReactionVisible ? 'opacity-100' : 'opacity-0'
-                } ${catReaction.bounce ? 'animate-bounce' : ''}
-                `}
-              >
-                {catReaction.emoji}
-              </div>
-            )}
-            {showCatLangHint && (
-              <div className="pointer-events-none absolute bottom-[calc(100%-8px)] left-[58%] -translate-x-1/2 w-[250px] z-[80]">
-                <div className="relative w-[270px]">
-                  <svg viewBox="0 0 320 220" className="w-full h-auto drop-shadow-[0_12px_20px_rgba(0,0,0,0.35)]">
-                    <path
-                      d="M70 170 C35 170, 20 145, 30 120 C10 105, 18 72, 50 68 C62 40, 98 30, 122 48 C145 20, 190 20, 212 50 C245 40, 275 58, 280 88 C305 98, 312 128, 292 148 C282 162, 262 170, 240 170 C220 186, 96 186, 70 170 Z"
-                      fill="rgba(255,255,255,0.85)"
-                      stroke="#334155"
-                      strokeWidth="3"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex items-center justify-center px-10 text-[15px] leading-snug text-center font-semibold tracking-tight text-slate-900">
-                    Направление перевода
-                    <br />
-                    меняется в Настройках
-                  </div>
-                </div>
-              </div>
-            )}
-            <div className="animate-cat-blink">
-              <img
-                src="/images/deda-cat_6.png"
-                alt="deda cat"
-                draggable={false}
-                className={`select-none pointer-events-none ${catMoodClass}`}
-                style={{
-                  width: '100%',
-                  height: 'auto',
-                }}
-              />
-            </div>
-          </button>
         </div>
       </div>
 
@@ -1008,21 +764,16 @@ export default function BlocksGrid({
       )}
 
       {/* палитра фигур слева */}
-      {paletteContainer &&
+      {paletteContainer && !gameOver &&
         createPortal(
           <div
             className={
               palettePlacement === 'bottom'
                 ? 'flex w-full flex-row items-center justify-center gap-[clamp(14px,2.2vw,24px)] overflow-hidden py-2'
-                : 'flex h-full -translate-y-[18px] flex-col items-center justify-center gap-[clamp(16px,2.8vh,30px)] overflow-visible py-1'
-            }
-            style={
-              palettePlacement === 'bottom'
-                ? undefined
-                : { transform: `translateX(${sidePaletteStackShift}px) translateY(-18px)` }
+                : 'flex h-full w-full flex-col items-center justify-center gap-[clamp(16px,2.8vh,30px)] overflow-visible py-1'
             }
           >
-            {bag.map(piece => {
+            {bag.map((piece,index) => {
               const widthCells =
                 Math.max(...piece.shape.cells.map(c => c.c)) + 1;
               const heightCells =
@@ -1032,10 +783,14 @@ export default function BlocksGrid({
               const previewCellSize = cellSize * PREVIEW_SCALE;
 
               return (
-                <div
+                <button
                   key={piece.id}
+                  type="button"
+                  aria-label={`Фигура ${index+1}, ${piece.shape.cells.length} клеток`}
+                  aria-pressed={selectedPiece?.id === piece.id}
+                  onClick={event => {setSelectedPiece(piece);if(event.detail===0) boardRef.current?.querySelector<HTMLButtonElement>('[data-row="0"][data-col="0"]')?.focus();}}
                   onPointerDown={e => startDrag(piece, e)}
-                  className="cursor-pointer touch-none"
+                  className="game-piece-button cursor-pointer touch-none"
                   style={{
                     width: widthCells * previewCellSize,
                     height: heightCells * previewCellSize,
@@ -1043,7 +798,7 @@ export default function BlocksGrid({
                   }}
                 >
                   <PieceSVG piece={piece} cellSize={previewCellSize} />
-                </div>
+                </button>
               );
             })}
           </div>,

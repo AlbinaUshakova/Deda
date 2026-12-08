@@ -18,6 +18,7 @@ function getClientIp(req: NextRequest): string {
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  for (const [key, entry] of rateMap) if (entry.resetAt <= now) rateMap.delete(key);
   const current = rateMap.get(ip);
 
   if (!current || now > current.resetAt) {
@@ -81,7 +82,6 @@ export async function POST(req: NextRequest) {
     '',
     `Сообщение: ${message}`,
     `Контакт: ${contact || 'не указан'}`,
-    `IP: ${ip}`,
     `Время: ${new Date().toISOString()}`,
   ].join('\n');
 

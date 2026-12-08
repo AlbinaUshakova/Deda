@@ -1,14 +1,12 @@
 import "./globals.css";
+import "./product-design.css";
+import Link from "next/link";
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import AuthStatus from "@/components/AuthStatus";
 import BrandToggle from "@/components/BrandToggle";
 import GlobalAlphabetOverlay from "@/components/GlobalAlphabetOverlay";
-import HeaderLessonTitle from "@/components/HeaderLessonTitle";
 import StandaloneModeSync from "@/components/StandaloneModeSync";
 import ThemeSync from "@/components/ThemeSync";
-import VercelAnalytics from "@/components/VercelAnalytics";
-import GoogleAnalytics from "@/components/GoogleAnalytics";
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
@@ -61,9 +59,9 @@ export const metadata: Metadata = {
     images: ["/og-image-v2"],
   },
   icons: {
-    icon: "/images/deda-app-icon.png",
-    shortcut: "/images/deda-app-icon.png",
-    apple: "/images/deda-app-icon.png",
+    icon: [{url:"/icons/deda.svg?v=2",type:"image/svg+xml",sizes:"any"},{url:"/icons/deda-32.png?v=2",type:"image/png",sizes:"32x32"},{url:"/icons/deda-16.png?v=2",type:"image/png",sizes:"16x16"}],
+    shortcut: "/icons/deda-32.png?v=2",
+    apple: "/icons/deda-180.png?v=2",
   },
 };
 
@@ -74,17 +72,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru">
-      <body className="min-h-screen min-h-[100dvh] text-[var(--app-text)]">
+      <body className="flex min-h-screen min-h-[100dvh] flex-col text-[var(--app-text)]">
+        <a className="skip-link" href="#main-content">К содержимому</a>
         <ThemeSync />
         <StandaloneModeSync />
-        <header className="sticky top-0 z-[260] h-[clamp(48px,7.2vh,66px)] w-full border-b border-[var(--header-border)] bg-[var(--header-bg)] text-[var(--header-text)] backdrop-blur-md">
-          <div className="mx-auto grid h-full w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[clamp(8px,1.8vw,16px)] px-[clamp(12px,2.4vw,24px)] sm:px-[clamp(14px,2.8vw,28px)] lg:w-[78vw] xl:w-[73vw] 2xl:w-[66vw] min-[1900px]:w-[60vw] min-[2100px]:w-[58vw] max-w-[1820px]">
+        <header className="app-header sticky top-0 z-[260] h-[clamp(48px,7.2vh,66px)] w-full border-b border-[var(--header-border)] bg-[var(--header-bg)] text-[var(--header-text)] backdrop-blur-md">
+          <div className="app-header-inner mx-auto grid h-full w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-[clamp(8px,1.8vw,16px)] px-[clamp(12px,2.4vw,24px)] sm:px-[clamp(14px,2.8vw,28px)] lg:w-[78vw] xl:w-[73vw] 2xl:w-[66vw] min-[1900px]:w-[60vw] min-[2100px]:w-[58vw] max-w-[1820px]">
             <div className="justify-self-start">
               <BrandToggle />
             </div>
-            <div className="justify-self-center h-full">
-              <HeaderLessonTitle />
-            </div>
+            <div aria-hidden="true" />
             <div className="justify-self-end">
               <AuthStatus />
             </div>
@@ -92,20 +89,18 @@ export default function RootLayout({
         </header>
         <GlobalAlphabetOverlay />
 
-        <main className="min-h-screen min-h-[100dvh] w-full bg-[var(--app-bg)]">
-          <div className="mx-auto w-full bg-[var(--app-bg)] lg:w-[92vw] xl:w-[86vw] 2xl:w-[78vw] min-[1900px]:w-[70vw] min-[2100px]:w-[68vw] max-w-[1820px]">
+        <main id="main-content" tabIndex={-1} className="w-full flex-1 bg-[var(--app-bg)]">
+          <div className="app-main-inner mx-auto w-full lg:w-[92vw] xl:w-[86vw] 2xl:w-[78vw] min-[1900px]:w-[70vw] min-[2100px]:w-[68vw] max-w-[1820px]">
             {children}
           </div>
         </main>
-        <footer className="border-t border-[var(--header-border)] bg-[var(--header-bg)] px-4 py-4 text-center text-xs tracking-[0.01em] text-[var(--text-secondary)]">
-          <div className="mx-auto w-full max-w-[1820px]">
-            © 2026 Deda. Учимся читать по-грузински играя.
+        <footer className="site-footer shrink-0 border-t border-[var(--header-border)] bg-[var(--header-bg)] text-xs tracking-[0.01em] text-[var(--text-secondary)]">
+          <div className="site-footer-inner">
+            <span>© 2026 Deda</span>
+            <nav className="site-footer-links" aria-label="Информация о сайте"><Link href="/privacy">Конфиденциальность</Link><Link href="/terms">Условия</Link><Link href="/contact">Контакты</Link></nav>
           </div>
         </footer>
-        <Suspense fallback={null}>
-          <GoogleAnalytics />
-        </Suspense>
-        <VercelAnalytics />
+
       </body>
     </html>
   );
