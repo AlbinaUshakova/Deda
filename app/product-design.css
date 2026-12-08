@@ -690,7 +690,7 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 .alphabet-first-home .landing-reader-copy::before { content:''; position:absolute; top:34px; left:-48px; width:60px; height:calc(100% + 296px); background:url('/images/grapevine-georgia.webp') left top/110px 220px repeat-y; opacity:.82; pointer-events:none; }
 .alphabet-first-home .landing-reader-copy h1 { margin:18px 0; font-size:clamp(43px,4.4vw,62px); line-height:1.05; }
 .alphabet-first-home .landing-reader-description { font-size:15px; line-height:1.7; margin-bottom:0; max-width:36ch; }
-.homepage-alphabet { grid-area:alphabet; min-width:0; padding:26px; border:1px solid color-mix(in srgb,var(--deda-honey) 58%,var(--border-soft)); border-radius:22px; background:color-mix(in srgb,var(--reader-paper) 45%,var(--reader-surface)); }
+.homepage-alphabet { grid-area:alphabet; min-width:0; padding:26px; border:1px solid color-mix(in srgb,var(--deda-honey) 58%,var(--border-soft)); border-radius:22px; background:transparent; }
 .homepage-alphabet-heading { text-align:center; margin:0 0 22px; }
 .homepage-alphabet-heading h2 { margin:0; font-size:22px; font-weight:550; letter-spacing:-.025em; line-height:1.3; }
 .native-voice-badge { display:flex; align-items:center; justify-content:center; gap:8px; margin:0 0 16px; font-size:12px; line-height:1.5; color:var(--text-secondary); }
