@@ -632,3 +632,8 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
   .reading-growing-letters button { width: 40px; min-height: 52px; }
 }
 @media (prefers-reduced-motion: reduce) { .reading-growing-letters button.is-new { animation: none; } }
+
+.simple-exercise-heading { justify-content: center; margin-bottom: 12px; }
+.simple-exercise-heading .exercise-navigation { width: auto; justify-content: center; }
+.continuous-reading .reading-card-meta { min-height: 24px; margin-bottom: 6px; justify-content: center; }
+@media (max-width: 800px) { .simple-exercise-heading { flex-direction: row; align-items: center; } }

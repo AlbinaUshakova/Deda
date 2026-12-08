@@ -18,6 +18,5 @@ export function readingLetters(cards: ReadingCard[], index: number) {
 }
 
 export function readGameWords<T extends { ge: string; sourceEpisodeId?: string }>(words: T[], deckId: string, readIds: Set<string>): T[] {
-  const encountered = words.filter(word => readIds.has(`${word.sourceEpisodeId ?? deckId}:${word.ge}`));
-  return encountered.length ? encountered : words;
+  return words.filter(word => readIds.has(`${word.sourceEpisodeId ?? deckId}:${word.ge}`));
 }

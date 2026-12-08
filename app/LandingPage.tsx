@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import ReadingLanding from '@/components/ReadingLanding';
+import { loadEpisode } from '@/lib/content';
+import StudyClient from './study/[episodeId]/StudyClient';
 
 export const landingMetadata: Metadata = {
   title: 'Грузинский алфавит и чтение для начинающих | Deda',
@@ -41,6 +42,6 @@ export const landingMetadata: Metadata = {
   },
 };
 
-export default function LandingPage() {
-  return <ReadingLanding />;
+export default async function LandingPage() {
+  return <StudyClient episodeId="all" bundled={await loadEpisode('all')} />;
 }

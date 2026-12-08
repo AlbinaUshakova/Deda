@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { buildGameAnswerChoices } from '../lib/gameAnswerChoices.ts';
 import { readingCardId, readingLetters, resumeReadingIndex, readGameWords } from '../lib/readingSequence.ts';
 import { orderReadingCards } from '../lib/lessonCardOrder.ts';
 import { emptyPractice, parsePractice, visitReadingCard } from '../lib/practice.ts';
@@ -44,9 +45,21 @@ test('viewing and resuming reading preserves graded history, daily results and t
   assert.equal(resumeReadingIndex(cards,'all',state.words,{all:'deleted-card'}),1);
 });
 
-test('game consolidates encountered cards and keeps direct play available without reading history', () => {
+test('game questions use only encountered cards, including when the reading archive is empty', () => {
   const pool = cards.map(card => ({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
   assert.deepEqual(readGameWords(pool,'all',new Set(['ep1:აი','ep2:ლალი'])),pool.filter(word => ['ep1:აი','ep2:ლალი'].includes(`${word.sourceEpisodeId}:${word.ge}`)));
-  assert.equal(readGameWords(pool,'all',new Set()),pool);
-  assert.equal(readGameWords(pool,'ep9',new Set(['unrelated:აი'])),pool);
+  assert.deepEqual(readGameWords(pool,'all',new Set()),[]);
+  assert.deepEqual(readGameWords(pool,'ep9',new Set(['unrelated:აი'])),[]);
+});
+
+// One seen card must remain the only prompt while the full source can supply distractors.
+test('an unread card can be a distractor but cannot enter the question queue', () => {
+  const pool = cards.map(card => ({ge:card.ge_text,ru:card.ru_meaning,sourceEpisodeId:card.sourceEpisodeId}));
+  const seen = new Set(['ep1:აი']);
+  const questions = readGameWords(pool,'all',seen);
+  assert.deepEqual(questions.map(word => word.ge),['აი']);
+  const choices = buildGameAnswerChoices(questions[0],questions,'ge-ru',(a,b) => a === b,0,pool);
+  assert.equal(choices.length,4);
+  assert.ok(choices.includes('вот'));
+  assert.equal(readGameWords(pool,'all',seen).length,1);
 });

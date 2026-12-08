@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { listRoutableEpisodeIds, loadEpisode } from '@/lib/content';
 import { buildEpisodeMetadata } from '@/lib/seo';
@@ -18,6 +19,7 @@ export async function generateMetadata({
 }
 
 export default async function PlayPage({ params }: { params: { episodeId: string } }) {
-  const ep = await loadEpisode(params.episodeId);
+  if (params.episodeId !== 'all') redirect('/play/all');
+  const ep = await loadEpisode('all');
   return <PlayClient episodeId={params.episodeId} bundled={ep} />;
 }

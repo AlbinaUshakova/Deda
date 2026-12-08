@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useMemo } from 'react';
 import BlocksGame from '@/components/BlocksGame';
 import ExerciseHeader from '@/components/ExerciseHeader';
-import { useFavoriteGameWords } from '@/lib/useFavoriteGameWords';
+import { useReadingGameWords } from '@/lib/useReadingGameWords';
 
 type Word = { ge: string; ru: string; audio?: string; sourceEpisodeId?: string };
 type Card = { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string; sourceEpisodeId?: string };
@@ -20,7 +20,7 @@ export default function BlocksClient({
   const words: Word[] = useMemo(() => (bundled?.cards ?? [])
     .filter(c => c.type === 'word')
     .map(c => ({ ge: c.ge_text, ru: c.ru_meaning || '', audio: c.audio_url, sourceEpisodeId: c.sourceEpisodeId })), [bundled]);
-  const game = useFavoriteGameWords(words, episodeId);
+  const game = useReadingGameWords(words, episodeId);
 
   useEffect(() => {
     document.documentElement.classList.add('app-no-page-scroll');
@@ -37,7 +37,7 @@ export default function BlocksClient({
       {!game.ready ? <p role="status">Загружаем игру…</p> : bundled && game.words.length > 0 ? (
         <BlocksGame words={game.words} choiceWords={words} episodeId={episodeId} />
       ) : (
-        <div className="learning-empty"><h2>Пока нет карточек для игры.</h2><p>Добавь карточки в избранное или выбери урок.</p><Link className="ui-button ui-button-primary" href="/lessons">Выбрать урок →</Link></div>
+        <div className="learning-empty"><h2>Сначала почитай карточки</h2><p>В игре — только просмотренные слова.</p><Link className="ui-button ui-button-primary" href="/">Читать →</Link></div>
       )}
     </div></main>
   );

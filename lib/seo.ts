@@ -14,7 +14,7 @@ function getEpisodeLabel(episodeId: string, title?: string | null) {
   const match = episodeId.match(/^ep(\d+)$/i);
   if (match) return `Урок ${match[1]}`;
   if (episodeId === 'favorites') return 'Избранное';
-  if (episodeId === 'all') return 'Все уроки';
+  if (episodeId === 'all') return 'Грузинский';
   if (episodeId === 'phrases') return 'Разговорные ситуации';
   return title?.trim() || episodeId;
 }
@@ -24,7 +24,7 @@ function getKindCopy(kind: EpisodePageKind) {
     return {
       noun: 'карточки',
       description:
-        'Карточки для чтения по-грузински: слушай, читай, открывай перевод и закрепляй новые слова.',
+        'Карточки для чтения по-грузински: читай слова и фразы, слушай звуки букв и закрепляй прочитанное в игре.',
       path: 'study',
     };
   }
@@ -32,7 +32,7 @@ function getKindCopy(kind: EpisodePageKind) {
     return {
       noun: 'игра',
       description:
-        'Игровая тренировка чтения по-грузински: угадывай слова, повторяй лексику и закрепляй урок активнее.',
+        'Игровая тренировка чтения по-грузински: закрепляй слова из просмотренных карточек, выбирая один из четырёх ответов.',
       path: 'play',
     };
   }

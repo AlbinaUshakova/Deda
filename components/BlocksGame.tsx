@@ -3,7 +3,6 @@
 
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import type { Route } from 'next';
 import BlocksGrid from './BlocksGrid';
 import DiscoverySignal from './DiscoverySignal';
 import { upsertProgress } from '@/lib/supabase';
@@ -20,8 +19,6 @@ type BlocksGameProps = {
   // рекорд уровня, который пришёл с карты
   initialBest?: number;
   topActions?: React.ReactNode;
-  nextStudyHref?: Route | null;
-  nextStudyLabel?: string;
 };
 
 type Question = {
@@ -65,8 +62,6 @@ const NUMBER_WORDS: Record<string, number> = {
 };
 
 // ключи избранного — новый (общий с карточками) и старый (из BlocksGame)
-const FAVORITES_KEY = 'deda_fav_ge';
-const OLD_FAVORITES_KEY = 'deda_favorite_words';
 
 function normalizeGeorgianCase(str: string) {
   return Array.from(str)
@@ -479,10 +474,7 @@ export default function BlocksGame({
   episodeId,
   initialBest = 0,
   topActions,
-  nextStudyHref,
-  nextStudyLabel,
 }: BlocksGameProps) {
-  const isFavoritesEpisode = episodeId === 'favorites';
   const gameStartTrackedRef = useRef(false);
 
   const hasWords = useMemo(() => words && words.length > 0, [words]);
@@ -516,10 +508,6 @@ export default function BlocksGame({
   const recentWordIndicesRef = useRef<number[]>([]);
   const recentWordKeysRef = useRef<string[]>([]);
 
-  // ИЗБРАННЫЕ СЛОВА (по грузинскому слову)
-  const [favoriteWords, setFavoriteWords] = useState<Set<string>>(
-    () => new Set(),
-  );
   const [isNarrowLayout, setIsNarrowLayout] = useState(false);
 
   useEffect(() => { setRejectedChoices([]); }, [question, direction]);
@@ -559,38 +547,6 @@ export default function BlocksGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // загрузка избранных слов из localStorage (мерджим старый и новый ключ)
-  useEffect(() => {
-    try {
-      const rawNew = window.localStorage.getItem(FAVORITES_KEY);
-      const rawOld = window.localStorage.getItem(OLD_FAVORITES_KEY);
-
-      const merged = new Set<string>();
-
-      if (rawNew) {
-        const arr: string[] = JSON.parse(rawNew);
-        arr.forEach(ge => merged.add(ge));
-      }
-
-      if (rawOld) {
-        const arrOld: string[] = JSON.parse(rawOld);
-        arrOld.forEach(ge => merged.add(ge));
-      }
-
-      if (merged.size > 0) {
-        setFavoriteWords(merged);
-        // сразу сохраняем в новый ключ и можно забыть про старый
-        window.localStorage.setItem(
-          FAVORITES_KEY,
-          JSON.stringify(Array.from(merged)),
-        );
-        window.localStorage.removeItem(OLD_FAVORITES_KEY);
-      }
-    } catch (e) {
-      console.error('Failed to load favorites', e);
-    }
-  }, []);
-
   useEffect(() => {
     const syncDirectionFromSettings = () => {
       const next = getSettings().translationDirection;
@@ -624,34 +580,6 @@ export default function BlocksGame({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [direction]);
-
-  // переключение избранного для конкретного грузинского слова
-  const toggleFavorite = (ge: string) => {
-    setFavoriteWords(prev => {
-      const next = new Set(prev);
-      const action = next.has(ge) ? 'remove' : 'add';
-      if (next.has(ge)) {
-        next.delete(ge);
-      } else {
-        next.add(ge);
-      }
-      try {
-        window.localStorage.setItem(
-          FAVORITES_KEY,
-          JSON.stringify(Array.from(next)),
-        );
-      } catch (e) {
-        console.error('Failed to save favorites', e);
-      }
-      trackEvent('toggle_favorite', {
-        episode_id: episodeId ?? null,
-        word: ge,
-        source: 'play',
-        action,
-      });
-      return next;
-    });
-  };
 
   const rememberRecentWord = (idx: number) => {
     const w = words[idx];
@@ -940,10 +868,6 @@ export default function BlocksGame({
         transform: 'translateY(-50%)',
       } as const;
 
-  // текущий флаг избранности для показываемого слова
-  const currentGe = question?.ge ?? null;
-  const isCurrentFavorite =
-    currentGe != null ? favoriteWords.has(currentGe) : false;
   const promptText = question
     ? (direction === 'ge-ru' ? question.ge : question.ru)
     : '';
@@ -1044,25 +968,7 @@ export default function BlocksGame({
                             </>
                           )}
                         </button>
-                        {!isFavoritesEpisode && (
-                          <button
-                            type="button"
-                            onClick={() => toggleFavorite(question.ge)}
-                            className={
-                              'h-[clamp(29px,4vh,38px)] w-[clamp(29px,4vh,38px)] inline-flex shrink-0 items-center justify-center rounded-xl border-0 bg-transparent text-[clamp(18px,2.24vw,24px)] transition-all duration-150 ' +
-                              (isCurrentFavorite
-                                ? 'text-amber-500 hover:text-amber-600'
-                                : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]')
-                            }
-                            title={
-                              isCurrentFavorite
-                                ? 'Убрать из избранного'
-                                : 'Добавить в избранное'
-                            }
-                          >
-                            {isCurrentFavorite ? '★' : '☆'}
-                          </button>
-                        )}
+
                       </div>
 
                       {answerState === 'correct' && !showCorrect && <div className="game-discovery" role="status"><DiscoverySignal label="Ага, верно!"/></div>}
@@ -1119,42 +1025,8 @@ export default function BlocksGame({
             }
           />
           {isGameOver && (
-            <div className="learning-completion ui-surface-card mt-4 w-full max-w-[388px] overflow-hidden px-4 py-4 text-center">
-              <div className="mx-auto inline-flex rounded-full border border-[color-mix(in_srgb,var(--accent)_16%,rgba(148,163,184,0.18))] bg-[color-mix(in_srgb,var(--accent)_8%,white_92%)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]">
-                Что дальше
-              </div>
-              <div className="mt-3 text-[15px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                Продолжить
-              </div>
-              <div className="mx-auto mt-2 max-w-[240px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                Вернись к карточкам этого урока или продолжи чтение.
-              </div>
-              <div className="mt-4 grid w-full gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(132px,1fr))]">
-                <Link
-                  href={`/study/${episodeId ?? 'favorites'}` as Route}
-                  className="ui-button ui-button-secondary"
-                  onClick={() =>
-                    trackEvent('open_study', {
-                      episode_id: episodeId ?? null,
-                      source: 'play_game_over',
-                    })}
-                >
-                  Карточки
-                </Link>
-                {nextStudyHref && (
-                  <Link
-                    href={nextStudyHref}
-                    className="ui-button ui-button-primary"
-                    onClick={() =>
-                      trackEvent('start_study_click', {
-                        episode_id: nextStudyHref.split('/').pop() ?? null,
-                        source: 'play_game_over_next',
-                      })}
-                  >
-                    {nextStudyLabel ?? 'Следующий урок'}
-                  </Link>
-                )}
-              </div>
+            <div className="learning-completion ui-surface-card mt-4 w-full max-w-[388px] px-4 py-4 text-center">
+              <Link href="/" className="ui-button ui-button-primary" onClick={() => trackEvent('open_study', {episode_id:'all',source:'play_game_over'})}>Читать дальше →</Link>
             </div>
           )}
         </div>

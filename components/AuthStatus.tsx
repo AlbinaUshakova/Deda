@@ -1,17 +1,14 @@
 // components/AuthStatus.tsx
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import SettingsPanel from '@/components/SettingsPanel';
-import ProgressPanel from '@/components/ProgressPanel';
 import FeedbackPanel from '@/components/FeedbackPanel';
 import { getSettings, setSettings, type Settings } from '@/lib/settings';
 
 export default function AuthStatus() {
     const [open, setOpen] = useState(false);
     const [showSettings, setShowSettings] = useState(false);
-    const [showProgress, setShowProgress] = useState(false);
     const [showFeedback, setShowFeedback] = useState(false);
     const [theme, setTheme] = useState<Settings['theme']>('light');
     const [transliterationMode, setTransliterationMode] = useState<Settings['transliterationMode']>('ru');
@@ -35,7 +32,6 @@ export default function AuthStatus() {
     const closeAllProfileLayers = () => {
         setOpen(false);
         setShowSettings(false);
-        setShowProgress(false);
         setShowFeedback(false);
     };
     const menuLabel = 'Меню';
@@ -132,22 +128,6 @@ export default function AuthStatus() {
                         </div>
 
                         <div className="space-y-0.5 pt-2 pb-1">
-                            <Link href="/study/all" className={menuItemClass} onClick={closeMenu}>Читать</Link>
-                            <Link href="/play/all" className={menuItemClass} onClick={closeMenu}>Играть</Link>
-                            <Link href="/study/favorites" className={menuItemClass} onClick={closeMenu}>Избранное</Link>
-                            <Link href="/reader" className={menuItemClass} onClick={closeMenu}>Тексты</Link>
-                            {/* Прогресс */}
-                            <button
-                                className={menuItemClass}
-                                onClick={() => {
-                                    closeMenu();
-                                    setShowProgress(true);
-                                }}
-                            >
-                                <span aria-hidden>📈</span>
-                                <span>Прогресс</span>
-                            </button>
-
                             {/* Настройки игры */}
                             <button
                                 className={menuItemClass}
@@ -302,18 +282,6 @@ export default function AuthStatus() {
                     }}
                 />
             )}
-            {showProgress && (
-                <ProgressPanel
-                    onClose={() => {
-                        setShowProgress(false);
-                    }}
-                    onBack={() => {
-                        setShowProgress(false);
-                        openMenu();
-                    }}
-                />
-            )}
-
             {showFeedback && (
                 <FeedbackPanel
                     onClose={() => {

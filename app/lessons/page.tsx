@@ -1,5 +1,5 @@
-import ReadingCourse from '@/components/ReadingCourse';
+import { redirect } from 'next/navigation';
 
 export default function LessonsPage() {
-  return <ReadingCourse />;
+  redirect('/');
 }

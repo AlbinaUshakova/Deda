@@ -2,24 +2,15 @@
 
 import Link from 'next/link';
 import ExerciseHeader from '@/components/ExerciseHeader';
-import type { Route } from 'next';
 import { useEffect, useState, useMemo } from 'react';
 import { loadProgressMap, getLocalProgress } from '@/lib/supabase';
 import BlocksGame from '@/components/BlocksGame';
 import { trackEvent } from '@/lib/analytics';
-import { getEpisodesDataSync } from '@/lib/clientContentCache';
-import { getNextLesson } from '@/lib/lessonFlow';
-import { useFavoriteGameWords } from '@/lib/useFavoriteGameWords';
+import { useReadingGameWords } from '@/lib/useReadingGameWords';
 
 type Word = { ge: string; ru: string; audio?: string; sourceEpisodeId?: string };
 type Card = { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string; sourceEpisodeId?: string; topic?: string };
 type Episode = { id: string; title: string; cards: Card[] };
-
-function getEpisodeFallbackTitle(episodeId: string): string {
-  const match = episodeId.match(/^ep(\d+)$/i);
-  if (match) return `Урок ${match[1]}`;
-  return episodeId;
-}
 
 export default function PlayClient({
   episodeId,
@@ -91,14 +82,8 @@ export default function PlayClient({
     .filter(card => card.type === 'word' || card.type === 'phrase')
     .map(card => ({ ge: card.ge_text, ru: card.ru_meaning })), [bundled]);
 
-  const game = useFavoriteGameWords(words, episodeId);
+  const game = useReadingGameWords(words, episodeId);
   const hasWords = game.words.length > 0;
-  const studyHref = `/study/${episodeId}` as Route;
-  const nextLesson = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    return getNextLesson(episodeId, getEpisodesDataSync().episodes);
-  }, [episodeId]);
-  const nextStudyHref = nextLesson ? (`/study/${nextLesson.id}` as Route) : null;
 
   useEffect(() => {
     document.documentElement.classList.add('app-no-page-scroll');
@@ -128,14 +113,12 @@ export default function PlayClient({
               choiceWords={choiceWords}
               episodeId={episodeId}
               initialBest={initialBest}
-              nextStudyHref={nextStudyHref}
-              nextStudyLabel={nextLesson ? `Урок ${nextLesson.lessonNumber ?? ''}`.trim() : undefined}
             />
           ) : (
             <div className="learning-empty">
-              <h1>{episodeId === 'favorites' ? 'В избранном пока нет карточек.' : 'В этом наборе пока нет карточек для игры.'}</h1>
-              <p>Отметь звёздочкой карточки урока, которые хочешь повторить.</p>
-              <Link className="ui-button ui-button-primary" href="/lessons">Выбрать урок →</Link>
+              <h2>Сначала почитай карточки</h2>
+              <p>В игре — только просмотренные слова.</p>
+              <Link className="ui-button ui-button-primary" href="/">Читать →</Link>
             </div>
           )}
         </div>
