@@ -733,7 +733,7 @@ html[data-theme='dark'] .app-exercise::after { opacity:.13; }
   .alphabet-first-home { width:calc(100% - 40px); }
   .alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(0,1fr); grid-template-areas:'intro' 'alphabet' 'start'; grid-template-rows:auto; gap:24px; padding:28px 0 34px; }
   .alphabet-first-home .landing-reader-copy { padding-left:28px; }
-  .alphabet-first-home .landing-reader-copy::before { top:30px; left:-14px; width:34px; height:calc(100% - 20px); background-size:80px 160px; }
+  .alphabet-first-home .landing-reader-copy::before { top:30px; left:-16px; width:42px; height:calc(100% - 20px); background-size:80px 160px; }
   .alphabet-first-home .landing-reader-copy h1 { font-size:42px; margin:14px 0; }
   .alphabet-first-home .landing-reader-description { font-size:14px; line-height:1.65; max-width:37ch; }
   .homepage-alphabet { padding:16px; border-radius:17px; }
