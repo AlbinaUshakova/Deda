@@ -664,7 +664,7 @@ export default function BlocksGrid({
             ref={boardRef}
             role="group"
             aria-label="Игровое поле 8 на 8"
-            className="blocks-grid-board relative grid grid-cols-8 gap-[4px]"
+            className={`blocks-grid-board relative grid grid-cols-8 gap-[4px]${gameOver ? ' is-finished' : ''}`}
             style={{
               width: '100%',
               aspectRatio: '1 / 1',
@@ -734,9 +734,9 @@ export default function BlocksGrid({
 
             {gameOver && (
               <div className="game-over-backdrop">
-                <div className="game-over-dialog" role="dialog" aria-labelledby="game-over-title">
+                <div className="game-over-dialog" role="dialog" aria-labelledby="game-over-title" aria-describedby="game-over-description">
                   <h2 id="game-over-title">Ходов больше нет</h2>
-                  <p>Можно сыграть ещё или вернуться к чтению.</p>
+                  <p id="game-over-description">Можно сыграть ещё или вернуться к чтению.</p>
                   <div className="game-over-actions">
                     <button autoFocus type="button" onClick={handleRestart} className="ui-button ui-button-primary">Сыграть снова</button>
                     <Link href="/study/all" className="ui-button ui-button-secondary">Читать</Link>
