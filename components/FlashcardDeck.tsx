@@ -22,6 +22,8 @@ export default function FlashcardDeck({ cards, episodeId = 'all' }: {
   const visible = cards;
   const card = visible[idx];
   const letterState = useMemo(() => readingLetters(visible, idx), [visible, idx]);
+  const currentLetters=new Set(Array.from(card?.ge_text ?? ''));
+  const knownLetters=new Set(letterState.letters);
 
   useEffect(() => {
     const sync = () => {
@@ -74,11 +76,11 @@ export default function FlashcardDeck({ cards, episodeId = 'all' }: {
     <div className="reading-card-meta"><span className="flashcard-counter">{idx + 1} / {visible.length}</span></div>
     <input className="flashcard-seek" type="range" min={1} max={visible.length} value={idx + 1} aria-label="Позиция карточки" aria-valuetext={`${idx + 1} из ${visible.length}`} onChange={event=>{setNotice('');setIdx(Number(event.target.value)-1);}} style={{'--reading-position':`${visible.length > 1 ? idx / (visible.length - 1) * 100 : 100}%`} as CSSProperties}/>
     <div className="paired-study-cards" aria-live="polite" aria-atomic="true">
-      <section className="paired-study-face paired-study-source"><span className="paired-study-caption">ქართული</span><div className="paired-study-face-content"><div className={`paired-study-ge ${card.ge_text.length > 20 ? 'is-long' : ''}`} lang="ka">{Array.from(card.ge_text).map((letter, i) => letterState.added.includes(letter) ? <mark key={i}>{letter}</mark> : <span key={i}>{letter}</span>)}</div><div className="paired-study-translit">{geTextToHint(card.ge_text, readingMode)}</div></div></section>
-      <section className="paired-study-face paired-study-translation"><span className="paired-study-caption">Перевод</span><div className="paired-study-face-content"><div className={`paired-study-ru ${(card.ru_meaning?.length ?? 0) > 25 ? 'is-long' : ''}`}>{card.ru_meaning}</div></div></section>
+      <section className="paired-study-face paired-study-source" aria-label="Грузинский текст"><div className="paired-study-face-content"><div className={`paired-study-ge ${card.ge_text.length > 20 ? 'is-long' : ''}`} lang="ka">{Array.from(card.ge_text).map((letter, i) => letterState.added.includes(letter) ? <mark key={i}>{letter}</mark> : <span key={i}>{letter}</span>)}</div><div className="paired-study-translit">{geTextToHint(card.ge_text, readingMode)}</div></div></section>
+      <section className="paired-study-face paired-study-translation" aria-label="Перевод"><div className="paired-study-face-content"><div className={`paired-study-ru ${(card.ru_meaning?.length ?? 0) > 25 ? 'is-long' : ''}`}>{card.ru_meaning}</div></div></section>
     </div>
     <div className="paired-study-footer"><button type="button" className="paired-study-nav" disabled={idx === 0} onClick={previous}>← Назад</button><button type="button" className="paired-study-nav" onClick={next}>Дальше →</button></div>
-    <div className="reading-growing-letters" aria-label="Буквы со звуком"><div>{letterState.letters.map(letter => <button type="button" key={letter} className={letterState.added.includes(letter) ? 'is-new' : ''} aria-label={`${letterState.added.includes(letter) ? 'Новая буква' : 'Буква'} ${letter}, звук ${geLetterToHint(letter, readingMode)}`} onClick={() => { setNotice(''); void playLetterAudio({audioSrc:geLetterAudioMap[letter],fallbackText:letter,onError:()=>setNotice('Звук пока недоступен.')}); }}><span lang="ka">{letter}</span><small>{geLetterToHint(letter, readingMode)}</small></button>)}</div>{letterState.added.length > 0 && <span className="reading-new-label">{letterState.added.length > 1 ? 'Новые буквы' : 'Новая буква'} · {letterState.added.join(' ')}</span>}</div>
+    <div className="reading-growing-letters" aria-label="Буквы со звуком"><div className="reading-letter-grid">{Object.keys(geLetterAudioMap).map(letter => knownLetters.has(letter) ? <button type="button" key={letter} className={`${currentLetters.has(letter)?'is-current':'is-muted'} ${letterState.added.includes(letter)?'is-new':''}`} aria-label={`${letterState.added.includes(letter)?'Новая буква':'Буква'} ${letter}, звук ${geLetterToHint(letter,readingMode)}${currentLetters.has(letter)?', в текущем слове':''}`} onClick={()=>{setNotice('');void playLetterAudio({audioSrc:geLetterAudioMap[letter],fallbackText:letter,onError:()=>setNotice('Звук пока недоступен.')});}}><span lang="ka">{letter}</span><small>{geLetterToHint(letter,readingMode)}</small>{letterState.added.includes(letter)&&<span className="reading-letter-new" aria-hidden="true">новая</span>}</button>:<span key={letter} className="reading-letter-locked" aria-hidden="true"/>)}</div></div>
     {notice && <p className="step-error" role="status">{notice}</p>}
   </section>;
 }

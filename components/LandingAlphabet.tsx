@@ -27,8 +27,7 @@ export function AlphabetTransliterationSwitch() {
 }
 
 export function AlphabetPronunciationNote() {
-  const mode=useAlphabetMode();
-  return <p className="alphabet-pronunciation-note">’ — резкий звук, без выдоха{mode==='ru' && <span>«Къ» и «хь» — условно. Точный звук — в озвучке.</span>}</p>;
+  return <p className="alphabet-pronunciation-note">’ — резкий звук, без выдоха</p>;
 }
 
 export default function LandingAlphabet() {

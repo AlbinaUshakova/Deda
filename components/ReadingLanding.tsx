@@ -22,7 +22,7 @@ export default function ReadingLanding() {
           <Link href="/pancakes" className="grandmother-secret" aria-label="Рецепт панкейков от сванской бабушки" title="Секрет бабушки"><Image className="alphabet-grandmother" src="/images/grandmother-pancakes.webp" width={210} height={140} sizes="(max-width: 760px) 100px, 210px" loading="eager" alt="" aria-hidden="true"/></Link>
           <div className="homepage-alphabet-tools">
             <h2 id="homepage-alphabet-title">Грузинский алфавит</h2>
-            <p className="native-voice-badge">Нажми на букву — услышишь голос из Сванетии</p>
+            <p className="native-voice-badge"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round"/><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg><span>Нажми на букву — услышишь голос из Сванетии</span></p>
             <AlphabetTransliterationSwitch/>
           </div>
         </div>
@@ -38,6 +38,5 @@ export default function ReadingLanding() {
         <span className="home-reading-meta">Без регистрации · Продолжишь с того же места</span>
       </div>
     </section>
-    <Image className="home-mountain-signature" src="/images/ushba-reference.webp" width={1400} height={820} sizes="(max-width: 700px) 380px, 720px" priority alt="" aria-hidden="true"/>
   </div>;
 }

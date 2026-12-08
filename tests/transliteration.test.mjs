@@ -14,7 +14,7 @@ test('aspirated and ejective Georgian pairs remain visibly different',()=>{
   }
   assert.equal(geTextToHint('ფიროსმანი','ru'),'пиросмани');
   assert.equal(geTextToHint('პური','ru'),'п’ури');
-  assert.equal(geLetterToHint('ყ','ru'),'къ');
+  assert.equal(geLetterToHint('ყ','ru'),'къ’');
   assert.equal(geLetterToHint('ჰ','ru'),'хь');
 });
 

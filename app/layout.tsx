@@ -59,9 +59,9 @@ export const metadata: Metadata = {
     images: ["/og-image-v2"],
   },
   icons: {
-    icon: [{url:"/icons/deda.svg",type:"image/svg+xml",sizes:"any"},{url:"/icons/deda-32.png",type:"image/png",sizes:"32x32"},{url:"/icons/deda-16.png",type:"image/png",sizes:"16x16"}],
-    shortcut: "/icons/deda-32.png",
-    apple: "/icons/deda-180.png",
+    icon: [{url:"/icons/deda.svg?v=2",type:"image/svg+xml",sizes:"any"},{url:"/icons/deda-32.png?v=2",type:"image/png",sizes:"32x32"},{url:"/icons/deda-16.png?v=2",type:"image/png",sizes:"16x16"}],
+    shortcut: "/icons/deda-32.png?v=2",
+    apple: "/icons/deda-180.png?v=2",
   },
 };
 
@@ -72,7 +72,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru">
-      <body className="min-h-screen min-h-[100dvh] text-[var(--app-text)]">
+      <body className="flex min-h-screen min-h-[100dvh] flex-col text-[var(--app-text)]">
         <a className="skip-link" href="#main-content">К содержимому</a>
         <ThemeSync />
         <StandaloneModeSync />
@@ -89,13 +89,13 @@ export default function RootLayout({
         </header>
         <GlobalAlphabetOverlay />
 
-        <main id="main-content" tabIndex={-1} className="min-h-screen min-h-[100dvh] w-full bg-[var(--app-bg)]">
-          <div className="app-main-inner mx-auto w-full bg-[var(--app-bg)] lg:w-[92vw] xl:w-[86vw] 2xl:w-[78vw] min-[1900px]:w-[70vw] min-[2100px]:w-[68vw] max-w-[1820px]">
+        <main id="main-content" tabIndex={-1} className="w-full flex-1 bg-[var(--app-bg)]">
+          <div className="app-main-inner mx-auto w-full lg:w-[92vw] xl:w-[86vw] 2xl:w-[78vw] min-[1900px]:w-[70vw] min-[2100px]:w-[68vw] max-w-[1820px]">
             {children}
           </div>
         </main>
-        <footer className="border-t border-[var(--header-border)] bg-[var(--header-bg)] px-4 py-4 text-center text-xs tracking-[0.01em] text-[var(--text-secondary)]">
-          <div className="mx-auto w-full max-w-[1820px]">
+        <footer className="site-footer shrink-0 border-t border-[var(--header-border)] bg-[var(--header-bg)] text-xs tracking-[0.01em] text-[var(--text-secondary)]">
+          <div className="site-footer-inner">
             <span>© 2026 Deda</span>
             <nav className="site-footer-links" aria-label="Информация о сайте"><Link href="/privacy">Конфиденциальность</Link><Link href="/terms">Условия</Link><Link href="/cookies">Данные в браузере</Link><Link href="/contact">Контакты</Link></nav>
           </div>
