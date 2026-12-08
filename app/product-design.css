@@ -717,3 +717,17 @@ html[data-theme='dark'] .app-exercise::before { opacity:.16; }
 html[data-theme='dark'] .home-mountain-signature { opacity:.72; }
 @media(max-width:700px) { .home-mountain-signature { width:166px; height:80px; margin-top:12px; margin-left:auto; }.app-exercise::before { width:380px; height:186px; right:-100px; bottom:-12px; opacity:.17; } }
 @media(prefers-reduced-motion:reduce) { .home-mountain-signature { animation:none; } }
+.voice-mountain-mini { display:none; object-fit:contain; pointer-events:none; }
+@media(max-width:700px) { .home-mountain-signature { display:none; }.native-voice-badge > span { flex:1; }.voice-mountain-mini { display:block; width:48px; height:26px; margin-left:auto; } }
+
+/* A sparse vine stays at the edge; the small baker occupies unused grid space. */
+.homepage-alphabet { position:relative; isolation:isolate; }
+.homepage-alphabet::before { content:''; position:absolute; z-index:-1; top:10px; right:-16px; width:140px; height:320px; background:url('/images/grapevine-georgia.webp') center/contain no-repeat; transform:scaleX(-1); opacity:.34; pointer-events:none; }
+.alphabet-decoration { grid-column:span 2; min-width:0; display:flex; justify-content:center; align-items:center; height:74px; pointer-events:none; }
+.alphabet-grandmother { width:100%; max-width:150px; height:74px; object-fit:contain; }
+.app-exercise::after { content:''; position:fixed; z-index:-1; top:110px; left:24px; width:160px; height:340px; background:url('/images/grapevine-georgia.webp') center/contain no-repeat; opacity:.18; pointer-events:none; }
+html[data-theme='dark'] .homepage-alphabet::before { opacity:.25; }
+html[data-theme='dark'] .app-exercise::after { opacity:.13; }
+@media(max-width:1000px) { .alphabet-decoration { grid-column:span 3; height:65px; }.alphabet-grandmother { height:65px; } }
+@media(max-width:700px) { .homepage-alphabet::before { top:6px; right:-12px; width:90px; height:230px; opacity:.28; }.alphabet-decoration,.alphabet-grandmother { height:58px; }.alphabet-grandmother { max-width:120px; }.app-exercise::after { left:auto; right:0; top:84px; width:90px; height:230px; transform:scaleX(-1); opacity:.14; } }
+@media(max-width:360px) { .alphabet-decoration,.alphabet-grandmother { height:52px; } }
