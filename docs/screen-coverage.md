@@ -19,7 +19,7 @@ Updated: 2026-12-08.
 | Lesson cards | `/study/ep1`–`ep9`, paired source/hidden translation, transliteration, hint, favorite, shuffle, auto interval, completion | Two adjacent faces on mobile and desktop; Georgian stays visible when translation is revealed; controls use normal flow | Earlier nine lesson views and shared state views; paired layout follows subsequent owner feedback |
 | All lessons | `/study/all`, `/play/all` | Common deck UI and original access rule preserved | Combined deck and shared game views |
 | Favorites | `/study/favorites`, `/play/favorites`, populated/empty/small set | Empty-state return action; game now filters the actual saved favorites, including legacy key | Populated, empty, empty game; shared game controls |
-| Game | `/play/ep1`–`ep9`, choices/input, wrong/correct, translation, figures, board, game over | Common surfaces; underlying board and scoring retained | Mobile state board, 1280 × 800 and 1440 × 900 layouts |
+| Game | `/play/ep1`–`ep9`, four choices, wrong/correct, translation, figures, board, game over | Four choices only; typing and its mode preference removed; board and scoring retained | Earlier mobile/desktop mocks; input mode superseded by later owner feedback |
 | Legacy game | `/blocks/*` | Same visual foundations and favorites filtering; heading cleaned up | Covered by the shared game design |
 | Reader | `/reader?lesson=epN`, lesson/archive, strict/new letters, empty archive | New implementation using source course sentences | Desktop/mobile and empty archive |
 | Alphabet overlay | Available from lessons, study, play and reader | Audio mechanism retained; no automatic overlap on learning routes | 33 editable letter instances; hint height needs correction |
@@ -42,15 +42,15 @@ The owner-only feedback administration route is not part of the learner navigati
 ## Verified
 
 - Production build and TypeScript.
-- 26 domain tests, including reading progression/continuation, game answer options, favorites filtering, reader source integrity and strict/optional letter constraints.
+- 30 domain tests, including reading progression/continuation, game answer options, small selections with course distractors, favorites filtering, reader source integrity and strict/optional letter constraints.
 - Every reader sentence exists in the corresponding source lesson. Every lesson has a suitable strict-mode text.
 - All lesson cards pass the existing introduced-letter validator.
 - All 33 alphabet audio mappings resolve to nonempty existing files.
 - `git diff --check`.
 - Figma creation results: all roots have editable layers/components and zero missing fonts. Desktop card and complete alphabet screenshots were inspected, plus the earlier core flow/landing/game-control/state screenshots.
 - Live Vercel preview: layouts inspected at 390 × 844, 1280 × 800 and 1440 × 900. All nine study routes load 35 cards without horizontal overflow at 390 px.
-- Browser interactions: one ArrowRight advances one card; Space toggles only the translation once; adding/removing a favorite changes the Favorites deck; a one-card Favorites game offers typed answers.
-- Game: four answer choices, rejected wrong choice and feedback, correct-answer transition to figures, a successful typed answer and dragging a 3 × 3 figure onto the board were exercised. Long question controls remain inside the card in the final preview.
+- Browser interactions: one ArrowRight advances one card; Space toggles only the translation once; adding/removing a favorite changes the Favorites deck; a one-card Favorites game offers four answers.
+- Game: four answer choices, rejected wrong choice and feedback, translation reveal, correct-answer transition to figures and dragging a 3 × 3 figure onto the board were exercised. Long question controls remain inside the card.
 - Reading step: five reveals and five checks complete the step, save 5/35, and continue into the next five cards of the same lesson. Browser review exposed the need for a first sentence using only the actual first-step letters; the archive test now uses the real lesson-card ordering.
 - Reader: lesson selection, strict letters, optional unfamiliar-letter highlighting and sound buttons, empty archive and archive counts were exercised. After the first five-card step, the updated preview offers “Первая фиалка” in strict archive mode with no new letters.
 - Homepage alphabet: all 33 keys remain present; the header scrolls to them and letter buttons respond without console errors. Menus, settings, progress and feedback form were inspected in dark mode; light mode was restored.
@@ -65,6 +65,15 @@ The owner-only feedback administration route is not part of the learner navigati
 - The combined deck retains 315 cards. Card layouts were inspected in light/dark mode, including 1440 × 900. The mobile interval selector is available; auto-advance was observed, stopped, and its original 1.5-second preference restored.
 - Game inspection at 1280 × 800 and 390 × 844 confirms compact scores without the mascot, readable answer controls and a centered palette. Correct-answer transition and dragging a single-cell piece onto the board were exercised in dark mode.
 - Homepage, course and reader spacing was reduced. Homepage desktop and course/reader mobile layouts were checked; no horizontal overflow or console errors were observed. All existing tests, TypeScript, lesson-letter validation and the production build pass.
+
+## Four-choice-only follow-up
+
+- Verified preview: https://deda-e615ighkd-albinas-projects-8f465142.vercel.app/play/ep1 (code commit `fd496cc`).
+- Manual input, the mode switch, input focus/letter-cell state and the old stored mode preference are removed from the shared game. `/play/*` and `/blocks/*` use the same four-choice component.
+- Small Favorites/topic selections retain their own question queue. When fewer than three valid distractors exist, they borrow real answers from the unfiltered source deck, preferring fewer unfamiliar Georgian letters. Alternative valid meanings and duplicate answers are excluded across both sources. Full decks continue to use their own distractors.
+- Added regression checks for selections of one to three words, fallback letter preference, valid-meaning exclusion and deck isolation. Every one of the 315 source cards can be the only favorite and still receive four unique choices in both directions.
+- Browser review at 1280 × 800 and 390 × 844 verified four buttons with zero answer inputs/mode switches, wrong-answer feedback, translation reveal/highlight, next question and the correct-answer transition to pieces. A one-word Favorites deck works in both translation directions. `/blocks/favorites` and `/play/all` also display four choices. Test favorites were removed and translation direction restored.
+- Production build, TypeScript, all 30 tests, lesson-letter validation and whitespace checks pass. The latest code is in draft PR #4; production/main remains unchanged.
 
 ## Verification boundaries
 
