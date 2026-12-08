@@ -687,7 +687,7 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 .alphabet-first-home { max-width:1160px; width:calc(100% - 48px); isolation:isolate; }
 .alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(260px,.8fr) minmax(0,1.35fr); grid-template-areas:'intro alphabet' 'start alphabet'; grid-template-rows:min-content 1fr; gap:32px 54px; align-items:start; padding:44px 0 48px; }
 .alphabet-first-home .landing-reader-copy { grid-area:intro; position:relative; padding-left:20px; }
-.alphabet-first-home .landing-reader-copy::before { content:''; position:absolute; top:0; left:-48px; width:60px; height:calc(100% + 330px); background:url('/images/grapevine-georgia.webp') center top/110px 220px repeat-y; opacity:.82; pointer-events:none; }
+.alphabet-first-home .landing-reader-copy::before { content:''; position:absolute; top:34px; left:-48px; width:60px; height:calc(100% + 296px); background:url('/images/grapevine-georgia.webp') left top/110px 220px repeat-y; opacity:.82; pointer-events:none; }
 .alphabet-first-home .landing-reader-copy h1 { margin:18px 0; font-size:clamp(43px,4.4vw,62px); line-height:1.05; }
 .alphabet-first-home .landing-reader-description { font-size:15px; line-height:1.7; margin-bottom:0; max-width:36ch; }
 .homepage-alphabet { grid-area:alphabet; min-width:0; padding:26px; border:1px solid color-mix(in srgb,var(--deda-honey) 58%,var(--border-soft)); border-radius:22px; background:color-mix(in srgb,var(--reader-paper) 45%,var(--reader-surface)); }
@@ -711,7 +711,7 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
 .home-reading-meta { display:block; margin-top:14px; font-size:11px; line-height:1.6; color:var(--text-secondary); }
 
 /* The same lower-right mountain placement is used in reading and play. */
-.home-mountain-signature { position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); height:min(30vw,350px); object-fit:contain; opacity:.55; pointer-events:none; user-select:none; }
+.home-mountain-signature { position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); max-width:none; height:min(30vw,350px); object-fit:contain; opacity:.55; pointer-events:none; user-select:none; }
 .app-exercise { position:relative; isolation:isolate; }
 .app-exercise::before { content:''; position:fixed; z-index:-1; right:-30px; bottom:-24px; width:min(58vw,720px); height:min(30vw,350px); background:url('/images/ushba-svaneti.webp') center bottom/contain no-repeat; opacity:.2; pointer-events:none; }
 .app-exercise::after { content:''; position:fixed; z-index:-1; top:110px; left:24px; width:160px; height:340px; background:url('/images/grapevine-georgia.webp') center/contain no-repeat; opacity:.18; pointer-events:none; }
@@ -733,7 +733,7 @@ html[data-theme='dark'] .app-exercise::after { opacity:.13; }
   .alphabet-first-home { width:calc(100% - 40px); }
   .alphabet-first-home .landing-reader-hero { grid-template-columns:minmax(0,1fr); grid-template-areas:'intro' 'alphabet' 'start'; grid-template-rows:auto; gap:24px; padding:28px 0 34px; }
   .alphabet-first-home .landing-reader-copy { padding-left:28px; }
-  .alphabet-first-home .landing-reader-copy::before { left:-14px; width:34px; height:calc(100% + 10px); background-size:80px 160px; }
+  .alphabet-first-home .landing-reader-copy::before { top:30px; left:-14px; width:34px; height:calc(100% - 20px); background-size:80px 160px; }
   .alphabet-first-home .landing-reader-copy h1 { font-size:42px; margin:14px 0; }
   .alphabet-first-home .landing-reader-description { font-size:14px; line-height:1.65; max-width:37ch; }
   .homepage-alphabet { padding:16px; border-radius:17px; }
