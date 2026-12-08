@@ -11,5 +11,5 @@ export default function LandingPracticeStart() {
     const state = readPractice();
     setReturning(!!state.active || Object.keys(state.days).length > 0);
   }, []);
-  return <Link href={returning ? '/lessons' : '/practice'} className="landing-cta-btn inline-flex h-[54px] items-center justify-center rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-[18px] text-[18px] font-semibold text-white transition-opacity hover:opacity-90" onClick={() => trackEvent('open_reading_practice_click', { source: 'landing', returning })}>{returning ? 'Продолжить →' : 'Начать читать →'}</Link>;
+  return <Link href={returning ? '/lessons' : {pathname:'/practice',query:{lesson:'ep1'}}} className="ui-button ui-button-primary" onClick={() => trackEvent('open_reading_practice_click', { source: 'landing', returning })}>{returning ? 'Продолжить мой урок' : 'Начать первый урок'} <span aria-hidden="true">↗</span></Link>;
 }

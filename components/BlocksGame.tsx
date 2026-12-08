@@ -1015,15 +1015,14 @@ export default function BlocksGame({
 
   const isQuestionVisible = mode === 'question';
   const isGameOver = mode === 'gameOver';
-  const shouldRenderQuestionPanel = !isGameOver && !hardGameOver;
+  const shouldRenderQuestionPanel = isQuestionVisible && !hardGameOver;
   const showQuestionStage = !isNarrowLayout || (shouldRenderQuestionPanel && isQuestionVisible);
-  const showBoardStage = !isNarrowLayout || !isQuestionVisible;
   const paletteSlotId = isNarrowLayout ? 'blocks-palette-slot-mobile' : 'blocks-palette-slot';
   const sidePaletteSlotStyle = isNarrowLayout
     ? undefined
     : {
         top: '50%',
-        height: 'min(64dvh, 620px)',
+        height: 'var(--game-board-size, min(56dvh, 480px))',
         transform: 'translateY(-50%)',
       } as const;
 
@@ -1048,45 +1047,32 @@ export default function BlocksGame({
   }, [answer, currentCorrectAnswer, question, showCorrect]);
 
   return (
-    <div className={`flex w-full justify-center lg:justify-start mt-1 md:mt-2 ${useChoices ? 'blocks-choice-mode' : ''}`}>
-      <div
-        className={
-          'relative flex w-full max-w-5xl rounded-[28px] bg-transparent px-1 sm:px-3 md:px-6 py-2 md:py-4 lg:py-5 ' +
-          (isNarrowLayout
-            ? 'flex-col items-center gap-2'
-            : 'flex-row items-start gap-1 sm:gap-1.5 md:gap-2 lg:gap-2 xl:gap-2')
-        }
-      >
+    <div className={`blocks-game ${isNarrowLayout ? 'is-narrow' : 'is-wide'} ${useChoices ? 'blocks-choice-mode' : ''}`} data-mode={mode}>
+      <div className="blocks-game-layout">
         {/* ЛЕВАЯ ОБЛАСТЬ: задание / фигуры */}
         <div
-          className={
-            (isNarrowLayout
-              ? 'w-full max-w-[420px] shrink-0 ml-0 px-2'
-              : 'w-[clamp(200px,30vw,340px)] shrink-0 ml-0 md:ml-[-10px] lg:ml-[-18px] -mt-2 md:-mt-4 lg:-mt-6') +
-            (showQuestionStage ? '' : ' hidden')
-          }
+          className={`blocks-question-stage ${showQuestionStage ? '' : 'hidden'}`}
         >
           <div
-            className="relative mt-0"
-            style={{ height: isNarrowLayout ? 'auto' : 'min(67dvh, 620px)' }}
+            className="blocks-question-region"
           >
             {shouldRenderQuestionPanel && (
               <div
                 className={
                   (isNarrowLayout ? 'relative' : 'absolute inset-0 ') +
-                  'transition-all duration-700 ' +
+                  'blocks-question-transition transition-all duration-300 ' +
                   (isQuestionVisible
                     ? 'opacity-100 translate-y-0'
                     : 'opacity-0 translate-y-16 pointer-events-none')
                 }
               >
-                <div className="blocks-question-content flex flex-col items-start justify-start h-full px-2 pt-[clamp(28px,12vh,112px)]">
+                <div className="blocks-question-content">
                   {hasWords && question && (
                     <div
-                      className="w-full lg:translate-x-3 rounded-3xl bg-transparent p-2.5 sm:p-3 md:p-4"
+                      className="blocks-question-card"
                       style={{
                         ['--input-size' as any]: 'clamp(16px,1.8vw,22px)',
-                        ['--prompt-size' as any]: 'clamp(22px,2.5vw,31px)',
+                        ['--prompt-size' as any]: 'clamp(32px,3.8vw,48px)',
                       }}
                     >
                       <div className="game-answer-modes" role="group" aria-label="Способ ответа">
@@ -1242,7 +1228,7 @@ export default function BlocksGame({
             <div
               id="blocks-palette-slot"
               className={
-                'absolute left-0 right-0 flex items-center justify-end pr-4 md:pr-5 lg:pr-6 transition-opacity duration-300 ' +
+                'blocks-palette-side absolute left-0 right-0 flex items-center justify-center transition-opacity duration-300 ' +
                 (showPalette ? 'opacity-100' : 'opacity-0 pointer-events-none')
               }
               style={sidePaletteSlotStyle}
@@ -1252,13 +1238,7 @@ export default function BlocksGame({
 
         {/* ПРАВАЯ ОБЛАСТЬ: игровое поле */}
         <div
-          className={
-            'min-w-0 flex flex-col items-center ' +
-            (isNarrowLayout
-              ? 'w-full max-w-[540px] px-2'
-              : 'flex-1 justify-center lg:justify-start ml-0 lg:ml-0 xl:ml-0 -mt-2 md:-mt-4 lg:-mt-6') +
-            (showBoardStage ? '' : ' hidden')
-          }
+          className="blocks-board-stage"
         >
           <BlocksGrid
             roundId={roundId}
@@ -1280,7 +1260,7 @@ export default function BlocksGame({
             }
           />
           {isGameOver && (
-            <div className="ui-surface-card mt-4 w-full max-w-[388px] overflow-hidden border border-[color-mix(in_srgb,var(--accent)_12%,rgba(148,163,184,0.24))] bg-[linear-gradient(180deg,rgba(255,255,255,0.84)_0%,rgba(255,255,255,0.62)_100%)] px-4 py-4 text-center shadow-[0_12px_30px_rgba(15,23,42,0.06),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-[18px]">
+            <div className="learning-completion ui-surface-card mt-4 w-full max-w-[388px] overflow-hidden px-4 py-4 text-center">
               <div className="mx-auto inline-flex rounded-full border border-[color-mix(in_srgb,var(--accent)_16%,rgba(148,163,184,0.18))] bg-[color-mix(in_srgb,var(--accent)_8%,white_92%)] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[color:color-mix(in_srgb,var(--accent)_78%,var(--text-primary)_22%)]">
                 Что дальше
               </div>
@@ -1288,12 +1268,12 @@ export default function BlocksGame({
                 Продолжить
               </div>
               <div className="mx-auto mt-2 max-w-[240px] text-[13px] leading-relaxed text-[var(--text-secondary)]">
-                Еще немного практики, и слова начнут узнаваться сами.
+                Вернись к карточкам этого урока или продолжи чтение.
               </div>
               <div className="mt-4 grid w-full gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(132px,1fr))]">
                 <Link
                   href={`/study/${episodeId ?? 'favorites'}` as Route}
-                  className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full border border-[rgba(148,163,184,0.2)] bg-white/68 px-4 text-xs font-semibold text-[var(--text-primary)] shadow-[0_10px_24px_rgba(15,23,42,0.05)] transition-all duration-200 hover:-translate-y-[1px] hover:bg-white/82"
+                  className="ui-button ui-button-secondary"
                   onClick={() =>
                     trackEvent('open_study', {
                       episode_id: episodeId ?? null,
@@ -1305,7 +1285,7 @@ export default function BlocksGame({
                 {nextStudyHref && (
                   <Link
                     href={nextStudyHref}
-                    className="inline-flex min-h-[40px] min-w-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#fb923c_0%,#f97316_100%)] px-4 text-xs font-semibold text-white shadow-[0_14px_32px_rgba(249,115,22,0.24)] transition-all duration-200 hover:-translate-y-[1px] hover:brightness-[1.03]"
+                    className="ui-button ui-button-primary"
                     onClick={() =>
                       trackEvent('start_study_click', {
                         episode_id: nextStudyHref.split('/').pop() ?? null,

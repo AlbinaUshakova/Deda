@@ -6,7 +6,7 @@ export type PracticeSession = {
   learned: number;
   answers: boolean[];
 };
-export type PracticeDay = { cardIds: string[]; correct: number; total: number };
+export type PracticeDay = { cardIds: string[]; correct: number; total: number; completedSessions?: number };
 export type PracticeState = {
   version: 1;
   words: Record<string, WordMemory>;
@@ -64,8 +64,9 @@ export function planPractice(cards: PracticeCard[], state: PracticeState, today:
   return [...due, ...unseen].slice(0, DAILY_WORDS);
 }
 
-export function beginPractice(cards: PracticeCard[], state: PracticeState, today: string): PracticeState {
-  if (state.days[today]) return state;
+export function beginPractice(cards: PracticeCard[], state: PracticeState, today: string, continueLesson = false): PracticeState {
+  const result = state.days[today];
+  if (!continueLesson && result && result.cardIds.some(id => cards.some(card => card.id === id))) return state;
   if (state.active && state.active.cardIds.every(id => cards.some(card => card.id === id))) return state;
   const planned = planPractice(cards, state, today);
   return { ...state, active: planned.length ? { id: `${today}:${planned.map(card => card.id).join('|')}`, cardIds: planned.map(card => card.id), learned: 0, answers: [] } : null };
@@ -78,7 +79,7 @@ export function learnPracticeWord(state: PracticeState): PracticeState {
 
 export function answerPractice(state: PracticeState, correct: boolean, today: string): PracticeState {
   const session = state.active;
-  if (!session || state.days[today] || session.learned < session.cardIds.length) return state;
+  if (!session || session.learned < session.cardIds.length) return state;
   const answers = [...session.answers, correct];
   if (answers.length < session.cardIds.length) return { ...state, active: { ...session, answers } };
   const words = { ...state.words };
@@ -89,7 +90,7 @@ export function answerPractice(state: PracticeState, correct: boolean, today: st
   });
   return {
     ...state, words, active: null,
-    days: { ...state.days, [today]: { cardIds: session.cardIds, correct: answers.filter(Boolean).length, total: session.cardIds.length } },
+    days: { ...state.days, [today]: { cardIds: session.cardIds, correct: answers.filter(Boolean).length, total: session.cardIds.length, completedSessions: (state.days[today]?.completedSessions ?? (state.days[today] ? 1 : 0)) + 1 } },
   };
 }
 

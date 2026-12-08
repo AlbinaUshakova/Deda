@@ -31,9 +31,9 @@ export default function HeaderLessonTitle() {
 
   return (
     <div className="pointer-events-none flex h-full items-center justify-center">
-      <h1 className="header-lesson-title max-w-[58vw] truncate text-center text-[clamp(1rem,1.55vw,1.4rem)] font-semibold leading-none tracking-[-0.01em] text-slate-700">
+      <p className="header-lesson-title max-w-[58vw] truncate text-center text-[clamp(1rem,1.55vw,1.4rem)] font-semibold leading-none tracking-[-0.01em] text-slate-700">
         {title}
-      </h1>
+      </p>
     </div>
   );
 }

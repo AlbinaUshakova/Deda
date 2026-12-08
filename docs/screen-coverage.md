@@ -1,0 +1,57 @@
+# Deda: coverage and remaining checks
+
+Updated: 2026-12-08.
+
+## Constraints
+
+- Reading Georgian is the goal; translation remains an aid. Card browsing, reading checks and game scores must not claim the same learning result.
+- Preserve all nine lessons, All lessons and Favorites, existing cards, images, game mechanics and saved progress keys.
+- Preserve the 33-letter interactive alphabet and its existing audio files on the homepage. The header button scrolls to it on the homepage and opens it on learning screens.
+- Laptop learning is a first-class use case, alongside mobile. Design sizes: 1280 × 800 and 1440 × 900, with mobile layouts around 390 px.
+
+## Surfaces
+
+| Surface | Routes / states | Code | Figma |
+| --- | --- | --- | --- |
+| Homepage | Hero, first reading, full sound alphabet, FAQ | Existing interaction preserved, shared shell connected | Mobile/desktop key sections; separate complete 33-letter panel |
+| Course | Lessons 1–9, current step, locked/open/completed, reading and game counts | Shared route and existing unlock rules; All/Favorites/Reader are visible | Full nine-lesson route and nine card views with source content |
+| Short reading | Intro, card, answer, feedback, result, continuation | Existing implementation; Reader link added after a step | Intro/learning/check/result |
+| Lesson cards | `/study/ep1`–`ep9`, front/back, transliteration, hint, favorite, shuffle, auto speed, completion | Common surfaces, desktop keyboard handler fixed, content/assets retained | Nine lesson views and shared state views; desktop cards |
+| All lessons | `/study/all`, `/play/all` | Common deck UI and original access rule preserved | Combined deck and shared game views |
+| Favorites | `/study/favorites`, `/play/favorites`, populated/empty/small set | Empty-state return action; game now filters the actual saved favorites, including legacy key | Populated, empty, empty game; shared game controls |
+| Game | `/play/ep1`–`ep9`, choices/input, wrong/correct, translation, figures, board, game over | Common surfaces; underlying board and scoring retained | Mobile state board, 1280 × 800 and 1440 × 900 layouts |
+| Legacy game | `/blocks/*` | Same visual foundations and favorites filtering; heading cleaned up | Covered by the shared game design |
+| Reader | `/reader?lesson=epN`, lesson/archive, strict/new letters, empty archive | New implementation using source course sentences | Desktop/mobile and empty archive |
+| Alphabet overlay | Available from lessons, study, play and reader | Audio mechanism retained; no automatic overlap on learning routes | 33 editable letter instances; hint height needs correction |
+| Menu | Theme, transcription | Common palette and readable control sizes | Menu view |
+| Settings | Translation direction, target score | Existing settings and persistence retained | Settings view |
+| Progress | Game statuses, reset confirmation | Text distinguishes game progress from reading | Progress and confirmation views |
+| Feedback | Form, error/sending/success | Existing send logic; readable form and explicit accessible labels | Form and success views |
+| Compatibility routes | `/auth`, `/login`, `/signup`, `/landing` | Existing redirects retained | No invented login screens |
+
+The owner-only feedback administration route is not part of the learner navigation; its existing logic is unchanged. Direct legacy phrase/merged-deck handling remains in the content loader and receives the same shared study/game styles.
+
+## Reader behavior
+
+- First version has 12 curated short texts assembled from exact existing course-card lines, with their original translations. It does not call an external language model.
+- Lesson mode uses the letters of the selected and earlier lessons. Archive mode derives its basis from completed reading-card IDs in the browser; a game score does not invent a read-word history.
+- Strict mode rejects every text containing an unfamiliar Georgian letter. Optional new-letter mode identifies all unfamiliar letters, highlights them in the text and lets the learner play their existing letter sounds.
+- Texts may introduce words made from familiar letters. The UI explains this distinction instead of claiming that every word has been mastered.
+- Translation and approximate reading are optional. Reader use does not silently increase lesson reading counts or game scores.
+
+## Verified
+
+- Production build and TypeScript.
+- 26 domain tests, including reading progression/continuation, game answer options, favorites filtering, reader source integrity and strict/optional letter constraints.
+- Every reader sentence exists in the corresponding source lesson. Every lesson has a suitable strict-mode text.
+- All lesson cards pass the existing introduced-letter validator.
+- All 33 alphabet audio mappings resolve to nonempty existing files.
+- `git diff --check`.
+- Figma creation results: all roots have editable layers/components and zero missing fonts. Desktop card and complete alphabet screenshots were inspected, plus the earlier core flow/landing/game-control/state screenshots.
+
+## Not yet verified
+
+- Current working-tree browser behavior at 390 × 844, 1280 × 800, 1440 × 900 and dark mode. Local server binding fails with `EPERM`; the connected preview is an older version.
+- Audible playback, actual keyboard/favorite/reader interactions and the short-laptop scrolling experience in the new version.
+- Some Figma composition screenshots were blocked by the Starter MCP limit. Do not label all desktop/game/reader layouts visually approved. The alphabet mockup has clipped small hints and needs taller key instances.
+- No new version was deployed or published in this session.

@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 export default function BrandToggle() {
+  const pathname = usePathname();
   const [alphabetOpen, setAlphabetOpen] = useState(false);
 
   useEffect(() => {
@@ -19,8 +21,8 @@ export default function BrandToggle() {
 
   return (
     <div className="header-brand-wrap inline-flex items-center gap-4">
-      <Link href="/" className="header-brand-label">
-        Deda
+      <Link href={pathname === '/' ? '/' : '/lessons'} className="header-brand-label" aria-label={pathname === '/' ? 'Deda — главная' : 'Deda — к урокам'}>
+        <span className="deda-brand-mark" lang="ka" aria-hidden="true">დ</span><span>Deda<span className="deda-brand-period">.</span></span>
       </Link>
       <button
         type="button"
@@ -28,6 +30,10 @@ export default function BrandToggle() {
           alphabetOpen ? 'header-control-btn--active' : ''
         }`}
         onClick={() => {
+          if (pathname === '/') {
+            document.getElementById('landing-alphabet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
           window.dispatchEvent(new CustomEvent('deda:toggle-alphabet'));
         }}
         aria-label="Показать или скрыть грузинский алфавит"

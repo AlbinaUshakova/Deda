@@ -92,7 +92,7 @@ export default function ProgressPanel({
 
         <div className="space-y-1 pt-0.5">
           <div className="text-[clamp(10px,1.65vw,11px)] text-[var(--menu-text-muted)]">
-            Освоено: {masteredCount} из {totalLessons || 0} уроков
+            Игровая цель выполнена: {masteredCount} из {totalLessons || 0} уроков
           </div>
           <div className="h-1.5 rounded-full bg-[var(--progress-bg)] overflow-hidden">
             <div
@@ -102,6 +102,7 @@ export default function ProgressPanel({
           </div>
         </div>
 
+        <p className="text-xs leading-relaxed text-[var(--menu-text-muted)]">Здесь показан игровой прогресс. Разобранные карточки чтения — на странице уроков.</p>
         <div className="mx-auto w-full max-w-full space-y-1.5">
           <div className="text-[clamp(9px,1.55vw,10px)] uppercase tracking-[0.08em] text-[var(--menu-text-muted)]">
             Статусы уроков

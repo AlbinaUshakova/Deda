@@ -44,7 +44,7 @@ test('unfinished reading answers resume at the next question', () => {
 test('a completed check records actual answers once and schedules tomorrow', () => {
   const state = finish(emptyPractice(), today, [false, true, false, true, true]);
   assert.equal(state.active, null);
-  assert.deepEqual(state.days[today], { cardIds: cards.slice(0, 5).map(card => card.id), correct: 3, total: 5 });
+  assert.deepEqual(state.days[today], { cardIds: cards.slice(0, 5).map(card => card.id), correct: 3, total: 5, completedSessions: 1 });
   assert.equal(state.words[cards[0].id].dueOn, '2026-12-08');
   assert.deepEqual(beginPractice(cards, state, today), state);
   assert.deepEqual(answerPractice(state, true, today), state);
@@ -101,4 +101,24 @@ test('a changed content set replaces a stale active session without deleting com
   const next = beginPractice(cards, state, '2026-12-08');
   assert.ok(next.active.cardIds.every(id => cards.some(card => card.id === id)));
   assert.deepEqual(next.days, state.days);
+});
+
+test('the reader can continue the same lesson immediately after a five-card step', () => {
+  const first = finish(emptyPractice(),today);
+  let next = beginPractice(cards,first,today,true);
+  assert.deepEqual(next.active.cardIds,cards.slice(5,10).map(card=>card.id));
+  for(let i=0;i<5;i++) next=learnPracticeWord(next);
+  for(let i=0;i<5;i++) next=answerPractice(next,true,today);
+  assert.equal(Object.keys(next.words).length,10);
+  assert.equal(next.days[today].completedSessions,2);
+  assert.equal(next.days[today].total,5);
+  assert.deepEqual(parsePractice(JSON.stringify(next)).words,next.words);
+});
+
+test('a new lesson cannot accidentally show another lesson’s completed step', () => {
+  const first = finish(emptyPractice(),today);
+  const nextLesson = cards.map(card=>({...card,id:card.id.replace('ep1','ep2'),episodeId:'ep2'}));
+  const next=beginPractice(nextLesson,first,today);
+  assert.ok(next.active.cardIds.every(id=>id.startsWith('ep2:')));
+  assert.deepEqual(next.words,first.words);
 });

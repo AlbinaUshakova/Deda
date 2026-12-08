@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import ExerciseHeader from '@/components/ExerciseHeader';
 import type { Route } from 'next';
 import FlashcardDeck from '@/components/FlashcardDeck';
 import { orderLessonCardsByLetterProgression } from '@/lib/lessonCardOrder';
@@ -87,31 +88,9 @@ export default function StudyClient({
   }, [episodeId, words.length]);
 
   return (
-    <main className="study-card-screen app-screen-fixed min-h-screen bg-transparent text-[var(--text-primary)]">
-      <div className="mx-auto h-full w-full overflow-hidden px-[clamp(14px,3.6vw,48px)] py-[clamp(16px,2.6vh,32px)] lg:pl-[124px]">
-        <div className="relative z-30 mb-2 mx-auto w-full max-w-[980px]">
-          <div className="relative flex min-h-[52px] items-center justify-end">
-            <div className="topButtons ml-auto flex w-full max-w-[360px] flex-wrap justify-center gap-2 sm:max-w-none sm:justify-end lg:pr-[112px]">
-            <Link
-              className="play-tab--secondary inline-flex min-h-[36px] min-w-[118px] flex-1 items-center justify-center rounded-full border border-slate-300 bg-transparent px-4 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)] sm:min-w-0 sm:flex-none sm:px-4 max-[1000px]:px-2.5 max-[1000px]:py-1 max-[1000px]:text-[12px]"
-              href="/lessons"
-            >
-              Главная
-            </Link>
-            <Link
-              className="play-tab--secondary inline-flex min-h-[36px] min-w-[118px] flex-1 items-center justify-center rounded-full border border-slate-300 bg-transparent px-4 py-1.5 text-[13px] font-medium text-[var(--text-secondary)] shadow-sm transition-all duration-200 hover:border-slate-400 hover:bg-white/70 hover:text-[var(--text-primary)] sm:min-w-0 sm:flex-none sm:px-4 max-[1000px]:px-2.5 max-[1000px]:py-1 max-[1000px]:text-[12px]"
-              href={playHref as Route}
-              onClick={() =>
-                trackEvent('start_play_click', {
-                  episode_id: episodeId,
-                  source: 'study_header',
-                })}
-            >
-              Играть
-            </Link>
-            </div>
-          </div>
-        </div>
+    <main className="app-exercise study-card-screen app-screen-fixed min-h-screen bg-transparent text-[var(--text-primary)]">
+      <div className="app-exercise-inner mx-auto h-full w-full overflow-hidden px-[clamp(14px,3.6vw,48px)] py-[clamp(16px,2.6vh,32px)] lg:pl-[124px]">
+        <ExerciseHeader episodeId={episodeId} title={ep.title || episodeId} view="study" playHref={playHref} />
 
         {hasWords ? (
           <div className="relative z-0 mt-[clamp(2px,0.8vh,10px)]">

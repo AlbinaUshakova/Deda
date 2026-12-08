@@ -79,7 +79,7 @@ export default function GlobalAlphabetOverlay() {
     typeof window !== 'undefined' &&
     window.matchMedia('(min-width: 1440px) and (min-height: 760px)').matches;
   const shouldOpenByDefault = (path: string) =>
-    path !== '/' && !path.startsWith('/play/') && canAutoOpenAlphabet();
+    path !== '/' && path !== '/lessons' && path !== '/practice' && path !== '/reader' && !path.startsWith('/play/') && !path.startsWith('/study/') && !path.startsWith('/blocks/') && canAutoOpenAlphabet();
   const [open, setOpen] = useState(false);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState<ProgressMap>({});
@@ -291,7 +291,7 @@ export default function GlobalAlphabetOverlay() {
   return (
     <div
       ref={overlayRef}
-      className={`block fixed left-2 sm:left-3 md:left-4 top-[68px] z-[140] w-[clamp(184px,31vw,244px)] transition-all duration-200 ease-out ${
+      className={`alphabet-overlay block fixed left-2 sm:left-3 md:left-4 top-[68px] z-[140] w-[clamp(184px,31vw,244px)] transition-all duration-200 ease-out ${
         open
           ? 'opacity-100 translate-y-0 scale-100'
           : 'opacity-0 -translate-y-1 scale-[0.98] pointer-events-none select-none'

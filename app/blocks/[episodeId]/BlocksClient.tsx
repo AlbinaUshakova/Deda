@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import BlocksGame from '@/components/BlocksGame';
+import ExerciseHeader from '@/components/ExerciseHeader';
+import { useFavoriteGameWords } from '@/lib/useFavoriteGameWords';
 
 type Word = { ge: string; ru: string; audio?: string };
 type Card = { type: 'word' | 'phrase'; ge_text: string; ru_meaning: string; audio_url?: string };
@@ -15,9 +17,10 @@ export default function BlocksClient({
   bundled: Episode | null;
 }) {
   const title = bundled?.title || episodeId;
-  const words: Word[] = (bundled?.cards ?? [])
+  const words: Word[] = useMemo(() => (bundled?.cards ?? [])
     .filter(c => c.type === 'word')
-    .map(c => ({ ge: c.ge_text, ru: c.ru_meaning || '', audio: c.audio_url }));
+    .map(c => ({ ge: c.ge_text, ru: c.ru_meaning || '', audio: c.audio_url })), [bundled]);
+  const game = useFavoriteGameWords(words, episodeId);
 
   useEffect(() => {
     document.documentElement.classList.add('app-no-page-scroll');
@@ -29,16 +32,13 @@ export default function BlocksClient({
   }, []);
 
   return (
-    <main className="app-screen-fixed relative overflow-hidden">
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="h1">Блоки (как в Quizlet) — {title || episodeId}</h1>
-        <Link className="btn" href="/lessons">Главная</Link>
-      </div>
-      {bundled ? (
-        <BlocksGame words={words} episodeId={episodeId} />
+    <main className="app-exercise app-screen-fixed relative overflow-hidden"><div className="app-exercise-inner">
+      <ExerciseHeader episodeId={episodeId} title={title} view="play" />
+      {!game.ready ? <p role="status">Загружаем избранное…</p> : bundled && game.words.length > 0 ? (
+        <BlocksGame words={game.words} episodeId={episodeId} />
       ) : (
-        <div className="text-neutral-400">Загрузка…</div>
+        <div className="learning-empty"><h2>Пока нет карточек для игры.</h2><p>Добавь карточки в избранное или выбери урок.</p><Link className="ui-button ui-button-primary" href="/lessons">Выбрать урок →</Link></div>
       )}
-    </main>
+    </div></main>
   );
 }

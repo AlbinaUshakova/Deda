@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 
 const BOARD_SIZE = 8;
 const PREVIEW_SCALE = 0.78;
-const BOARD_PIXEL_SIZE = 'min(64dvh, clamp(180px, 100%, 620px))';
+const BOARD_PIXEL_SIZE = 'var(--game-board-size, min(56dvh, clamp(240px, 100%, 480px)))';
 const GRID_GAP_PX = 4;
 
 type CellColor = string | null;
@@ -826,15 +826,15 @@ export default function BlocksGrid({
   }, [bag, cellSize, palettePlacement]);
 
   return (
-    <div className="flex justify-center w-full py-2">
+    <div className="blocks-grid-root flex justify-center w-full py-2">
       <div className="flex w-full max-w-6xl justify-center">
         <div
           className="flex flex-col items-stretch relative"
-          style={{ width: boardPixelSize }}
+          style={{ width: `min(100%, ${boardPixelSize})` }}
         >
           <div className="mb-[clamp(4px,0.8vh,8px)] px-1 relative z-[70]">
-            <div className="blocks-grid-score mt-0 text-center text-[clamp(11px,1.2vw,13px)] font-medium tracking-[-0.01em] text-slate-700 opacity-72">
-              {score} / {bestScore}
+            <div className="blocks-grid-score">
+              <span>Очки: <strong>{score}</strong></span><span>Рекорд: {bestScore}</span>
             </div>
           </div>
 
@@ -851,6 +851,8 @@ export default function BlocksGrid({
           {/* поле */}
           <div
             ref={boardRef}
+            role="group"
+            aria-label="Игровое поле 8 на 8"
             className="blocks-grid-board relative grid grid-cols-8 gap-[4px]"
             style={{
               width: '100%',

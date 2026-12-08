@@ -3,7 +3,7 @@ import { loadEpisode } from '@/lib/content';
 import { orderLessonCardsByLetterProgression } from '@/lib/lessonCardOrder';
 import type { PracticeCard } from '@/lib/practice';
 import { geTextToHint } from '@/lib/transliteration';
-import PracticeClient from './PracticeClient';
+import ReadingStep from './ReadingStep';
 
 export const metadata: Metadata = {
   title: 'Практика грузинского чтения на сегодня | Deda',
@@ -11,12 +11,12 @@ export const metadata: Metadata = {
   alternates: { canonical: '/practice' },
 };
 
-export default async function PracticePage() {
+export default async function PracticePage({ searchParams }: { searchParams: { lesson?: string } }) {
   const episodes = await Promise.all(Array.from({ length: 9 }, (_, i) => loadEpisode(`ep${i + 1}`)));
-  const seen = new Set<string>();
   const cards: PracticeCard[] = [];
   for (const episode of episodes) {
     if (!episode) continue;
+    const seen = new Set<string>();
     const ordered = orderLessonCardsByLetterProgression(episode.cards.filter(card => card.type === 'word'), episode.letters);
     for (const card of ordered) {
       if (seen.has(card.ge_text) || !card.ge_text.trim() || !card.ru_meaning.trim()) continue;
@@ -24,5 +24,6 @@ export default async function PracticePage() {
       cards.push({ id: `${episode.id}:${card.ge_text}`, episodeId: episode.id, ge: card.ge_text, reading: geTextToHint(card.ge_text, 'ru'), meaning: card.ru_meaning });
     }
   }
-  return <PracticeClient cards={cards} />;
+  const lessons = episodes.filter(episode => episode !== null).map(episode => ({ id: episode.id, title: episode.title, letters: episode.letters ?? [] }));
+  return <ReadingStep cards={cards} lessons={lessons} requestedLessonId={lessons.some(lesson => lesson.id === searchParams.lesson) ? searchParams.lesson : undefined} />;
 }
