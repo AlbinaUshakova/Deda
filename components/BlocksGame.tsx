@@ -5,6 +5,7 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import type { Route } from 'next';
 import BlocksGrid from './BlocksGrid';
+import DiscoverySignal from './DiscoverySignal';
 import { upsertProgress } from '@/lib/supabase';
 import { getSettings } from '@/lib/settings';
 import { trackEvent } from '@/lib/analytics';
@@ -827,7 +828,7 @@ export default function BlocksGame({
         setMode('pieces');
         setRoundId(prev => (prev > 0 ? prev + 1 : 1));
         correctTimeoutRef.current = null;
-      }, 180);
+      }, 650);
     } else {
       setRejectedChoices(previous => [...previous, value]);
       if (currentWordIndex !== null) {
@@ -1065,6 +1066,7 @@ export default function BlocksGame({
                         )}
                       </div>
 
+                      {answerState === 'correct' && !showCorrect && <div className="game-discovery" role="status"><DiscoverySignal label="Ага, верно!"/><span>Теперь — фигуры на поле.</span></div>}
                       {error && !showCorrect && (
                         <div role="status" className="mt-2 text-[13px] text-red-500">
                           {attempts >= 3

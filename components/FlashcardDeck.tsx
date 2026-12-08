@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import Link from 'next/link';
+import DiscoverySignal from './DiscoverySignal';
 import type { Route } from 'next';
 import { getSettings } from '@/lib/settings';
 import { geTextToHint, type TransliterationMode } from '@/lib/transliteration';
@@ -635,7 +636,7 @@ export default function FlashcardDeck({
               trackEvent('toggle_card_translation', { episode_id: episodeId ?? null, source: 'card_click', revealed: !translationVisible });
               setTranslationVisible(value => !value);
             }}>
-              <span className="paired-study-caption">Перевод</span>
+              <span className="paired-study-caption">{translationVisible ? <DiscoverySignal/> : 'Перевод'}</span>
               <span className="paired-study-face-content">
                 {translationVisible ? <span className={`paired-study-ru ${ruLength >= 30 ? 'is-long' : ''}`}>{isRuDialog ? ruDialogLines.map((line, lineIndex) => <span className="paired-study-dialog-line" key={lineIndex}>{line}</span>) : renderCardText(card.ru_meaning || '—', 'ru')}</span> : <>
                   {revealCount > 0 ? <span className="paired-study-hint">{hintText}</span> : <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>}

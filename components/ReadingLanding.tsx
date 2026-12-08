@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import LandingAlphabet from './LandingAlphabet';
 import LandingPracticeStart from './LandingPracticeStart';
+import LetterDiscovery from './LetterDiscovery';
 
 const questions = [
   { question:'Нужно ли уже знать грузинский?',answer:'Нет. Начни с первого урока: послушай звуки букв, сложи их в короткие слова и постепенно убирай подсказки.' },
@@ -18,8 +19,8 @@ export default function ReadingLanding() {
   return <div className="reading-landing">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
     <section className="landing-reader-hero">
-      <div className="landing-reader-copy"><p className="ui-kicker"><span className="ui-status-dot"/> Грузинский алфавит · с самого начала</p><h1>Начни читать<br/><span>по-грузински.</span></h1><p className="landing-reader-description">Чтобы вывески, меню и названия улиц перестали быть незнакомыми знаками. От первых букв — к словам, которые ты можешь прочитать.</p><LandingPracticeStart/><div className="landing-reader-meta"><span>Без регистрации</span><span>В своём темпе</span><span>Со звуком букв</span></div><Link href="/lessons" className="ui-text-link">Посмотреть весь маршрут <span aria-hidden="true">↗</span></Link></div>
-      <div className="landing-letter-study" aria-label="Пример: грузинские буквы ა и ი складываются в აი, читается аи"><div className="letter-study-top"><span className="ui-kicker">Вот твой первый шаг</span><span>01 / 09</span></div><div className="letter-study-pair"><div><span lang="ka">ა</span><small>а</small></div><span className="letter-study-plus" aria-hidden="true">+</span><div><span lang="ka">ი</span><small>и</small></div></div><div className="letter-study-rule"><span/><span>Складываем буквы</span><span/></div><div className="letter-study-result"><span lang="ka">აი</span><div><strong>аи</strong><span>Ты уже можешь это прочитать.</span></div></div><div className="letter-study-bottom"><span>Буква → слово → строка</span><span>ქართული</span></div></div>
+      <div className="landing-reader-copy"><p className="ui-kicker"><span className="ui-status-dot"/> Грузинский алфавит · с самого начала</p><h1>И вдруг —<br/><span>ты читаешь.</span></h1><p className="landing-reader-description">Сначала — незнакомые знаки. Потом — первое слово. Учись читать по-грузински и узнавай знакомые буквы на вывесках, в меню и вокруг себя.</p><LandingPracticeStart/><div className="landing-reader-meta"><span>Без регистрации</span><span>В своём темпе</span><span>Со звуком букв</span></div><Link href="/lessons" className="ui-text-link">Посмотреть весь маршрут <span aria-hidden="true">↗</span></Link></div>
+      <LetterDiscovery/>
     </section>
     <section className="landing-how"><div className="landing-section-title"><p className="ui-kicker">Небольшие шаги, понятный маршрут</p><h2>Сначала буквы.<br/>Потом они складываются.</h2></div><div className="landing-method-grid">{[
       {number:'01',title:'Узнаём буквы',copy:'Смотри на форму и слушай звук. В каждом уроке — небольшая группа новых букв.',sample:'ა   ი   ს'},
