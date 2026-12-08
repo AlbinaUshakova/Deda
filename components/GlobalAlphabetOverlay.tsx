@@ -29,5 +29,5 @@ export default function GlobalAlphabetOverlay() {
     return () => {document.removeEventListener('mousedown',outside);document.removeEventListener('keydown',escape);};
   },[open]);
   if (!open || !pathname.startsWith('/play/')) return null;
-  return <div ref={panel} id="game-alphabet" className="simple-alphabet-popover" role="dialog" aria-label="Алфавит со звуком"><div className="simple-popover-heading"><h2>Грузинский алфавит</h2><button type="button" onClick={()=>setOpen(false)} aria-label="Скрыть алфавит">×</button></div><p className="alphabet-popover-hint"><SoundIcon/>Нажми на букву — услышишь произношение</p><AlphabetTransliterationSwitch/><LandingAlphabet/><AlphabetPronunciationNote/></div>;
+  return <div ref={panel} id="game-alphabet" className="simple-alphabet-popover" role="dialog" aria-label="Алфавит со звуком"><div className="simple-popover-heading alphabet-popover-toolbar"><p className="alphabet-popover-hint"><SoundIcon/>Нажми на букву — услышишь произношение</p><button type="button" onClick={()=>setOpen(false)} aria-label="Скрыть алфавит">×</button></div><AlphabetTransliterationSwitch/><LandingAlphabet/><AlphabetPronunciationNote/></div>;
 }
