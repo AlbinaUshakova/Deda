@@ -736,7 +736,7 @@ html[data-theme='dark'] .landing-letter-study::before { opacity: .2; }
   height:260px;
   object-fit:contain;
 }
-.native-voice-badge > span { flex:1; }
+.native-voice-badge > span { flex:0 1 auto; }
 .alphabet-grandmother {
   display:block;
   flex:0 0 auto;
