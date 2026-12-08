@@ -24,7 +24,7 @@ export default function StudyClient({ episodeId, bundled }: { episodeId: string;
   }, []);
   useEffect(() => { trackEvent('open_study', { episode_id: episodeId, cards_total: words.length }); }, [episodeId, words.length]);
 
-  return <main className="app-exercise study-card-screen app-screen-fixed min-h-screen bg-transparent text-[var(--text-primary)]"><div className="app-exercise-inner mx-auto h-full w-full overflow-hidden px-[clamp(14px,3.6vw,48px)] py-[clamp(16px,2.6vh,32px)] lg:pl-[124px]">
+  return <main className="app-exercise study-card-screen app-screen-fixed min-h-screen bg-transparent text-[var(--text-primary)]"><div className="app-exercise-inner mx-auto h-full w-full overflow-x-hidden overflow-y-auto px-[clamp(14px,3.6vw,48px)] py-[clamp(16px,2.6vh,32px)] lg:pl-[124px]">
     <ExerciseHeader episodeId={episodeId} title={bundled?.title ?? 'Чтение'} view="study" />
     <FlashcardDeck cards={words} episodeId={episodeId} />
   </div></main>;
