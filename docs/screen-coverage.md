@@ -16,7 +16,7 @@ Updated: 2026-12-08.
 | Homepage | Hero, first reading, full sound alphabet, FAQ | Existing interaction preserved, shared shell connected | Mobile/desktop key sections; separate complete 33-letter panel |
 | Course | Lessons 1–9, current step, locked/open/completed, reading and game counts | Shared route and existing unlock rules; All/Favorites/Reader are visible | Full nine-lesson route and nine card views with source content |
 | Short reading | Intro, card, answer, feedback, result, continuation | Existing implementation; Reader link added after a step | Intro/learning/check/result |
-| Lesson cards | `/study/ep1`–`ep9`, front/back, transliteration, hint, favorite, shuffle, auto speed, completion | Common surfaces, desktop keyboard handler fixed, content/assets retained | Nine lesson views and shared state views; desktop cards |
+| Lesson cards | `/study/ep1`–`ep9`, paired source/hidden translation, transliteration, hint, favorite, shuffle, auto interval, completion | Two adjacent faces on mobile and desktop; Georgian stays visible when translation is revealed; controls use normal flow | Earlier nine lesson views and shared state views; paired layout follows subsequent owner feedback |
 | All lessons | `/study/all`, `/play/all` | Common deck UI and original access rule preserved | Combined deck and shared game views |
 | Favorites | `/study/favorites`, `/play/favorites`, populated/empty/small set | Empty-state return action; game now filters the actual saved favorites, including legacy key | Populated, empty, empty game; shared game controls |
 | Game | `/play/ep1`–`ep9`, choices/input, wrong/correct, translation, figures, board, game over | Common surfaces; underlying board and scoring retained | Mobile state board, 1280 × 800 and 1440 × 900 layouts |
@@ -49,12 +49,22 @@ The owner-only feedback administration route is not part of the learner navigati
 - `git diff --check`.
 - Figma creation results: all roots have editable layers/components and zero missing fonts. Desktop card and complete alphabet screenshots were inspected, plus the earlier core flow/landing/game-control/state screenshots.
 - Live Vercel preview: layouts inspected at 390 × 844, 1280 × 800 and 1440 × 900. All nine study routes load 35 cards without horizontal overflow at 390 px.
-- Browser interactions: one ArrowRight advances one card; Space flips once; adding/removing a favorite changes the Favorites deck; a one-card Favorites game offers typed answers.
+- Browser interactions: one ArrowRight advances one card; Space toggles only the translation once; adding/removing a favorite changes the Favorites deck; a one-card Favorites game offers typed answers.
 - Game: four answer choices, rejected wrong choice and feedback, correct-answer transition to figures, a successful typed answer and dragging a 3 × 3 figure onto the board were exercised. Long question controls remain inside the card in the final preview.
 - Reading step: five reveals and five checks complete the step, save 5/35, and continue into the next five cards of the same lesson. Browser review exposed the need for a first sentence using only the actual first-step letters; the archive test now uses the real lesson-card ordering.
 - Reader: lesson selection, strict letters, optional unfamiliar-letter highlighting and sound buttons, empty archive and archive counts were exercised. After the first five-card step, the updated preview offers “Первая фиалка” in strict archive mode with no new letters.
 - Homepage alphabet: all 33 keys remain present; the header scrolls to them and letter buttons respond without console errors. Menus, settings, progress and feedback form were inspected in dark mode; light mode was restored.
-- Follow-up fixes reserve room for the game mascot beside the score and hide the duplicate global lesson label on narrow screens. Both were visually checked in the updated preview. The lesson heading remains in the page body. Game question cards use normal document flow so long prompts and their controls stay inside the surface.
+- The latest owner-requested layout removes mascots from cards and games, centers the piece palette and keeps scores in a compact row. The duplicate global lesson label stays hidden on narrow screens; the lesson heading remains in the page body. Game question cards use normal document flow so long prompts and their controls stay inside the surface.
+
+## Paired-card follow-up
+
+- Verified preview: https://deda-h7x9xicud-albinas-projects-8f465142.vercel.app/study/ep1 (code commit `da25ee6`).
+- All nine study routes render two adjacent faces, a hidden initial translation, 35 cards and no mascot at 390 × 844; document width equals viewport width.
+- Click and Space reveal/hide the translation without replacing Georgian text. ArrowRight advances exactly once and closes the translation. The reading hint, letter-by-letter meaning hint and S/favorite shortcut work; populated and emptied Favorites retain the shared layout.
+- At 320 × 740 the longest combined source/meaning card (lesson 5, card 26) with reading help fits in both adjacent faces. Text scroll widths do not exceed their allocated widths; content remains in normal flow.
+- The combined deck retains 315 cards. Card layouts were inspected in light/dark mode, including 1440 × 900. The mobile interval selector is available; auto-advance was observed, stopped, and its original 1.5-second preference restored.
+- Game inspection at 1280 × 800 and 390 × 844 confirms compact scores without the mascot, readable answer controls and a centered palette. Correct-answer transition and dragging a single-cell piece onto the board were exercised in dark mode.
+- Homepage, course and reader spacing was reduced. Homepage desktop and course/reader mobile layouts were checked; no horizontal overflow or console errors were observed. All existing tests, TypeScript, lesson-letter validation and the production build pass.
 
 ## Verification boundaries
 
