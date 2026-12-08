@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import DedaSymbol from './DedaSymbol';
 
 export default function BrandToggle() {
   const pathname = usePathname();
@@ -22,7 +23,7 @@ export default function BrandToggle() {
   return (
     <div className="header-brand-wrap inline-flex items-center gap-4">
       <Link href="/" className="header-brand-label" aria-label="Deda — главная">
-        <span className="deda-brand-mark" lang="ka" aria-hidden="true">დ</span><span>Deda<span className="deda-brand-period">.</span></span>
+        <span className="deda-brand-mark" aria-hidden="true"><DedaSymbol/></span><span>Deda<span className="deda-brand-period">.</span></span>
       </Link>
       {pathname.startsWith('/play/') && <button
         type="button"

@@ -59,9 +59,9 @@ export const metadata: Metadata = {
     images: ["/og-image-v2"],
   },
   icons: {
-    icon: "/images/deda-app-icon.png",
-    shortcut: "/images/deda-app-icon.png",
-    apple: "/images/deda-app-icon.png",
+    icon: [{url:"/icons/deda.svg",type:"image/svg+xml",sizes:"any"},{url:"/icons/deda-32.png",type:"image/png",sizes:"32x32"},{url:"/icons/deda-16.png",type:"image/png",sizes:"16x16"}],
+    shortcut: "/icons/deda-32.png",
+    apple: "/icons/deda-180.png",
   },
 };
 

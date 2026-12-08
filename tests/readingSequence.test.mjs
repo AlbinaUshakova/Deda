@@ -52,6 +52,28 @@ test('game questions use only encountered cards, including when the reading arch
   assert.deepEqual(readGameWords(pool,'ep9',new Set(['unrelated:აი'])),[]);
 });
 
+for (const count of [5,150,315]) {
+  test(`entering the game after ${count} viewed cards gives exactly ${count} prompts`, () => {
+    let state = emptyPractice();
+    for (const card of cards.slice(0,count)) state = visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-08');
+    const idsAtEntry = new Set(Object.keys(state.words));
+    const pool = cards.map(card => ({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
+    const questions = readGameWords(pool,'all',idsAtEntry);
+    assert.equal(questions.length,count);
+    assert.deepEqual(questions.map(word=>`${word.sourceEpisodeId}:${word.ge}`),cards.slice(0,count).map(card=>readingCardId(card,'all')));
+    for (const card of cards.slice(count)) state = visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-08');
+    assert.equal(readGameWords(pool,'all',idsAtEntry).length,count,'new reading cannot enlarge the entry snapshot');
+    assert.equal(readGameWords(pool,'all',new Set(Object.keys(state.words))).length,315,'re-entering can use the newly viewed cards');
+  });
+}
+
+test('seeking to card 150 does not count the skipped cards as viewed', () => {
+  const first = visitReadingCard(emptyPractice(),'all',readingCardId(cards[0],'all'),'2026-12-08');
+  const afterSeek = visitReadingCard(first,'all',readingCardId(cards[149],'all'),'2026-12-08');
+  const pool=cards.map(card=>({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
+  assert.deepEqual(readGameWords(pool,'all',new Set(Object.keys(afterSeek.words))).map(word=>word.ge),[cards[0].ge_text,cards[149].ge_text]);
+});
+
 // One seen card must remain the only prompt while the full source can supply distractors.
 test('an unread card can be a distractor but cannot enter the question queue', () => {
   const pool = cards.map(card => ({ge:card.ge_text,ru:card.ru_meaning,sourceEpisodeId:card.sourceEpisodeId}));

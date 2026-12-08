@@ -22,22 +22,9 @@ export default function PlayClient({
   const words = useMemo(() => {
     if (!bundled) return [];
 
-    let topic: string | null = null;
-    if (typeof window !== 'undefined') {
-      const sp = new URLSearchParams(window.location.search);
-      topic = sp.get('topic');
-    }
-
-    let cards = bundled.cards.filter(
+    const cards = bundled.cards.filter(
       c => c.type === 'word' || c.type === 'phrase',
     );
-
-    if (topic) {
-      const filtered = cards.filter(c => c.topic === topic);
-      if (filtered.length > 0) {
-        cards = filtered;
-      }
-    }
 
     return cards.map((c: Card) => ({
       ge: c.ge_text,
