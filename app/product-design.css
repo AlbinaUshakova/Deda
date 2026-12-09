@@ -897,7 +897,7 @@ body.app-no-page-scroll .app-main-inner { height:100%; }
 }
 
 .app-exercise > .app-exercise-inner { padding-bottom:64px; }
-.continuous-reading .paired-study-next { min-width:0; width:min(100%,180px); min-height:48px; background:var(--reader-ink); color:var(--reader-surface); border-color:var(--reader-ink); font-weight:600; }
+.continuous-reading .paired-study-footer > button:last-child { min-width:0; width:min(100%,180px); min-height:48px; background:var(--reader-ink); color:var(--reader-surface); border-color:var(--reader-ink); font-weight:600; }
 .reading-letter-grid button.is-muted { background:var(--reader-surface); border-color:var(--border-soft); }
 .reading-letter-grid button.is-current,.reading-letter-grid button.is-current.is-new { background:var(--deda-sky); border-color:var(--ui-accent); }
 .reading-letter-grid button.is-new:not(.is-current) { background:var(--reader-surface); }
@@ -905,4 +905,9 @@ body.app-no-page-scroll .app-main-inner { height:100%; }
 @media(min-width:900px) {
   .blocks-game.is-wide .blocks-game-layout { grid-template-columns:minmax(280px,360px) minmax(0,calc(var(--game-board-size) + 32px)); justify-content:center; gap:32px; max-width:none; }
   .blocks-game .blocks-prompt-text { width:100%; text-align:center; font-size:clamp(40px,4.5vw,60px) !important; margin:12px 0; }
+}
+
+@media(min-width:1001px) {
+  #main-content:has(.alphabet-first-home) { overflow-x:clip; }
+  #main-content:has(.alphabet-first-home)::before { --home-edge:max(24px,calc((100vw - 1120px)/2)); right:calc(max(0px,(100vw - 1168px)/2) - 160px); width:min(42vw,440px); height:240px; -webkit-mask-image:linear-gradient(to right,transparent calc(100% - 160px - var(--home-edge)),#000 calc(100% - 160px)); mask-image:linear-gradient(to right,transparent calc(100% - 160px - var(--home-edge)),#000 calc(100% - 160px)); }
 }
