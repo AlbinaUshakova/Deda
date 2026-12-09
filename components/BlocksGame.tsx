@@ -4,6 +4,7 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import BlocksGrid from './BlocksGrid';
+import { useGameClock } from '@/lib/useGameClock';
 import DiscoverySignal from './DiscoverySignal';
 import { trackEvent } from '@/lib/analytics';
 import { buildGameAnswerChoices } from '@/lib/gameAnswerChoices';
@@ -489,14 +490,16 @@ export default function BlocksGame({
   const [showPalette, setShowPalette] = useState(false);
   const [hardGameOver, setHardGameOver] = useState(false);
 
+  const { paused, scheduleGame, cancelGame } = useGameClock();
+
   const [currentWordIndex, setCurrentWordIndex] = useState<number | null>(null);
   const [hardSet, setHardSet] = useState<Set<number>>(() => new Set());
   const [queue, setQueue] = useState<number[]>([]);
 
   // ожидание показа правильного ответа после 3-й ошибки
   const [isRevealing, setIsRevealing] = useState(false);
-  const revealTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const correctTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const revealTimeoutRef = useRef<number | null>(null);
+  const correctTimeoutRef = useRef<number | null>(null);
   const recentWordIndicesRef = useRef<number[]>([]);
   const recentWordKeysRef = useRef<string[]>([]);
 
@@ -512,7 +515,7 @@ export default function BlocksGame({
   // helper: очистить таймер показа правильного ответа
   const clearRevealTimer = () => {
     if (revealTimeoutRef.current) {
-      clearTimeout(revealTimeoutRef.current);
+      cancelGame(revealTimeoutRef.current);
       revealTimeoutRef.current = null;
     }
     setIsRevealing(false);
@@ -520,7 +523,7 @@ export default function BlocksGame({
 
   const clearCorrectTimer = () => {
     if (correctTimeoutRef.current) {
-      clearTimeout(correctTimeoutRef.current);
+      cancelGame(correctTimeoutRef.current);
       correctTimeoutRef.current = null;
     }
   };
@@ -695,14 +698,14 @@ export default function BlocksGame({
 
   useEffect(() => {
     if (mode === 'pieces') {
-      const t = setTimeout(() => setShowPalette(true), 400);
-      return () => clearTimeout(t);
+      const t = scheduleGame(() => setShowPalette(true), 400);
+      return () => cancelGame(t);
     }
     setShowPalette(false);
-  }, [mode]);
+  }, [mode, scheduleGame, cancelGame]);
 
   const submitAnswer = (value: string) => {
-    if (mode !== 'question' || !question || hardGameOver) return;
+    if (paused || mode !== 'question' || !question || hardGameOver) return;
 
     // Пока показываем результат выбора, повторное нажатие не принимаем.
     if (isRevealing || correctTimeoutRef.current) return;
@@ -725,7 +728,7 @@ export default function BlocksGame({
       setAnswerState('correct');
       setAttempts(0);
       setShowCorrect(false);
-      correctTimeoutRef.current = setTimeout(() => {
+      correctTimeoutRef.current = scheduleGame(() => {
         setAnswerState('idle');
         setMode('pieces');
         setRoundId(prev => (prev > 0 ? prev + 1 : 1));
@@ -750,7 +753,7 @@ export default function BlocksGame({
             setError(true);
             setIsRevealing(true);
 
-            revealTimeoutRef.current = setTimeout(() => {
+            revealTimeoutRef.current = scheduleGame(() => {
               setShowCorrect(true);
       setError(false);
       setAnswerState('idle');
@@ -839,7 +842,7 @@ export default function BlocksGame({
     ? (direction === 'ge-ru' ? question.ru : question.ge)
     : '';
   return (
-    <div className={`blocks-game ${isNarrowLayout ? 'is-narrow' : 'is-wide'}`} data-mode={mode}>
+    <div className={`blocks-game ${isNarrowLayout ? 'is-narrow' : 'is-wide'}`} data-mode={mode} data-paused={paused}>
       <div className="blocks-game-layout">
         {/* ЛЕВАЯ ОБЛАСТЬ: задание / фигуры */}
         <div
@@ -888,7 +891,7 @@ export default function BlocksGame({
                               <button
                                 key={choice}
                                 type="button"
-                                disabled={mode !== 'question' || showCorrect || isRevealing || answerState === 'correct' || rejected}
+                                disabled={paused || mode !== 'question' || showCorrect || isRevealing || answerState === 'correct' || rejected}
                                 className={`${correctShown ? 'is-correct' : ''} ${rejected ? 'is-rejected' : ''}`}
                                 onClick={() => submitAnswer(choice)}
                               >

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { geLetterAudioMap } from '@/lib/georgianAlphabet';
 import { playLetterAudio } from '@/lib/playLetterAudio';
 import { getSettings, setSettings } from '@/lib/settings';
+import SoundIcon from './SoundIcon';
 import { geLetterToHint, type TransliterationMode } from '@/lib/transliteration';
 
 function useAlphabetMode() {
@@ -33,7 +34,10 @@ export function AlphabetPronunciationNote() {
 export default function LandingAlphabet() {
   const mode = useAlphabetMode();
   const [playing,setPlaying] = useState<string | null>(null);
+  const [feedback,setFeedback] = useState<string | null>(null);
+  const feedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if(feedbackTimer.current) clearTimeout(feedbackTimer.current); }, []);
   const [error,setError] = useState(false);
   return <div>
-    <div className="sound-alphabet-grid">{Object.keys(geLetterAudioMap).map(letter=><button key={letter} type="button" className={playing===letter?'is-playing':''} aria-label={`Озвучить букву ${letter}`} onClick={()=>{setPlaying(letter);setError(false);void playLetterAudio({audioSrc:geLetterAudioMap[letter],fallbackText:letter,onEnd:()=>setPlaying(null),onError:()=>{setPlaying(null);setError(true);}});}}><span lang="ka">{letter}</span><small>{geLetterToHint(letter,mode)}</small></button>)}</div>{error&&<p className="step-error" role="status">Звук пока недоступен.</p>}</div>;
+    <div className="sound-alphabet-grid">{Object.keys(geLetterAudioMap).map(letter=><button key={letter} type="button" className={`${playing===letter || feedback===letter?'is-playing':''} ${geLetterToHint(letter,mode).includes('’')?'is-ejective':''}`} aria-label={`Озвучить букву ${letter}`} onClick={()=>{if(feedbackTimer.current)clearTimeout(feedbackTimer.current);setFeedback(letter);feedbackTimer.current=setTimeout(()=>setFeedback(null),1000);setPlaying(letter);setError(false);void playLetterAudio({audioSrc:geLetterAudioMap[letter],fallbackText:letter,onEnd:()=>setPlaying(null),onError:()=>{setPlaying(null);setError(true);}});}}><span lang="ka">{letter}</span>{(playing===letter || feedback===letter)&&<span className="alphabet-playing-icon" aria-hidden="true"><SoundIcon size={12}/></span>}<small>{geLetterToHint(letter,mode)}</small></button>)}</div>{error&&<p className="step-error" role="status">Звук пока недоступен.</p>}</div>;
 }

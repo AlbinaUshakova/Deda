@@ -3,6 +3,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useGameClock } from '@/lib/useGameClock';
 import {readGameRecord,saveGameRecord} from '@/lib/gameRecord';
 import { createPortal } from 'react-dom';
 
@@ -464,6 +465,7 @@ export default function BlocksGrid({
   paletteSlotId = 'blocks-palette-slot',
   palettePlacement = 'side',
 }: BlocksGridProps) {
+  const { paused, scheduleGame, cancelGame } = useGameClock();
   const [board, setBoard] = useState<CellColor[][]>(() => createEmptyBoard());
   const [bag, setBag] = useState<Piece[]>([]);
   const [drag, setDrag] = useState<DragState>(null);
@@ -475,7 +477,7 @@ export default function BlocksGrid({
   useEffect(()=>{if(score>record)setRecord(saveGameRecord(score));},[score,record]);
   const [gameOver, setGameOver] = useState(false);
   const [selectedPiece, setSelectedPiece] = useState<Piece | null>(null);
-  const lossTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lossTimerRef = useRef<number | null>(null);
   const [clearedCells, setClearedCells] = useState<ClearedCell[]>([]);
 
   const boardRef = useRef<HTMLDivElement | null>(null);
@@ -521,24 +523,24 @@ export default function BlocksGrid({
   }, []);
 
   const queueGameOver = useCallback(() => {
-    if (lossTimerRef.current) clearTimeout(lossTimerRef.current);
-    lossTimerRef.current = setTimeout(() => { setGameOver(true); setSelectedPiece(null); onGameOver(); }, 600);
-  }, [onGameOver]);
-  useEffect(() => () => { if(lossTimerRef.current) clearTimeout(lossTimerRef.current); }, []);
+    if (lossTimerRef.current) cancelGame(lossTimerRef.current);
+    lossTimerRef.current = scheduleGame(() => { setGameOver(true); setSelectedPiece(null); onGameOver(); }, 600);
+  }, [onGameOver, scheduleGame, cancelGame]);
+  useEffect(() => () => { if(lossTimerRef.current) cancelGame(lossTimerRef.current); }, [cancelGame]);
 
   const commitMove = useCallback((piece: Piece, row: number, col: number) => {
-    if(gameOver || !bag.some(item => item.id === piece.id) || !canPlace(board,piece.shape,row,col)) return;
+    if(paused || gameOver || !bag.some(item => item.id === piece.id) || !canPlace(board,piece.shape,row,col)) return;
     const result = clearLines(placePiece(board,piece.shape,row,col,piece.color));
     setBoard(result.board); setScore(value => value + result.cleared); setHover(null); setSelectedPiece(null);
     if(result.cleared > 0 && result.clearedCellsRaw.length) {
       setClearedCells(result.clearedCellsRaw.map(cell => ({...cell,color1:randomPaletteColor(),color2:randomPaletteColor()})));
-      setTimeout(() => setClearedCells([]),1900);
+      scheduleGame(() => setClearedCells([]),1900);
     }
     const rest = bag.filter(item => item.id !== piece.id);
     setBag(rest);
     if(rest.length === 0) onRoundFinished();
     else if(!hasAnyMove(result.board,rest)) queueGameOver();
-  },[bag,board,gameOver,onRoundFinished,queueGameOver]);
+  },[bag,board,gameOver,paused,onRoundFinished,queueGameOver,scheduleGame]);
 
   // новый раунд: подбираем мешок
   useEffect(() => {
@@ -554,6 +556,8 @@ export default function BlocksGrid({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roundId]);
+
+  useEffect(() => { if (paused) { setDrag(null); setHover(null); setSelectedPiece(null); } }, [paused]);
 
   // drag & drop
   useEffect(() => {
@@ -599,7 +603,7 @@ export default function BlocksGrid({
       const piece=drag.piece;
       const rect=boardRef.current?.getBoundingClientRect();
       setDrag(null);setHover(null);
-      if(!rect || gameOver) return;
+      if(!rect || paused || gameOver) return;
       const width=Math.max(...piece.shape.cells.map(cell => cell.c))+1;
       const height=Math.max(...piece.shape.cells.map(cell => cell.r))+1;
       const col=Math.round((event.clientX-rect.left)/cellSize-width/2);
@@ -614,18 +618,18 @@ export default function BlocksGrid({
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
     };
-  }, [drag,board,cellSize,gameOver,commitMove]);
+  }, [drag,board,cellSize,gameOver,paused,commitMove]);
 
   const dragPiece = drag?.piece ?? null;
 
   const startDrag = (piece: Piece, e: React.PointerEvent) => {
-    if (!bag.find(p => p.id === piece.id) || gameOver) return;
+    if (paused || !bag.find(p => p.id === piece.id) || gameOver) return;
     e.preventDefault();
     setDrag({ piece, pointerX: e.clientX, pointerY: e.clientY });
   };
 
   const handleRestart = () => {
-    if(lossTimerRef.current) clearTimeout(lossTimerRef.current);
+    if(lossTimerRef.current) cancelGame(lossTimerRef.current);
     setSelectedPiece(null);
     setBoard(createEmptyBoard());
     setScore(0);
@@ -695,7 +699,7 @@ export default function BlocksGrid({
                     data-row={r}
                     data-col={c}
                     aria-label={`Ряд ${r+1}, клетка ${c+1}${color ? ', занята' : ', свободна'}`}
-                    disabled={gameOver}
+                    disabled={gameOver || paused}
                     tabIndex={selectedPiece && r===0 && c===0 ? 0 : -1}
                     onClick={() => { if(selectedPiece) commitMove(selectedPiece,r,c); }}
                     onKeyDown={event => {
@@ -787,6 +791,7 @@ export default function BlocksGrid({
                   key={piece.id}
                   type="button"
                   aria-label={`Фигура ${index+1}, ${piece.shape.cells.length} клеток`}
+                  disabled={paused}
                   aria-pressed={selectedPiece?.id === piece.id}
                   onClick={event => {setSelectedPiece(piece);if(event.detail===0) boardRef.current?.querySelector<HTMLButtonElement>('[data-row="0"][data-col="0"]')?.focus();}}
                   onPointerDown={e => startDrag(piece, e)}
