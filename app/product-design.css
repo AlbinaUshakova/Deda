@@ -880,3 +880,21 @@ body.app-no-page-scroll .app-main-inner { height:100%; }
 
 @keyframes game-over-arrive { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
 @media(prefers-reduced-motion:reduce) { .game-over-dialog { animation:none; }.blocks-grid-board.is-finished > .blocks-grid-cell { transition:none; } }
+
+/* Desktop home positioning; existing narrow layouts remain intact. */
+.homepage-reading-column { display:contents; }
+@media(min-width:1001px) {
+  .alphabet-first-home { width:100%; max-width:1168px; padding-inline:24px; }
+  .alphabet-first-home .landing-reader-hero { grid-template-areas:'reading alphabet'; grid-template-rows:auto; align-items:center; }
+  .homepage-reading-column { display:grid; grid-area:reading; min-width:0; gap:32px; }
+  .homepage-reading-column .landing-reader-copy,.homepage-reading-column .home-reading-start { grid-area:auto; }
+  .homepage-alphabet { padding:0; }
+  .homepage-alphabet-intro { grid-template-columns:160px minmax(0,1fr); align-items:end; }
+  .homepage-alphabet .grandmother-secret { width:160px; aspect-ratio:1.3; overflow:hidden; border-radius:0; align-self:end; }
+  .homepage-alphabet .alphabet-grandmother { display:block; width:116%; max-width:none; height:auto; margin-left:-8%; }
+}
+
+@media(min-width:1001px) {
+  #main-content:has(.alphabet-first-home) { overflow-x:clip; }
+  #main-content:has(.alphabet-first-home)::before { --home-edge:max(24px,calc((100vw - 1120px)/2)); right:calc(max(0px,(100vw - 1168px)/2) - 160px); width:min(42vw,440px); height:240px; -webkit-mask-image:linear-gradient(to right,transparent calc(100% - 160px - var(--home-edge)),#000 calc(100% - 160px)); mask-image:linear-gradient(to right,transparent calc(100% - 160px - var(--home-edge)),#000 calc(100% - 160px)); }
+}
