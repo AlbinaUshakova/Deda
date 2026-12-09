@@ -13,6 +13,7 @@ export default function ReadingLanding() {
   return <div className="reading-landing alphabet-first-home">
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(jsonLd)}}/>
     <section className="landing-reader-hero">
+      <div className="homepage-reading-column">
       <div className="landing-reader-copy">
         <p className="ui-kicker">Грузинский с самого начала</p>
         <h1>И вдруг —<br/><span>ты читаешь</span></h1>
@@ -24,6 +25,7 @@ export default function ReadingLanding() {
           <li>Закрепляй в «Блоках»: верный перевод даёт фигуры для игры</li>
         </ol>
         <LandingPracticeStart/>
+      </div>
       </div>
       <section id="landing-alphabet" className="homepage-alphabet" aria-labelledby="homepage-alphabet-title">
         <div className="homepage-alphabet-intro">
