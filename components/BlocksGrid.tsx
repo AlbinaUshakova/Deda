@@ -610,11 +610,14 @@ export default function BlocksGrid({
       if(position) commitMove(piece,position.row,position.col);
     };
 
+    const onCancel = () => { setDrag(null); setHover(null); };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
     };
   }, [drag,board,cellSize,gameOver,paused,commitMove]);
 

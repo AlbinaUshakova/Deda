@@ -5,7 +5,6 @@ import React, { useMemo, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import BlocksGrid from './BlocksGrid';
 import { useGameClock } from '@/lib/useGameClock';
-import DiscoverySignal from './DiscoverySignal';
 import { trackEvent } from '@/lib/analytics';
 import { buildGameAnswerChoices } from '@/lib/gameAnswerChoices';
 
@@ -932,7 +931,7 @@ export default function BlocksGame({
                                 <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
                                 <circle cx="12" cy="12" r="3" />
                               </svg>
-                              <span className="leading-none">Перевод</span>
+                              <span className="leading-none">Подсказка · без фигуры</span>
                             </>
                           )}
                         </button>
