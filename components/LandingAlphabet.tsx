@@ -28,7 +28,7 @@ export function AlphabetTransliterationSwitch() {
 }
 
 export function AlphabetPronunciationNote() {
-  return <p className="alphabet-pronunciation-note">’ — резкий звук, без выдоха</p>;
+  return <p className="alphabet-pronunciation-note">’ — резкий звук, без выдоха<span>ჰ — лёгкий выдох, как английское h</span></p>;
 }
 
 export default function LandingAlphabet() {

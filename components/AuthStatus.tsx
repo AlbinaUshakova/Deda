@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { getSettings, setSettings, type Settings } from '@/lib/settings';
 import { AlphabetTransliterationSwitch } from './LandingAlphabet';
@@ -85,6 +86,7 @@ export default function AuthStatus() {
                         <h3 id="transcription-heading">Транскрипция</h3>
                         <AlphabetTransliterationSwitch/>
                     </section>
+                    {(pathname.startsWith('/study/') || pathname.startsWith('/play/')) && <nav className="settings-work-links" aria-label="Информация о сайте"><Link href="/privacy">Конфиденциальность</Link><Link href="/terms">Условия</Link><Link href="/contact">Контакты</Link></nav>}
                 </div>
             )}
         </div>

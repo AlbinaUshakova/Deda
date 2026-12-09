@@ -825,7 +825,7 @@ export default function BlocksGame({
 
   const isQuestionVisible = mode === 'question';
   const shouldRenderQuestionPanel = isQuestionVisible && !hardGameOver;
-  const showQuestionStage = !isNarrowLayout || (shouldRenderQuestionPanel && isQuestionVisible);
+  const showQuestionStage = !hardGameOver;
   const paletteSlotId = isNarrowLayout ? 'blocks-palette-slot-mobile' : 'blocks-palette-slot';
   const sidePaletteSlotStyle = isNarrowLayout
     ? undefined
@@ -890,6 +890,7 @@ export default function BlocksGame({
                             return (
                               <button
                                 key={choice}
+                                aria-label={`${choice}${correctShown ? ', верно' : rejected ? ', неверно' : ''}`}
                                 type="button"
                                 disabled={paused || mode !== 'question' || showCorrect || isRevealing || answerState === 'correct' || rejected}
                                 className={`${correctShown ? 'is-correct' : ''} ${rejected ? 'is-rejected' : ''}`}
@@ -938,14 +939,9 @@ export default function BlocksGame({
 
                       </div>
 
-                      {answerState === 'correct' && !showCorrect && <div className="game-discovery" role="status"><DiscoverySignal label="Ага, верно!"/></div>}
-                      {error && !showCorrect && (
-                        <div role="status" className="mt-2 text-[13px] text-[var(--accent)]">
-                          {attempts >= 3
-                            ? 'Неверно, сейчас покажем верный ответ.'
-                            : 'Неверно, попробуй ещё раз.'}
-                        </div>
-                      )}
+                      <div className="game-feedback-slot" role="status">
+                        {answerState === 'correct' && !showCorrect ? <span className="game-answer-success">✓ Ага, верно!</span> : error && !showCorrect ? <span className="game-answer-error">× {attempts >= 3 ? 'Сейчас покажем верный ответ' : 'Попробуй ещё раз'}</span> : <span>Ответь верно — получишь фигуру</span>}
+                      </div>
                     </div>
                   )}
 
@@ -967,6 +963,13 @@ export default function BlocksGame({
               style={sidePaletteSlotStyle}
             />
           </div>
+          <div
+            id="blocks-palette-slot-mobile"
+            className={
+              (isNarrowLayout ? 'flex' : 'hidden') +
+              ' w-full min-h-[clamp(82px,15vh,140px)] items-center justify-center'
+            }
+          />
         </div>
 
         {/* ПРАВАЯ ОБЛАСТЬ: игровое поле */}
@@ -982,13 +985,7 @@ export default function BlocksGame({
             paletteSlotId={paletteSlotId}
             palettePlacement={isNarrowLayout ? 'bottom' : 'side'}
           />
-          <div
-            id="blocks-palette-slot-mobile"
-            className={
-              (isNarrowLayout ? 'flex' : 'hidden') +
-              ' w-full min-h-[clamp(82px,15vh,140px)] items-center justify-center'
-            }
-          />
+
 
         </div>
       </div>

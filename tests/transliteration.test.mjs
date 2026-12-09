@@ -15,9 +15,11 @@ test('aspirated and ejective Georgian pairs remain visibly different',()=>{
   assert.equal(geTextToHint('ფიროსმანი','ru'),'пиросмани');
   assert.equal(geTextToHint('პური','ru'),'п’ури');
   assert.equal(geLetterToHint('ყ','ru'),'къ’');
-  assert.equal(geLetterToHint('ჰ','ru'),'хь');
+  assert.equal(geLetterToHint('ჰ','ru'),'h');
 });
 
 test('the Latin alphabet keeps its existing letters and uses the visible apostrophe',()=>{
   assert.deepEqual(alphabet.map(letter=>geLetterToHint(letter,'latin')),['a','b','g','d','e','v','z','t','i','k’','l','m','n','o','p’','zh','r','s','t’','u','p','k','gh','q’','sh','ch','ts','dz','ts’','ch’','kh','j','h']);
 });
+
+test("the light h uses the same hint on all screens",()=>{assert.equal(geLetterToHint("ჰ","ru"),geLetterToHint("ჰ","latin"));assert.equal(geTextToHint("ჰო","ru"),"hо");});

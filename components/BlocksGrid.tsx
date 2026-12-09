@@ -3,6 +3,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { blockPointerAnchor } from '@/lib/blockPointer';
 import { useGameClock } from '@/lib/useGameClock';
 import {readGameRecord,saveGameRecord} from '@/lib/gameRecord';
 import { createPortal } from 'react-dom';
@@ -21,7 +22,7 @@ type Shape = { id: string; cells: ShapeCell[]; difficulty: Difficulty };
 type Piece = { id: string; shape: Shape; color: string };
 
 type HoverPos = { row: number; col: number } | null;
-type DragState = { piece: Piece; pointerX: number; pointerY: number } | null;
+type DragState = { piece: Piece; pointerX: number; pointerY: number; lift: number } | null;
 
 type BlocksGridProps = {
   roundId: number;
@@ -476,6 +477,8 @@ export default function BlocksGrid({
   useEffect(()=>{const update=()=>setRecord(readGameRecord());update();window.addEventListener('storage',update);return()=>window.removeEventListener('storage',update);},[]);
   useEffect(()=>{if(score>record)setRecord(saveGameRecord(score));},[score,record]);
   const [gameOver, setGameOver] = useState(false);
+  const [showPlacementTip, setShowPlacementTip] = useState(false);
+  useEffect(() => { try { setShowPlacementTip(!localStorage.getItem('deda_blocks_placement_seen')); } catch { setShowPlacementTip(true); } }, []);
   const [selectedPiece, setSelectedPiece] = useState<Piece | null>(null);
   const lossTimerRef = useRef<number | null>(null);
   const [clearedCells, setClearedCells] = useState<ClearedCell[]>([]);
@@ -486,10 +489,7 @@ export default function BlocksGrid({
   const [paletteContainer, setPaletteContainer] = useState<HTMLElement | null>(
     null,
   );
-  const boardPixelSize =
-    palettePlacement === 'bottom'
-      ? 'min(54dvh, clamp(160px, 92vw, 480px))'
-      : BOARD_PIXEL_SIZE;
+  const boardPixelSize = BOARD_PIXEL_SIZE;
 
   useEffect(() => {
     const el = document.getElementById(paletteSlotId);
@@ -530,6 +530,8 @@ export default function BlocksGrid({
 
   const commitMove = useCallback((piece: Piece, row: number, col: number) => {
     if(paused || gameOver || !bag.some(item => item.id === piece.id) || !canPlace(board,piece.shape,row,col)) return;
+    setShowPlacementTip(false);
+    try { localStorage.setItem('deda_blocks_placement_seen', '1'); } catch {}
     const result = clearLines(placePiece(board,piece.shape,row,col,piece.color));
     setBoard(result.board); setScore(value => value + result.cleared); setHover(null); setSelectedPiece(null);
     if(result.cleared > 0 && result.clearedCellsRaw.length) {
@@ -580,14 +582,11 @@ export default function BlocksGrid({
       }
 
       const rect = boardRef.current.getBoundingClientRect();
-      const relX = e.clientX - rect.left;
-      const relY = e.clientY - rect.top;
 
       const maxCol = Math.max(...piece.shape.cells.map(c => c.c)) + 1;
       const maxRow = Math.max(...piece.shape.cells.map(c => c.r)) + 1;
 
-      const baseCol = Math.round(relX / cellSize - maxCol / 2);
-      const baseRow = Math.round(relY / cellSize - maxRow / 2);
+      const {col:baseCol,row:baseRow} = blockPointerAnchor(e.clientX,e.clientY,rect.left,rect.top,cellSize,maxCol,maxRow,drag.lift);
 
       const nearest = findNearestValidPos(
         board,
@@ -606,8 +605,7 @@ export default function BlocksGrid({
       if(!rect || paused || gameOver) return;
       const width=Math.max(...piece.shape.cells.map(cell => cell.c))+1;
       const height=Math.max(...piece.shape.cells.map(cell => cell.r))+1;
-      const col=Math.round((event.clientX-rect.left)/cellSize-width/2);
-      const row=Math.round((event.clientY-rect.top)/cellSize-height/2);
+      const {col,row}=blockPointerAnchor(event.clientX,event.clientY,rect.left,rect.top,cellSize,width,height,drag.lift);
       const position=findNearestValidPos(board,piece.shape,row,col,2);
       if(position) commitMove(piece,position.row,position.col);
     };
@@ -625,7 +623,7 @@ export default function BlocksGrid({
   const startDrag = (piece: Piece, e: React.PointerEvent) => {
     if (paused || !bag.find(p => p.id === piece.id) || gameOver) return;
     e.preventDefault();
-    setDrag({ piece, pointerX: e.clientX, pointerY: e.clientY });
+    setDrag({ piece, pointerX: e.clientX, pointerY: e.clientY, lift:e.pointerType==='touch'?70:0 });
   };
 
   const handleRestart = () => {
@@ -707,7 +705,7 @@ export default function BlocksGrid({
                       const delta=offset[event.key]; if(!delta) return;event.preventDefault();
                       boardRef.current?.querySelector<HTMLButtonElement>(`[data-row="${Math.max(0,Math.min(7,r+delta[0]))}"][data-col="${Math.max(0,Math.min(7,c+delta[1]))}"]`)?.focus();
                     }}
-                    className="blocks-grid-cell relative overflow-hidden rounded-lg bg-[var(--grid-cell)] transition-all duration-150 hover:-translate-y-[1px] hover:bg-[var(--grid-cell-hover)]"
+                    className="blocks-grid-cell relative overflow-hidden rounded-lg bg-[var(--grid-cell)] transition-all duration-150"
                   >
                     {color && (
                       <div
@@ -717,7 +715,7 @@ export default function BlocksGrid({
                     )}
 
                     {showHover && (
-                      <div className="blocks-grid-hover-cell absolute inset-[3px] rounded-md border border-indigo-400/90 pointer-events-none" />
+                      <div className="blocks-grid-hover-cell absolute inset-[3px] rounded-md pointer-events-none" style={{backgroundColor:dragPiece?.color}} aria-hidden="true"/>
                     )}
 
                     {flash && (
@@ -751,6 +749,8 @@ export default function BlocksGrid({
 
           </div>
 
+          {showPlacementTip && roundId > 0 && !gameOver && <p className="blocks-placement-hint">Перетащи фигуру на поле</p>}
+
         </div>
       </div>
 
@@ -760,7 +760,7 @@ export default function BlocksGrid({
           className="pointer-events-none fixed z-[1000]"
           style={{
             left: drag.pointerX - ghostWidth / 2,
-            top: drag.pointerY - ghostHeight / 2,
+            top: drag.pointerY - ghostHeight / 2 - drag.lift,
           }}
         >
           <PieceSVG piece={dragPiece} cellSize={cellSize} />
