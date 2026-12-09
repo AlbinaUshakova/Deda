@@ -51,6 +51,13 @@ export default function GlobalAlphabetOverlay() {
   if (!pathname.startsWith('/play/')) return null;
   return <dialog ref={panel} id="game-alphabet" className="simple-alphabet-popover" aria-modal="true" aria-label="Алфавит со звуком"
     style={offset ? { transform: `translateY(${offset}px)` } : undefined}
+    onKeyDown={event => {
+      if (event.key !== 'Tab') return;
+      const controls = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].filter(control => control.getClientRects().length > 0);
+      const first = controls[0], last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }}
     onCancel={event => { event.preventDefault(); close(); }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;
