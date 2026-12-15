@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildGameAnswerChoices } from '../lib/gameAnswerChoices.ts';
-import { readingCardId, readingLetters, resumeReadingIndex, readGameWords, readGameWordsAtEntry } from '../lib/readingSequence.ts';
+import { readingCardId, readingLetters, resumeReadingIndex, readingLessonRanges, readGameWordsThroughLesson } from '../lib/readingSequence.ts';
 import { orderReadingCards } from '../lib/lessonCardOrder.ts';
 import { emptyPractice, parsePractice, visitReadingCard } from '../lib/practice.ts';
 
@@ -45,58 +45,67 @@ test('viewing and resuming reading preserves graded history, daily results and t
   assert.equal(resumeReadingIndex(cards,'all',state.words,{all:'deleted-card'}),1);
 });
 
-test('game questions use only encountered cards, including when the reading archive is empty', () => {
-  const pool = cards.map(card => ({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
-  assert.deepEqual(readGameWords(pool,'all',new Set(['ep1:აი','ep2:ლალი'])),pool.filter(word => ['ep1:აი','ep2:ლალი'].includes(`${word.sourceEpisodeId}:${word.ge}`)));
-  assert.deepEqual(readGameWords(pool,'all',new Set()),[]);
-  assert.deepEqual(readGameWords(pool,'ep9',new Set(['unrelated:აი'])),[]);
+test('lesson segments match all source boundaries without changing the word order', () => {
+  const ranges = readingLessonRanges(cards, 'all');
+  assert.equal(ranges.length, 9);
+  assert.deepEqual(ranges.map(({id,number,start,end})=>[id,number,start,end]),
+    episodes.map((ep,i)=>[ep.id,i+1,i*35,(i+1)*35]));
+  assert.deepEqual(ranges.flatMap(range=>cards.slice(range.start,range.end)),cards);
 });
 
-for (const count of [5,150,315]) {
-  test(`entering the game after ${count} viewed cards gives exactly ${count} prompts`, () => {
-    let state = emptyPractice();
-    for (const card of cards.slice(0,count)) state = visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-08');
-    const idsAtEntry = new Set(Object.keys(state.words));
-    const cursorAtEntry=state.reading.all;
-    const pool = cards.map(card => ({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
-    const questions = readGameWordsAtEntry(pool,'all',idsAtEntry,cursorAtEntry);
-    assert.equal(questions.length,count);
-    assert.deepEqual(questions.map(word=>`${word.sourceEpisodeId}:${word.ge}`),cards.slice(0,count).map(card=>readingCardId(card,'all')));
-    for (const card of cards.slice(count)) state = visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-08');
-    assert.equal(readGameWordsAtEntry(pool,'all',idsAtEntry,cursorAtEntry).length,count,'new reading cannot enlarge the entry snapshot');
-    assert.equal(readGameWordsAtEntry(pool,'all',new Set(Object.keys(state.words)),state.reading.all).length,315,'re-entering can use the newly viewed cards');
+const pool = cards.map(card=>({ge:card.ge_text,ru:card.ru_meaning,sourceEpisodeId:card.sourceEpisodeId}));
+for (let lesson = 1; lesson <= 9; lesson++) {
+  test(`lesson ${lesson} includes every card from lessons 1 through ${lesson}, at both edges`, () => {
+    for (const index of [(lesson-1)*35,lesson*35-1]) {
+      const questions=readGameWordsThroughLesson(pool,'all',readingCardId(cards[index],'all'));
+      assert.equal(questions.length,lesson*35);
+      assert.deepEqual(questions,pool.slice(0,lesson*35));
+      assert.ok(questions.every(word=>Number(word.sourceEpisodeId.slice(2))<=lesson));
+    }
   });
 }
 
-test('seeking to card 150 does not count the skipped cards as viewed', () => {
-  const first = visitReadingCard(emptyPractice(),'all',readingCardId(cards[0],'all'),'2026-12-08');
-  const afterSeek = visitReadingCard(first,'all',readingCardId(cards[149],'all'),'2026-12-08');
-  const pool=cards.map(card=>({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
-  assert.deepEqual(readGameWords(pool,'all',new Set(Object.keys(afterSeek.words))).map(word=>word.ge),[cards[0].ge_text,cards[149].ge_text]);
+test('seeking directly to lesson 5 opens its full prefix without marking skipped cards viewed', () => {
+  const first=visitReadingCard(emptyPractice(),'all',readingCardId(cards[0],'all'),'2026-12-15');
+  const moved=visitReadingCard(first,'all',readingCardId(cards[149],'all'),'2026-12-15');
+  assert.equal(Object.keys(moved.words).length,2);
+  assert.equal(readGameWordsThroughLesson(pool,'all',moved.reading.all).length,175);
 });
 
-test('old history cannot include cards beyond the current reading position',()=>{
+test('returning to an earlier lesson shrinks the next game despite a full older archive', () => {
   let state=emptyPractice();
-  for(const card of cards) state=visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-08');
-  const pool=cards.map(card=>({ge:card.ge_text,sourceEpisodeId:card.sourceEpisodeId}));
-  for(const count of [5,150,315]) {
-    state=visitReadingCard(state,'all',readingCardId(cards[count-1],'all'),'2026-12-08');
-    const questions=readGameWordsAtEntry(pool,'all',new Set(Object.keys(state.words)),state.reading.all);
-    assert.equal(questions.length,count);
-    assert.deepEqual(questions.map(word=>`${word.sourceEpisodeId}:${word.ge}`),cards.slice(0,count).map(card=>readingCardId(card,'all')));
-  }
-  assert.deepEqual(readGameWordsAtEntry(pool,'all',new Set(Object.keys(state.words)),'deleted-card'),[]);
-  assert.deepEqual(readGameWordsAtEntry(pool,'all',new Set(Object.keys(state.words))),[]);
+  for (const card of cards) state=visitReadingCard(state,'all',readingCardId(card,'all'),'2026-12-15');
+  state=visitReadingCard(state,'all',readingCardId(cards[35],'all'),'2026-12-15');
+  assert.equal(Object.keys(state.words).length,315);
+  assert.equal(readGameWordsThroughLesson(pool,'all',state.reading.all).length,70);
 });
 
-// One seen card must remain the only prompt while the full source can supply distractors.
-test('an unread card can be a distractor but cannot enter the question queue', () => {
-  const pool = cards.map(card => ({ge:card.ge_text,ru:card.ru_meaning,sourceEpisodeId:card.sourceEpisodeId}));
-  const seen = new Set(['ep1:აი']);
-  const questions = readGameWords(pool,'all',seen);
-  assert.deepEqual(questions.map(word => word.ge),['აი']);
-  const choices = buildGameAnswerChoices(questions[0],questions,'ge-ru',(a,b) => a === b,0,pool);
+test('a game entry snapshot is stable until re-entry applies a new cursor', () => {
+  const state=visitReadingCard(emptyPractice(),'all',readingCardId(cards[35],'all'),'2026-12-15');
+  const cursorAtEntry=state.reading.all;
+  const later=visitReadingCard(state,'all',readingCardId(cards[210],'all'),'2026-12-15');
+  assert.equal(readGameWordsThroughLesson(pool,'all',cursorAtEntry).length,70);
+  assert.equal(readGameWordsThroughLesson(pool,'all',later.reading.all).length,245);
+});
+
+test('missing or invalid positions never unlock the complete course', () => {
+  assert.deepEqual(readGameWordsThroughLesson(pool,'all'),[]);
+  assert.deepEqual(readGameWordsThroughLesson(pool,'all','deleted-card'),[]);
+  assert.deepEqual(readGameWordsThroughLesson([],'all','ep1:აი'),[]);
+  assert.deepEqual(readingLessonRanges([],'all'),[]);
+});
+
+test('lesson grouping respects source IDs and variable lesson lengths', () => {
+  const uneven=[{ge:'a',sourceEpisodeId:'ep1'},{ge:'b',sourceEpisodeId:'ep1'},{ge:'c',sourceEpisodeId:'ep2'},{ge:'d',sourceEpisodeId:'ep3'}];
+  assert.deepEqual(readGameWordsThroughLesson(uneven,'all','ep2:c'),uneven.slice(0,3));
+  assert.deepEqual(readingLessonRanges([{ge:'a'},{ge:'b'}],'ep4'),[{id:'ep4',number:4,start:0,end:2}]);
+  assert.deepEqual(readGameWordsThroughLesson([{ge:'a'},{ge:'b'}],'ep4','ep4:a'),[{ge:'a'},{ge:'b'}]);
+});
+
+test('later lessons may supply distractors but never enter the selected question pool', () => {
+  const questions=readGameWordsThroughLesson(pool,'all','ep1:აი');
+  const choices=buildGameAnswerChoices(questions[0],questions,'ge-ru',(a,b)=>a===b,0,pool);
   assert.equal(choices.length,4);
-  assert.ok(choices.includes('вот'));
-  assert.equal(readGameWords(pool,'all',seen).length,1);
+  assert.ok(choices.includes(questions[0].ru));
+  assert.equal(questions.length,35);
 });

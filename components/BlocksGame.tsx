@@ -502,8 +502,6 @@ export default function BlocksGame({
 
   const [isNarrowLayout, setIsNarrowLayout] = useState(false);
 
-  useEffect(() => { setRejectedChoices([]); }, [question, direction]);
-
   const answerChoices = useMemo(() => question
     ? buildGameAnswerChoices(question, words, direction, isSameAnswer, roundId, choiceWords)
     : [], [question, words, choiceWords, direction, roundId]);
@@ -570,6 +568,9 @@ export default function BlocksGame({
   };
 
   const gotoNextFromQueue = (markHard: boolean) => {
+    setRejectedChoices([]);
+    clearRevealTimer();
+    clearCorrectTimer();
     if (!hasWords) {
       setQuestion(null);
       setCurrentWordIndex(null);
@@ -628,6 +629,7 @@ export default function BlocksGame({
   };
 
   useEffect(() => {
+    setRejectedChoices([]);
     if (hasWords) {
       recentWordIndicesRef.current = [];
       recentWordKeysRef.current = [];
@@ -886,7 +888,7 @@ export default function BlocksGame({
                             const rejected = rejectedChoices.includes(choice);
                             return (
                               <button
-                                key={choice}
+                                key={`${question.ge}:${question.ru}:${choice}`}
                                 type="button"
                                 disabled={mode !== 'question' || showCorrect || isRevealing || answerState === 'correct' || rejected}
                                 className={`${correctShown ? 'is-correct' : ''} ${rejected ? 'is-rejected' : ''}`}

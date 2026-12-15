@@ -76,7 +76,7 @@ export default function PlayClient({
           ) : (
             <div className="learning-empty">
               <h2>Сначала почитай карточки</h2>
-              <p>В игре — только просмотренные слова.</p>
+              <p>Выбери урок на ползунке карточек.</p>
               <Link className="ui-button ui-button-primary" href="/study/all">Читать →</Link>
             </div>
           )}
