@@ -926,4 +926,8 @@ html[data-theme='dark'] { --lesson-color-1:#9ebfd4; --lesson-color-2:#d5ac80; --
 .paired-study-reading { display:flex; align-items:center; justify-content:center; width:100%; }
 .paired-study-translit.is-hidden { visibility:hidden; }
 .reading-visibility-toggle { position:absolute; right:4px; top:4px; display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:50%; color:var(--text-secondary); background:transparent; cursor:pointer; }
-@media(hover:hover) { .reading-visibility-toggle:hover { background:color-mix(in srgb,var(--reader-ink) 7%,transparent); } }
+/* This toggle does not use the global warm pressed-button palette. */
+.reading-visibility-toggle[aria-pressed] { color:var(--text-secondary) !important; background:transparent !important; border-color:transparent !important; box-shadow:none !important; -webkit-tap-highlight-color:transparent; }
+.reading-visibility-toggle[aria-pressed]:focus-visible { outline:2px solid var(--text-secondary); outline-offset:2px; }
+.reading-visibility-toggle:focus:not(:focus-visible) { outline:none; }
+@media(hover:hover) { .reading-visibility-toggle[aria-pressed]:hover { background:color-mix(in srgb,var(--reader-ink) 7%,transparent) !important; } }
