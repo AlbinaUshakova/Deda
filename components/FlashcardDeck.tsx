@@ -89,7 +89,7 @@ export default function FlashcardDeck({ cards, episodeId = 'all' }: {
         <div className="paired-study-reading">
           <div id="reading-transliteration" className={`paired-study-translit ${showReading ? '' : 'is-hidden'}`} aria-hidden={!showReading}>{geTextToHint(card.ge_text, readingMode)}</div>
           <button type="button" className="reading-visibility-toggle" aria-label={showReading ? 'Скрыть чтение' : 'Показать чтение'} title={showReading ? 'Скрыть чтение' : 'Показать чтение'} aria-pressed={showReading} aria-controls="reading-transliteration" onClick={()=>setShowReading(value=>!value)}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>{!showReading&&<path d="m3 3 18 18"/>}</svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>{!showReading&&<path d="m3 3 18 18"/>}</svg>
           </button>
         </div>
       </div></section>
