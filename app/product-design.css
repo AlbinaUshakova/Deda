@@ -919,6 +919,11 @@ html[data-theme='dark'] { --lesson-color-1:#9ebfd4; --lesson-color-2:#d5ac80; --
 .reading-lesson-numbers { display:flex; margin:-6px 7px 0; pointer-events:none; }
 .reading-lesson-numbers > span { flex-basis:0; min-width:0; color:var(--text-secondary); text-align:center; font-size:11px; line-height:16px; }
 .reading-lesson-numbers > .is-current { color:var(--lesson-color); font-weight:700; }
-.reading-slider-hint { margin:9px 0 0; color:var(--text-secondary); font-size:11px; line-height:1.5; text-align:center; }
-.reading-game-scope { margin:3px 0 12px; color:var(--text-primary); font-size:13px; line-height:1.5; text-align:center; overflow-wrap:anywhere; }
+.reading-game-scope { margin:9px 0 12px; color:var(--text-primary); font-size:13px; line-height:1.5; text-align:center; overflow-wrap:anywhere; }
 .reading-game-scope strong { color:var(--reading-lesson-color); font-weight:600; }
+.continuous-reading .paired-study-source { position:relative; padding-top:44px; }
+.paired-study-reading { display:flex; align-items:center; justify-content:center; width:100%; }
+.paired-study-translit.is-hidden { visibility:hidden; }
+.reading-visibility-toggle { position:absolute; right:4px; top:4px; display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:50%; color:var(--text-secondary); background:transparent; cursor:pointer; }
+.reading-visibility-toggle[aria-pressed='false'] { color:var(--reader-ink); }
+@media(hover:hover) { .reading-visibility-toggle:hover { background:color-mix(in srgb,var(--reader-ink) 7%,transparent); } }
