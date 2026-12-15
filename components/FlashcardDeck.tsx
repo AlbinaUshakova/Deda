@@ -5,7 +5,7 @@ import { getSettings } from '@/lib/settings';
 import { geLetterToHint, geTextToHint, type TransliterationMode } from '@/lib/transliteration';
 import { practiceDate, visitReadingCard } from '@/lib/practice';
 import { readPractice, savePractice } from '@/lib/practiceStorage';
-import { readingCardId, readingLetters, resumeReadingIndex } from '@/lib/readingSequence';
+import { readingCardId, readingLetters, readingLessonRanges, resumeReadingIndex } from '@/lib/readingSequence';
 import { geLetterAudioMap } from '@/lib/georgianAlphabet';
 import { playLetterAudio, stopLetterAudioPlayback } from '@/lib/playLetterAudio';
 
@@ -22,6 +22,9 @@ export default function FlashcardDeck({ cards, episodeId = 'all' }: {
   const visible = cards;
   const card = visible[idx];
   const letterState = useMemo(() => readingLetters(visible, idx), [visible, idx]);
+  const lessons = useMemo(() => readingLessonRanges(visible, episodeId), [visible, episodeId]);
+  const currentLessonIndex = Math.max(0, lessons.findIndex(lesson => idx >= lesson.start && idx < lesson.end));
+  const currentLesson = lessons[currentLessonIndex];
   const currentLetters=new Set(Array.from(card?.ge_text ?? ''));
   const knownLetters=new Set(letterState.letters);
 
@@ -73,8 +76,12 @@ export default function FlashcardDeck({ cards, episodeId = 'all' }: {
     if (event.key === 'ArrowRight') { event.preventDefault(); event.stopPropagation(); next(); }
     if (event.key === 'ArrowLeft') { event.preventDefault(); event.stopPropagation(); previous(); }
   }}>
-    <div className="reading-card-meta"><span className="flashcard-counter">{idx + 1} / {visible.length}</span></div>
-    <input className="flashcard-seek" type="range" min={1} max={visible.length} value={idx + 1} aria-label="Позиция карточки" aria-valuetext={`${idx + 1} из ${visible.length}`} onChange={event=>{setNotice('');setIdx(Number(event.target.value)-1);}} style={{'--reading-position':`${visible.length > 1 ? idx / (visible.length - 1) * 100 : 100}%`} as CSSProperties}/>
+    <div className="reading-card-meta"><span className="reading-lesson-title">Урок {currentLesson?.number}</span><span className="flashcard-counter">{idx + 1} / {visible.length}</span></div>
+    <div className="reading-lesson-seek" style={{'--reading-lesson-color':`var(--lesson-color-${currentLessonIndex%9+1})`} as CSSProperties}>
+      <div className="reading-lesson-track" aria-hidden="true">{lessons.map((lesson, index) => <span key={lesson.id} className="reading-lesson-segment" data-lesson={lesson.number} style={{flexGrow:lesson.end-lesson.start,'--lesson-color':`var(--lesson-color-${index%9+1})`} as CSSProperties}><span style={{width:`${Math.max(0,Math.min(1,(idx-lesson.start+1)/(lesson.end-lesson.start)))*100}%`}}/></span>)}</div>
+      <input className="flashcard-seek lesson-seek-input" type="range" min={1} max={visible.length} value={idx + 1} aria-label="Позиция карточки" aria-valuetext={`Урок ${currentLesson?.number}, карточка ${idx-(currentLesson?.start ?? 0)+1} из ${(currentLesson?.end ?? visible.length)-(currentLesson?.start ?? 0)}; ${idx + 1} из ${visible.length}`} onChange={event=>{setNotice('');stopLetterAudioPlayback();setIdx(Number(event.target.value)-1);}}/>
+      <div className="reading-lesson-numbers" aria-hidden="true">{lessons.map((lesson,index)=><span key={lesson.id} className={lesson===currentLesson?'is-current':''} style={{flexGrow:lesson.end-lesson.start,'--lesson-color':`var(--lesson-color-${index%9+1})`} as CSSProperties}>{lesson.number}</span>)}</div>
+    </div>
     <div className="paired-study-cards" aria-live="polite" aria-atomic="true">
       <section className="paired-study-face paired-study-source" aria-label="Грузинский текст"><div className="paired-study-face-content"><div className={`paired-study-ge ${card.ge_text.length > 20 ? 'is-long' : ''}`} lang="ka">{Array.from(card.ge_text).map((letter, i) => letterState.added.includes(letter) ? <mark key={i}>{letter}</mark> : <span key={i}>{letter}</span>)}</div><div className="paired-study-translit">{geTextToHint(card.ge_text, readingMode)}</div></div></section>
       <section className="paired-study-face paired-study-translation" aria-label="Перевод"><div className="paired-study-face-content"><div className={`paired-study-ru ${(card.ru_meaning?.length ?? 0) > 25 ? 'is-long' : ''}`}>{card.ru_meaning}</div></div></section>

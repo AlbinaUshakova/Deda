@@ -37,7 +37,7 @@ export default function BlocksClient({
       {!game.ready ? <p role="status">Загружаем игру…</p> : bundled && game.words.length > 0 ? (
         <BlocksGame words={game.words} choiceWords={words} episodeId={episodeId} />
       ) : (
-        <div className="learning-empty"><h2>Сначала почитай карточки</h2><p>В игре — только просмотренные слова.</p><Link className="ui-button ui-button-primary" href="/">Читать →</Link></div>
+        <div className="learning-empty"><h2>Сначала почитай карточки</h2><p>Выбери урок на ползунке карточек.</p><Link className="ui-button ui-button-primary" href="/study/all">Читать →</Link></div>
       )}
     </div></main>
   );

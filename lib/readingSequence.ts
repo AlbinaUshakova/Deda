@@ -17,12 +17,22 @@ export function readingLetters(cards: ReadingCard[], index: number) {
   return { letters: [...before, ...current.filter(ch => !before.has(ch))], added: current.filter(ch => !before.has(ch)) };
 }
 
-export function readGameWords<T extends { ge: string; sourceEpisodeId?: string }>(words: T[], deckId: string, readIds: Set<string>): T[] {
-  return words.filter(word => readIds.has(`${word.sourceEpisodeId ?? deckId}:${word.ge}`));
+export type ReadingLessonRange = { id: string; number: number; start: number; end: number };
+
+export function readingLessonRanges(cards: Array<{ sourceEpisodeId?: string }>, deckId: string): ReadingLessonRange[] {
+  const ranges: ReadingLessonRange[] = [];
+  cards.forEach((card, index) => {
+    const id = card.sourceEpisodeId ?? deckId;
+    const previous = ranges[ranges.length - 1];
+    if (previous?.id === id) previous.end = index + 1;
+    else ranges.push({ id, number: /^ep\d+$/.test(id) ? Number(id.slice(2)) : ranges.length + 1, start: index, end: index + 1 });
+  });
+  return ranges;
 }
 
-export function readGameWordsAtEntry<T extends {ge:string;sourceEpisodeId?:string}>(orderedWords:T[],deckId:string,readIds:Set<string>,cursorId?:string):T[] {
+export function readGameWordsThroughLesson<T extends {ge:string;sourceEpisodeId?:string}>(orderedWords:T[],deckId:string,cursorId?:string):T[] {
   const current=orderedWords.findIndex(word=>`${word.sourceEpisodeId ?? deckId}:${word.ge}`===cursorId);
   if(current<0) return [];
-  return readGameWords(orderedWords.slice(0,current+1),deckId,readIds);
+  const lesson=readingLessonRanges(orderedWords,deckId).find(range=>current>=range.start && current<range.end);
+  return lesson ? orderedWords.slice(0,lesson.end) : [];
 }

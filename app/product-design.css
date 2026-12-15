@@ -898,3 +898,24 @@ body.app-no-page-scroll .app-main-inner { height:100%; }
   #main-content:has(.alphabet-first-home) { overflow-x:clip; }
   #main-content:has(.alphabet-first-home)::before { --home-edge:max(24px,calc((100vw - 1120px)/2)); right:calc(max(0px,(100vw - 1168px)/2) - 160px); width:min(42vw,440px); height:240px; -webkit-mask-image:linear-gradient(to right,transparent calc(100% - 160px - var(--home-edge)),#000 calc(100% - 160px)); mask-image:linear-gradient(to right,transparent calc(100% - 160px - var(--home-edge)),#000 calc(100% - 160px)); }
 }
+
+
+/* Lesson markers share the existing native word slider. */
+:root { --lesson-color-1:#41688f; --lesson-color-2:#9a643d; --lesson-color-3:#417c6b; --lesson-color-4:#8b6598; --lesson-color-5:#ad5848; --lesson-color-6:#687b42; --lesson-color-7:#716caf; --lesson-color-8:#367f91; --lesson-color-9:#a06b53; }
+html[data-theme='dark'] { --lesson-color-1:#9ebfd4; --lesson-color-2:#d5ac80; --lesson-color-3:#8fc3ad; --lesson-color-4:#c3a0cf; --lesson-color-5:#e4aa99; --lesson-color-6:#beca8f; --lesson-color-7:#b4afe5; --lesson-color-8:#8bc7d3; --lesson-color-9:#dab3a1; }
+.reading-card-meta { position:relative; }
+.reading-lesson-title { position:absolute; left:0; font-size:11px; line-height:1.5; color:var(--text-secondary); }
+.reading-lesson-seek { position:relative; margin-bottom:10px; }
+.reading-lesson-track { display:flex; position:absolute; inset:19px 7px auto; height:6px; overflow:hidden; border-radius:5px; pointer-events:none; }
+.reading-lesson-segment { position:relative; flex-basis:0; min-width:0; border-right:2px solid var(--app-bg); background:var(--border-soft); }
+.reading-lesson-segment:last-child { border-right:0; }
+.reading-lesson-segment > span { display:block; height:100%; background:var(--lesson-color); }
+.flashcard-seek.lesson-seek-input { position:relative; z-index:1; height:44px; margin:0; }
+.lesson-seek-input::-webkit-slider-runnable-track { height:6px; background:transparent; }
+.lesson-seek-input::-moz-range-track { height:6px; background:transparent; }
+.lesson-seek-input::-moz-range-progress { background:transparent; }
+.lesson-seek-input::-webkit-slider-thumb { margin-top:-3.5px; background:var(--reading-lesson-color); box-shadow:0 0 0 1px var(--reading-lesson-color); }
+.lesson-seek-input::-moz-range-thumb { background:var(--reading-lesson-color); box-shadow:0 0 0 1px var(--reading-lesson-color); }
+.reading-lesson-numbers { display:flex; margin:-6px 7px 0; pointer-events:none; }
+.reading-lesson-numbers > span { flex-basis:0; min-width:0; color:var(--text-secondary); text-align:center; font-size:11px; line-height:16px; }
+.reading-lesson-numbers > .is-current { color:var(--lesson-color); font-weight:700; }
