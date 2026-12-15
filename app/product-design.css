@@ -256,8 +256,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -
 /* The existing block board keeps its behaviour; answer controls share the new system. */
 .game-choice-note { margin: 0 0 12px; font-size: 11px; line-height: 1.6; color: var(--text-secondary); }
 .game-answer-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 14px 0 10px; }
-.game-answer-choices button { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 13px; text-align: left; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--reader-surface); color: var(--text-primary); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
-.game-answer-choices button > span:first-child { flex: 0 0 auto; font-size: 10px; color: var(--text-secondary); }.game-answer-choices button:not(:disabled):hover { border-color: var(--accent); }.game-answer-choices button.is-correct { border-color: var(--progress-good); background: var(--reader-good-soft); }.game-answer-choices button.is-rejected { border-color: var(--accent); opacity: .65; }
+.game-answer-choices button { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 13px; text-align: left; border: 1px solid var(--border-soft); border-radius: 11px; background: var(--reader-surface); color: var(--text-primary); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; }
+.game-answer-choices button > span:first-child { flex: 0 0 auto; font-size: 10px; color: var(--text-secondary); }.game-answer-choices button.is-correct { border-color: var(--progress-good); background: var(--reader-good-soft); }.game-answer-choices button.is-rejected { border-color: var(--accent); opacity: .65; }
+.game-answer-choices button:focus:not(:focus-visible) { outline:none; box-shadow:none; }
 .game-answer-choices button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .topButtons a { border-radius: 9px !important; box-shadow: none !important; border-color: var(--border-soft) !important; background: transparent; }
 
